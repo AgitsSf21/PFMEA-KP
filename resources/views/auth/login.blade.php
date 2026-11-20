@@ -243,22 +243,22 @@
                     Approval DFMEA (1 - 2):
                 </div>
                 <div class="qa-btn-grid mb-1">
-                    <a href="{{ url('/bypass/approver1') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 1: Checker (Dedy Sukma - SPV PE)">
+                    <a href="{{ url('/bypass/approver1') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 1: Checker (Ahmad Rizki - SPV PE)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 1
                         </div>
-                        <div class="qa-role-sub">Dedy Sukma (PE)</div>
+                        <div class="qa-role-sub">Ahmad Rizki (PE)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 2: Final Approval (Bambang Sutrisno - Dept Head PE)">
+                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 2: Final Approval (Agus Wibowo - Dept Head PE)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 2
                         </div>
-                        <div class="qa-role-sub">Bambang S. (Dept Head)</div>
+                        <div class="qa-role-sub">Agus W. (Dept Head)</div>
                     </a>
                 </div>
                 <div style="font-size:9px; color:#0369a1; background:#f0f9ff; border:1px solid #e0f2fe; border-radius:4px; padding:3px 6px; margin-top:4px; margin-bottom:4px; text-align:center;">
-                    <i class="fa fa-info-circle"></i> DFMEA: Dibuat Budi Santoso, disetujui Dedy Sukma & Bambang Sutrisno
+                    <i class="fa fa-info-circle"></i> DFMEA: Dibuat Budi Santoso, disetujui Ahmad Rizki & Agus Wibowo
                 </div>
             </div>
 
@@ -287,46 +287,46 @@
                     Approval PFMEA (1 - 6):
                 </div>
                 <div class="qa-btn-grid mb-2">
-                    <a href="{{ url('/bypass/approver1') }}" class="qa-btn-item qa-btn-approver" title="Tahap 1: Dedy Sukma (Section Head PEME)">
+                    <a href="{{ url('/bypass/approver1') }}" class="qa-btn-item qa-btn-approver" title="Tahap 1: Ahmad Rizki (Section Head PEME)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 1
                         </div>
-                        <div class="qa-role-sub">Dedy Sukma (PE)</div>
+                        <div class="qa-role-sub">Ahmad Rizki (PE)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver2') }}" class="qa-btn-item qa-btn-approver" title="Tahap 2: Jakaria (Section Head Produksi)">
+                    <a href="{{ url('/bypass/approver2') }}" class="qa-btn-item qa-btn-approver" title="Tahap 2: Eko Wahyudi (Section Head Produksi)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 2
                         </div>
-                        <div class="qa-role-sub">Jakaria (Produksi)</div>
+                        <div class="qa-role-sub">Eko Wahyudi (Produksi)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver3') }}" class="qa-btn-item qa-btn-approver" title="Tahap 3: Riky Sutriadi (Section Head PPIC)">
+                    <a href="{{ url('/bypass/approver3') }}" class="qa-btn-item qa-btn-approver" title="Tahap 3: Bayu Nugroho (Section Head PPIC)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 3
                         </div>
-                        <div class="qa-role-sub">Riky Sutriadi (PPIC)</div>
+                        <div class="qa-role-sub">Bayu Nugroho (PPIC)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver4') }}" class="qa-btn-item qa-btn-approver" title="Tahap 4: Teguh Nur Tolib (Section Head QA)">
+                    <a href="{{ url('/bypass/approver4') }}" class="qa-btn-item qa-btn-approver" title="Tahap 4: Doni Prasetyo (Section Head QA)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 4
                         </div>
-                        <div class="qa-role-sub">Teguh N. (QA)</div>
+                        <div class="qa-role-sub">Doni P. (QA)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver5') }}" class="qa-btn-item qa-btn-approver" title="Tahap 5: Ridwan Syarif (Dept. Head PE)">
+                    <a href="{{ url('/bypass/approver5') }}" class="qa-btn-item qa-btn-approver" title="Tahap 5: Irwan Kusuma (Dept. Head PE)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 5
                         </div>
-                        <div class="qa-role-sub">Ridwan S. (PE Spv)</div>
+                        <div class="qa-role-sub">Irwan K. (PE Spv)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver" title="Tahap 6: Bambang Sutrisno (Dept. Head PEME Final)">
+                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver" title="Tahap 6: Agus Wibowo (Dept. Head PEME Final)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 6
                         </div>
-                        <div class="qa-role-sub">Bambang S. (Dept Head)</div>
+                        <div class="qa-role-sub">Agus W. (Dept Head)</div>
                     </a>
                 </div>
             </div>
@@ -356,22 +356,22 @@
                     Approval QCPC (1 - 2):
                 </div>
                 <div class="qa-btn-grid mb-1">
-                    <a href="{{ url('/bypass/approver4') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 1: Checker (Teguh Nur Tolib - SPV QA)">
+                    <a href="{{ url('/bypass/approver4') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 1: Checker (Doni Prasetyo - SPV QA)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 1
                         </div>
-                        <div class="qa-role-sub">Teguh N. (QA)</div>
+                        <div class="qa-role-sub">Doni P. (QA)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 2: Final Approval (Bambang Sutrisno - Dept Head Quality)">
+                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 2: Final Approval (Agus Wibowo - Dept Head Quality)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 2
                         </div>
-                        <div class="qa-role-sub">Bambang S. (Dept Head)</div>
+                        <div class="qa-role-sub">Agus W. (Dept Head)</div>
                     </a>
                 </div>
                 <div style="font-size:9px; color:#15803d; background:#f0fdf4; border:1px solid #dcfce7; border-radius:4px; padding:3px 6px; margin-top:4px; margin-bottom:4px; text-align:center;">
-                    <i class="fa fa-info-circle"></i> QCPC: Dibuat Siti Rahmawati, disetujui Teguh Nur Tolib & Bambang Sutrisno
+                    <i class="fa fa-info-circle"></i> QCPC: Dibuat Siti Rahmawati, disetujui Doni Prasetyo & Agus Wibowo
                 </div>
             </div>
 

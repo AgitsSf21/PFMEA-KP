@@ -1752,12 +1752,12 @@ Untuk memfasilitasi pengujian, demonstrasi interaktif, dan simulasi alur persetu
 | `creator_qcpc` | **Siti Rahmawati** (QA Engineer) | `ENG-QCPC` | `siti.rahmawati@ptx.local` | `request_qcpc`, `user` | Berwenang menyusun, mengedit, merevisi, dan mengekspor Excel lembar kendali **QCPC**. |
 | `creator` | **Fajar Pratama** (Dokumen Universal) | `ENG-001` | `fajar.pratama@ptx.local` | `request_dfmea`, `request_pfmea`, `request_qcpc`, `user` | Akun pembuat all-in-one yang memiliki akses pembuatan ke ketiga modul. |
 | `reviewer1` | **Hendra Gunawan** (Lead Reviewer) | `REV-001` | `hendra.gunawan@ptx.local` | `user` | Berperan sebagai peninjau teknis independen sebelum dokumen diajukan ke approver. |
-| `approver1` | **Dedy Sukma** (PE Section Head) | `APP-001` | `dedy.sukma@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 1 (Section Head PEME untuk PFMEA; Checker untuk DFMEA). |
-| `approver2` | **Jakaria** (Production Supervisor) | `APP-002` | `jakaria@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 2 PFMEA (Section Head Produksi; validasi kesiapan lini & tooling). |
-| `approver3` | **Riky Sutriadi** (PPIC Supervisor) | `APP-003` | `riky.sutriadi@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 3 PFMEA (Kesesuaian kapasitas dan jadwal alur proses PPIC). |
-| `approver4` | **Teguh Nur Tolib** (QA Supervisor) | `APP-004` | `teguh.nurtolib@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 4 PFMEA & Tahap 1 Checker QCPC (Kontrol kualitas & inspeksi). |
-| `approver5` | **Ridwan Syarif** (PE Supervisor) | `APP-005` | `ridwan.syarif@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 5 PFMEA (Validasi kelayakan teknologi proses manufaktur). |
-| `approver6` | **Bambang Sutrisno** (Dept Head Final) | `APP-006` | `bambang.sutrisno@ptx.local` | `Supervisor`, `user` | Pengesahan akhir (Step 6 PFMEA; Step 2 Final Approval DFMEA & QCPC). |
+| `approver1` | **Ahmad Rizki** (PE Section Head) | `APP-001` | `ahmad.rizki@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 1 (Section Head PEME untuk PFMEA; Checker untuk DFMEA). |
+| `approver2` | **Eko Wahyudi** (Production Supervisor) | `APP-002` | `eko.wahyudi@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 2 PFMEA (Section Head Produksi; validasi kesiapan lini & tooling). |
+| `approver3` | **Bayu Nugroho** (PPIC Supervisor) | `APP-003` | `bayu.nugroho@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 3 PFMEA (Kesesuaian kapasitas dan jadwal alur proses PPIC). |
+| `approver4` | **Doni Prasetyo** (QA Supervisor) | `APP-004` | `doni.prasetyo@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 4 PFMEA & Tahap 1 Checker QCPC (Kontrol kualitas & inspeksi). |
+| `approver5` | **Irwan Kusuma** (PE Supervisor) | `APP-005` | `irwan.kusuma@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 5 PFMEA (Validasi kelayakan teknologi proses manufaktur). |
+| `approver6` | **Agus Wibowo** (Dept Head Final) | `APP-006` | `agus.wibowo@ptx.local` | `Supervisor`, `user` | Pengesahan akhir (Step 6 PFMEA; Step 2 Final Approval DFMEA & QCPC). |
 | `admin` | **System Administrator** | `ADMIN-001` | `admin@ptx.local` | `admin`, `super_admin` | Akses master penuh terhadap data master, manajemen user, dan seluruh dokumen. |
 
 > [!NOTE]
