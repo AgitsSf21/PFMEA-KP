@@ -647,7 +647,7 @@
                                                 $isLine = str_contains($flow, 'Garis') || str_contains($flow, '│') || str_contains($flow, 'Lanjutan') || str_contains($flow, 'putus') || str_contains($flow, 'dash');
                                                 $prevRawFlow = ($idx > 0) ? trim((string)($detailsCol[$idx - 1]->process_flow ?? '')) : '';
                                                 $explicitlyNewFlow = ($prevRawFlow !== '' && $detail->process_flow && $detail->process_flow !== $prevRawFlow);
-                                                $showNode = (!$isLine) && ($pInfo['is_first'] || $explicitlyNewFlow);
+                                                $showNode = $pInfo['is_first'] || $explicitlyNewFlow;
                                             @endphp
                                             <!-- Continuous Seamless Vertical Pipeline Line (Garis Biasa Solid Tanpa Celah) -->
                                             <div style="position: absolute; top: {{ $loop->first ? '50%' : '0' }}; bottom: {{ $loop->last ? '50%' : '0' }}; left: 50%; width: 2.5px; transform: translateX(-50%); background-color: #64748b; z-index: 1;" title="Alur Berlanjut (Garis Biasa)"></div>
@@ -678,6 +678,13 @@
                                                             </div>
                                                             <span class="mt-1 fw-bold bg-white px-1" style="font-size: 8.5px; color: #0e7490; letter-spacing: 0.4px;">TRANSPORT</span>
                                                         </div>
+                                                    @elseif($isLine)
+                                                        <div class="d-flex flex-column align-items-center my-1">
+                                                            <div style="width: 24px; height: 24px; background: #f8fafc; border: 2px solid #64748b; border-radius: 4px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.12);" title="Garis Alur (Lanjutan)">
+                                                                <span style="font-size: 13px; font-weight: 900; color: #475569; line-height: 1;">│</span>
+                                                            </div>
+                                                            <span class="mt-1 fw-bold bg-white px-1" style="font-size: 8.5px; color: #475569; letter-spacing: 0.4px;">GARIS ALUR</span>
+                                                        </div>
                                                     @else
                                                         <!-- Default Operasi -->
                                                         <div class="d-flex flex-column align-items-center my-1">
@@ -707,7 +714,15 @@
                                         <!-- Rank -->
                                         <td class="text-center align-middle bg-white fw-bold {{ $pCellClass }}" style="min-width: 65px;" title="{{ $rankDisp }}">
                                             @if($pInfo['is_first'])
-                                                <span class="{{ $rankDisp === 'A' ? 'text-danger' : ($rankDisp === 'B' ? 'text-primary' : 'text-dark') }}">{{ $rankDisp }}</span>
+                                                @if($rankDisp === 'A')
+                                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1" style="font-size: 11.5px; font-weight: 700;">A</span>
+                                                @elseif($rankDisp === 'B')
+                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1" style="font-size: 11.5px; font-weight: 700;">B</span>
+                                                @elseif($rankDisp === 'C')
+                                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1" style="font-size: 11.5px; font-weight: 700;">C</span>
+                                                @else
+                                                    <span class="text-muted">{{ $rankDisp }}</span>
+                                                @endif
                                             @endif
                                         </td>
 

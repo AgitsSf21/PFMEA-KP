@@ -676,7 +676,7 @@ class QcpcExportController extends Controller
 
         $lineColor = '#64748b'; // slate-500 standard connector
 
-        if (!$isFirstInProc || $isLine) {
+        if (!$isFirstInProc) {
             // Garis penghubung vertikal lurus yang menyambung antar sub-baris proses (garis biasa solid)
             // Menggunakan negative margin vertikal agar garis menyambung 100% tanpa celah antar baris di DomPDF
             $divH = max(60, $estHeight + 45);
@@ -705,6 +705,9 @@ class QcpcExportController extends Controller
         } elseif ($isTransportasi) {
             $nodeContent = '<div style="font-family: \'DejaVu Sans\', sans-serif !important; font-size: 10pt; line-height: 1; color: #0e7490; text-align: center; margin: 0 auto;">&#10132;</div>
                             <div style="font-size: 4.8pt; font-weight: bold; color: #155e75; line-height: 1; margin-top: 1px; text-transform: uppercase;">TRANSPORT</div>';
+        } elseif ($isLine) {
+            $nodeContent = '<div style="font-family: \'DejaVu Sans\', sans-serif !important; font-size: 11pt; line-height: 1; color: #475569; text-align: center; margin: 0 auto;">&#9474;</div>
+                            <div style="font-size: 4.8pt; font-weight: bold; color: #475569; line-height: 1; margin-top: 1px; text-transform: uppercase;">GARIS ALUR</div>';
         } else {
             // Default: Operasi
             $nodeContent = '<div style="font-family: \'DejaVu Sans\', sans-serif !important; font-size: 11pt; line-height: 1; color: #047857; text-align: center; margin: 0 auto;">&#9675;</div>
