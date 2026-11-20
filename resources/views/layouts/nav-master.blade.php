@@ -7,9 +7,9 @@
           <a data-toggle="dropdown" class="dropdown-toggle" href="#">
             <span class="block m-t-xs font-bold">{{auth()->user()->name}}</span>
             <span class="text-muted text-xs block">
-              @if (auth()->user()->department != null)
-                {{auth()->user()->detail_department->code}}
-                {{auth()->user()->npk}}
+              {{ optional(auth()->user()->detail_department)->code ?? optional(auth()->user()->department)->name ?? '' }}
+              @if(!empty(auth()->user()->npk))
+                {{ auth()->user()->npk }}
               @endif
             </span>
           </a>
