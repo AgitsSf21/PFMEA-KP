@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Latar Belakang Pengembangan Sistem PFMEA - PT Astra Juoku Indonesia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 18mm 16mm 20mm 16mm;
+      @bottom-right {
+        content: counter(page);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      line-height: 1.6;
+      font-size: 10.5pt;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* KOP Header */
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 2.5px solid #1e3a8a;
+      margin-bottom: 22px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16pt;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      letter-spacing: -0.05em;
+    }
+
+    .brand-text h1 {
+      font-size: 14pt;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 8.5pt;
+      color: #64748b;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .doc-meta {
+      text-align: right;
+      font-size: 8pt;
+      color: #475569;
+    }
+
+    .doc-meta .badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      border: 1px solid #bfdbfe;
+    }
+
+    /* Document Title Block */
+    .title-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      border-radius: 10px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .title-banner .sub-label {
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
+
+    .title-banner h2 {
+      font-size: 15pt;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .title-banner .desc {
+      font-size: 9pt;
+      color: #cbd5e1;
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    /* Section Typography */
+    h3.section-heading {
+      font-size: 11.5pt;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 4px solid #1e3a8a;
+      padding-left: 10px;
+    }
+
+    p {
+      margin-bottom: 10px;
+      text-align: justify;
+      color: #334155;
+    }
+
+    /* Card Highlights */
+    .callout-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0;
+    }
+
+    .callout-box.danger {
+      background: #fffaf5;
+      border-color: #fed7aa;
+      border-left: 4px solid #ea580c;
+    }
+
+    .callout-box.success {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      border-left: 4px solid #16a34a;
+    }
+
+    .callout-title {
+      font-size: 9.5pt;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .callout-box.danger .callout-title { color: #9a3412; }
+    .callout-box.success .callout-title { color: #166534; }
+
+    /* Numbered Pain Points */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0 16px 0;
+    }
+
+    .problem-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .problem-card .num {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 800;
+      font-size: 8pt;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 20px;
+      margin-bottom: 6px;
+    }
+
+    .problem-card h4 {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .problem-card p {
+      font-size: 8.5pt;
+      color: #64748b;
+      line-height: 1.4;
+      margin-bottom: 0;
+      text-align: left;
+    }
+
+    /* Comparison Table (Before vs After) */
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 8.5pt;
+    }
+
+    table.compare-table th {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 8pt;
+      letter-spacing: 0.03em;
+    }
+
+    table.compare-table th:first-child { border-top-left-radius: 6px; }
+    table.compare-table th:last-child { border-top-right-radius: 6px; }
+
+    table.compare-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      color: #334155;
+    }
+
+    table.compare-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    table.compare-table .tag-before {
+      display: inline-block;
+      background: #fef2f2;
+      color: #991b1b;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 7.5pt;
+      border: 1px solid #fecaca;
+    }
+
+    table.compare-table .tag-after {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #065f46;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 7.5pt;
+      border: 1px solid #a7f3d0;
+    }
+
+    /* Workflow Flowchart Mini */
+    .workflow-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f1f5f9;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin: 14px 0;
+      border: 1px solid #cbd5e1;
+    }
+
+    .workflow-step {
+      text-align: center;
+      flex: 1;
+    }
+
+    .workflow-step .step-tag {
+      font-size: 7.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #64748b;
+      display: block;
+    }
+
+    .workflow-step .step-name {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .workflow-arrow {
+      color: #94a3b8;
+      font-weight: bold;
+      font-size: 11pt;
+      padding: 0 6px;
+    }
+
+    /* Approver CFT Block */
+    .cft-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 10px;
+    }
+
+    .cft-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .cft-step-item {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      font-size: 8pt;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    /* Page Break */
+    .page-break {
+      page-break-before: always;
+    }
+
+    /* Footer Sign-off */
+    .sign-off-block {
+      margin-top: 32px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+    }
+
+    .sign-box {
+      text-align: center;
+      width: 200px;
+    }
+
+    .sign-space {
+      height: 50px;
+    }
+
+    .sign-name {
+      font-weight: 700;
+      color: #0f172a;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 4px;
+    }
+
+    .sign-role {
+      font-size: 8pt;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================
+       HALAMAN 1
+       ======================================================== -->
+
+  <!-- KOP Header -->
+  <div class="doc-header">
+    <div class="brand-group">
+      <div class="logo-badge">AJI</div>
+      <div class="brand-text">
+        <h1>PT ASTRA JUOKU INDONESIA</h1>
+        <p>Plant 1 Karawang — Automotive Lighting Manufacturer (OEM Tier-1)</p>
+      </div>
+    </div>
+    <div class="doc-meta">
+      <div class="badge">WHITE PAPER &amp; PROJECT PROPOSAL</div>
+      <div>Doc ID: AJI-DOC-PFMEA-BG-01</div>
+      <div>Standar: AIAG-VDA FMEA / IATF 16949</div>
+    </div>
+  </div>
+
+  <!-- Title Banner -->
+  <div class="title-banner">
+    <div class="sub-label">RINGKASAN EKSEKUTIF &amp; LATAR BELAKANG PROYEK</div>
+    <h2>Rancang Bangun Sistem Informasi PFMEA Terintegrasi Single Sign-On (SSO) Berbasis AIAG-VDA</h2>
+    <div class="desc">
+      Transformasi digital alur analisis risiko kegagalan manufaktur (DFMEA ➔ PFMEA ➔ QCPC ➔ Claim PICA) guna meningkatkan efisiensi proses, standarisasi mutu, dan kepatuhan audit kualitas otomotif.
+    </div>
+  </div>
+
+  <!-- BAB 1 -->
+  <h3 class="section-heading">1. Profil Industri &amp; Konteks Manufaktur</h3>
+  <p>
+    <strong>PT Astra Juoku Indonesia (AJI)</strong> merupakan perusahaan manufaktur komponen otomotif terkemuka yang tergabung dalam grup Astra Otoparts dan Juoku Technology, dengan spesialisasi pada sistem pencahayaan kendaraan (<em>automotive lighting</em>) seperti <em>Headlamp</em>, <em>Rear Combination Lamp (RCL)</em>, <em>Daytime Running Light (DRL)</em>, dan <em>Foglamp</em>. Produk-produk AJI dipasok langsung kepada OEM kendaraan roda empat terkemuka seperti PT Astra Daihatsu Motor (ADM), PT Toyota Motor Manufacturing Indonesia (TMMIN), dan pelanggan internasional lainnya.
+  </p>
+  <p>
+    Dalam industri otomotif berstandar global (<strong>IATF 16949</strong> dan <strong>ISO 9001</strong>), setiap tahapan produksi komponen keselamatan (<em>safety-critical components</em>) wajib melalui analisis risiko ketat melalui metodologi <strong>FMEA (Failure Mode and Effects Analysis)</strong>. Dokumen ini menjadi pedoman utama tim <em>Cross-Functional Team (CFT)</em> untuk mencegah cacat produk sedini mungkin (<em>Zero Defect Philosophy</em>) sebelum barang sampai ke tangan konsumen.
+  </p>
+
+  <!-- BAB 2 -->
+  <h3 class="section-heading">2. Latar Belakang Masalah (Kondisi Eksisting Sebelum Sistem)</h3>
+  <p>
+    Meskipun proses rekayasa kualitas telah berjalan, pengelolaan dokumen teknis FMEA sebelumnya dilakukan secara konvensional menggunakan berkas lembar kerja spreadsheet (Microsoft Excel) yang tersebar di komputer masing-masing divisi. Kondisi ini menimbulkan berbagai hambatan operasional:
+  </p>
+
+  <div class="problem-grid">
+    <div class="problem-card">
+      <div class="num">1</div>
+      <h4>Silo Spreadsheet &amp; Redudansi Data</h4>
+      <p>DFMEA dipegang Product Engineering (PE), PFMEA dipegang Process Engineering (PEME), dan QCPC di Quality Assurance (QA). Ketika ada perubahan desain, parameter kontrol di lini manufaktur sering tidak sinkron.</p>
+    </div>
+
+    <div class="problem-card">
+      <div class="num">2</div>
+      <h4>Approval Bottleneck (Waktu Persetujuan Lambat)</h4>
+      <p>Persetujuan dokumen PFMEA melibatkan 6 tingkatan otorisasi CFT secara berantai. Proses cetak fisik keliling meja atau kirim-kirim email manual memakan waktu hingga 1–2 minggu per revisi dokumen.</p>
+    </div>
+
+    <div class="problem-card">
+      <div class="num">3</div>
+      <h4>Tuntutan Standar Baru AIAG-VDA</h4>
+      <p>Adanya harmonisasi standar internasional AIAG-VDA (7-Step Approach) menggantikan RPN dengan matriks <em>Action Priority (High, Medium, Low)</em> yang rumit jika dihitung manual di lembar Excel.</p>
+    </div>
+
+    <div class="problem-card">
+      <div class="num">4</div>
+      <h4>Risiko Kegagalan Audit &amp; Versioning</h4>
+      <p>Ketidakpastian nomor revisi (<em>No Rev</em>, <em>Rev 01</em>, <em>Rev 02</em>). Riwayat revisi teknik (ECR/ECI) sulit dilacak status implementasinya, berisiko temuan mayor saat audit APQP customer.</p>
+    </div>
+  </div>
+
+  <div class="callout-box danger">
+    <div class="callout-title">⚠️ Dampak Nyata Sebelum Adanya Sistem:</div>
+    <div style="font-size: 8.5pt; color: #7c2d12; line-height: 1.45;">
+      • Potensi ketidaksesuaian parameter inspeksi antara lembar analisa PFMEA dengan instruksi kerja di lantai produksi (QCPC).<br>
+      • Keterlambatan peluncuran lini baru (SOP New Model) akibat dokumen persetujuan tertahan tanpa notifikasi transparan.<br>
+      • Tidak adanya integrasi siklus balik (<em>closed loop</em>) ketika terjadi komplain mutu pelanggan (Claim PICA).
+    </div>
+  </div>
+
+  <!-- ========================================================
+       HALAMAN 2 (PAGE BREAK)
+       ======================================================== -->
+  <div class="page-break"></div>
+
+  <!-- Header Halaman 2 -->
+  <div class="doc-header">
+    <div class="brand-group">
+      <div class="logo-badge">AJI</div>
+      <div class="brand-text">
+        <h1>PT ASTRA JUOKU INDONESIA</h1>
+        <p>Laporan Latar Belakang &amp; Solusi Sistem PFMEA</p>
+      </div>
+    </div>
+    <div class="doc-meta">
+      <div>Halaman 2 dari 2</div>
+      <div>Standar Mutu IATF 16949 / APQP</div>
+    </div>
+  </div>
+
+  <!-- BAB 3 -->
+  <h3 class="section-heading">3. Solusi Terintegrasi yang Dibangun</h3>
+  <p>
+    Untuk menyelesaikan permasalahan tersebut, dibangun <strong>Sistem Informasi Document Management Terpadu</strong> berbasis web (Laravel) yang terintegrasi secara <em>Single Sign-On (SSO)</em> dengan Portal Utama PT Astra Juoku Indonesia. Sistem ini mengintegrasikan seluruh rantai kendali mutu dari hulu ke hilir:
+  </p>
+
+  <!-- Workflow Diagram Strip -->
+  <div class="workflow-strip">
+    <div class="workflow-step">
+      <span class="step-tag">1. Tahap Desain</span>
+      <div class="step-name">DFMEA</div>
+      <span style="font-size: 7.5pt; color: #64748b;">Product Engineering</span>
+    </div>
+    <div class="workflow-arrow">➔</div>
+    <div class="workflow-step" style="background:#ffffff; border-radius:6px; padding:4px 6px; border:1.5px solid #2563eb;">
+      <span class="step-tag" style="color:#2563eb;">2. Tahap Proses (Inti)</span>
+      <div class="step-name" style="color:#1d4ed8;">PFMEA AIAG-VDA</div>
+      <span style="font-size: 7.5pt; color:#1e40af;">Process Engineering (PEME)</span>
+    </div>
+    <div class="workflow-arrow">➔</div>
+    <div class="workflow-step">
+      <span class="step-tag">3. Titik Kontrol</span>
+      <div class="step-name">QCPC</div>
+      <span style="font-size: 7.5pt; color: #64748b;">Quality Assurance (QA)</span>
+    </div>
+    <div class="workflow-arrow">↺</div>
+    <div class="workflow-step">
+      <span class="step-tag">4. Umpan Balik Mutu</span>
+      <div class="step-name">Claim PICA</div>
+      <span style="font-size: 7.5pt; color: #64748b;">5-Why &amp; Fishbone</span>
+    </div>
+  </div>
+
+  <!-- Alur Approval CFT -->
+  <div class="cft-box">
+    <div style="font-size: 9pt; font-weight: 700; color: #0f172a;">
+      Alur Otorisasi 6-Step CFT (Cross-Functional Team) Otomatis:
+    </div>
+    <div class="cft-steps">
+      <div class="cft-step-item">Step 1: Dedy Sukma Saputra (Section Head PEME)</div>
+      <div class="cft-step-item">Step 2: Jakaria (Section Head Produksi)</div>
+      <div class="cft-step-item">Step 3: Riky Sutriadi Putra (Section Head PPIC)</div>
+      <div class="cft-step-item">Step 4: Teguh Nur Tolib (Section Head QA)</div>
+      <div class="cft-step-item">Step 5: Ridwan Syarif (Dept. Head PE)</div>
+      <div class="cft-step-item" style="background:#dcfce7; border-color:#86efac; color:#14532d;">Step 6: Irfina Febianti (Dept. Head PEME - Final Approval)</div>
+    </div>
+    <div style="font-size: 7.5pt; color: #64748b; margin-top: 6px;">
+      Setiap tahap persetujuan dilengkapi notifikasi email otomatis real-time, link login terproteksi, serta catatan evaluasi teknis.
+    </div>
+  </div>
+
+  <!-- BAB 4 -->
+  <h3 class="section-heading">4. Matriks Perbandingan: Sebelum vs Sesudah Sistem</h3>
+  
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th style="width: 20%;">Aspek Operasional</th>
+        <th style="width: 40%;">Sebelum Sistem (Spreadsheet Manual)</th>
+        <th style="width: 40%;">Sesudah Sistem (Web-Based Terintegrasi)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Penyimpanan &amp; Akses</strong></td>
+        <td><span class="tag-before">Silo File Excel</span> Tersebar di komputer staf, rawan tertimpa atau hilang.</td>
+        <td><span class="tag-after">Database Terpusat</span> Akses aman via SSO Portal Utama AJI sesuai hak role.</td>
+      </tr>
+      <tr>
+        <td><strong>Konektivitas Data</strong></td>
+        <td><span class="tag-before">Terputus</span> Input ulang manual dari DFMEA ke PFMEA dan QCPC.</td>
+        <td><span class="tag-after">Tarik Data Otomatis</span> Sekali klik, item proses DFMEA langsung masuk ke PFMEA.</td>
+      </tr>
+      <tr>
+        <td><strong>Waktu Approval</strong></td>
+        <td><span class="tag-before">7 s.d 14 Hari</span> Keliling tanda tangan fisik antar departemen atau email macet.</td>
+        <td><span class="tag-after">&lt; 24 - 48 Jam</span> Notifikasi email instan dengan link langsung ke lembar kerja.</td>
+      </tr>
+      <tr>
+        <td><strong>Perhitungan Risiko</strong></td>
+        <td><span class="tag-before">RPN Manual</span> Masih memakai rumus lama RPN = S x O x D yang rentan salah rumus.</td>
+        <td><span class="tag-after">AIAG-VDA Action Priority</span> Logika otomatis menghitung AP (High/Medium/Low) berstandar global.</td>
+      </tr>
+      <tr>
+        <td><strong>Kesiapan Audit</strong></td>
+        <td><span class="tag-before">Rawan Temuan</span> Format file berbeda-beda antar model, histori revisi tidak lengkap.</td>
+        <td><span class="tag-after">100% Audit-Ready</span> Ekspor PDF resmi ber-KOP AJI &amp; tanda tangan digital checker/approver.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- BAB 5 -->
+  <h3 class="section-heading">5. Kesimpulan &amp; Manfaat Strategis</h3>
+  <p>
+    Pengembangan sistem informasi PFMEA ini bukan sekadar digitalisasi formulir, melainkan <strong>fondasi transformasi manajemen kualitas</strong> di PT Astra Juoku Indonesia. Dengan sistem terintegrasi ini, perusahaan berhasil mewujudkan konsistensi data teknis, memangkas birokrasi persetujuan, mencegah potensi cacat di lantai pabrik secara proaktif, dan memperkuat kepatuhan terhadap standar audit APQP pelanggan industri otomotif.
+  </p>
+
+  <!-- Sign-off Block -->
+  <div class="sign-off-block">
+    <div class="sign-box">
+      <div style="font-size: 8pt; color:#64748b;">Disusun Oleh:</div>
+      <div class="sign-space"></div>
+      <div class="sign-name">Agits Syuhada Firdaus</div>
+      <div class="sign-role">Pengembang Sistem / Mahasiswa Magang</div>
+    </div>
+
+    <div class="sign-box">
+      <div style="font-size: 8pt; color:#64748b;">Mengetahui (Mentor Lapangan):</div>
+      <div class="sign-space"></div>
+      <div class="sign-name">Hadiid Putra Lokananta</div>
+      <div class="sign-role">Process Engineering (PEME)</div>
+    </div>
+
+    <div class="sign-box">
+      <div style="font-size: 8pt; color:#64748b;">Disetujui Oleh:</div>
+      <div class="sign-space"></div>
+      <div class="sign-name">Irfina Febianti</div>
+      <div class="sign-role">Dept. Head PEME</div>
+    </div>
+  </div>
+
+</body>
+</html>

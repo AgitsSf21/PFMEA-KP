@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>FLOWMAP USER WORKFLOW: MENU TECHNICAL DOCUMENT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Container 16:9 Landscape matching Canva 1920x1080 */
+    .flowmap-wrapper {
+      width: 1920px;
+      height: 1080px;
+      padding: 32px 48px;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .header-logo {
+      width: 44px;
+      height: 44px;
+      background: #1d4ed8;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .header-logo span {
+      display: block;
+      width: 22px;
+      height: 3px;
+      background: #ffffff;
+      border-radius: 2px;
+    }
+
+    .header-title h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .header-title p {
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    /* Main Canvas Layout: 3 Columns (Nav, Middle Swimlanes, Output) */
+    .canvas-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr 340px;
+      gap: 56px;
+      height: 940px;
+      position: relative;
+    }
+
+    /* Global Section Headers */
+    .section-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #0f172a;
+      letter-spacing: 0.02em;
+    }
+
+    .section-subtitle {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      margin-top: 2px;
+      margin-bottom: 12px;
+    }
+
+    /* =========================================================
+       COLUMN 1: AKSES & NAVIGASI
+       ========================================================= */
+    .col-nav {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .nav-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 11px;
+    }
+
+    .nav-card h3 {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .nav-card p {
+      font-size: 11px;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    /* Specific Border for Card 4 */
+    .nav-card-doclist {
+      border: 2px solid #2563eb !important;
+      background: #ffffff;
+    }
+
+    .nav-card-doclist h3 {
+      color: #1d4ed8;
+    }
+
+    .nav-card-doclist ul {
+      list-style: none;
+      margin-top: 4px;
+    }
+
+    .nav-card-doclist ul li {
+      font-size: 11px;
+      color: #334155;
+      line-height: 1.45;
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .nav-card-doclist ul li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: #2563eb;
+      font-weight: bold;
+    }
+
+    /* Badges in Card 3 */
+    .pills-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+    }
+
+    .pill-dfmea {
+      background: #fbf7ff;
+      border: 1px solid #c4b5fd;
+      color: #7c3aed;
+    }
+
+    .pill-pfmea {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #059669;
+    }
+
+    .pill-qcpc {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #d97706;
+    }
+
+    /* Vertical Down Arrow */
+    .down-arrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 18px;
+    }
+
+    .down-arrow svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: #2563eb;
+      stroke-width: 2.2;
+    }
+
+    /* User Info Card */
+    .info-box {
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 14px;
+    }
+
+    .info-box-header {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .info-box p {
+      font-size: 10.5px;
+      color: #64748b;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .role-lines {
+      font-size: 10.5px;
+      color: #334155;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .role-lines span {
+      font-weight: 400;
+      color: #64748b;
+    }
+
+    .info-box-footer {
+      font-size: 10px;
+      color: #94a3b8;
+      font-style: italic;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+
+    /* =========================================================
+       COLUMN 2: MIDDLE SWIMLANES (JALUR A, B, C)
+       ========================================================= */
+    .col-swimlanes {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .swimlane {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lane-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+    }
+
+    .lane-title-a { color: #059669; }
+    .lane-title-b { color: #0f172a; } /* In screenshot, Jalur B title is dark */
+    .lane-title-c { color: #0f172a; } /* In screenshot, Jalur C title is dark */
+
+    .lane-row {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .step-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      font-size: 11px;
+    }
+
+    .step-card h4 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .step-card p {
+      font-size: 10.5px;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    .step-card ul {
+      list-style: none;
+      margin-top: 4px;
+    }
+
+    .step-card ul li {
+      font-size: 10.5px;
+      color: #475569;
+      line-height: 1.4;
+      padding-left: 10px;
+      position: relative;
+      margin-bottom: 2px;
+    }
+
+    .step-card ul li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: #94a3b8;
+    }
+
+    /* Jalur Specific Borders */
+    .border-green { border-color: #34d399 !important; }
+    .border-amber { border-color: #fbbf24 !important; }
+    .border-blue  { border-color: #60a5fa !important; }
+
+    /* Buttons */
+    .btn-add-pill {
+      display: inline-block;
+      background: #059669;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+
+    .sub-option {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-top: 6px;
+    }
+
+    .sub-option h5 {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 2px;
+    }
+
+    .sub-option p {
+      font-size: 10px;
+      color: #475569;
+      line-height: 1.35;
+    }
+
+    /* Approve & Reject Buttons */
+    .box-approve {
+      background: #ffffff;
+      border: 1.5px solid #10b981;
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-top: 6px;
+    }
+
+    .box-approve .btn-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #047857;
+    }
+
+    .box-approve .btn-sub {
+      font-size: 9.5px;
+      color: #065f46;
+      margin-top: 2px;
+    }
+
+    .box-reject {
+      background: #ffffff;
+      border: 1.5px solid #ef4444;
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-top: 8px;
+    }
+
+    .box-reject .btn-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #b91c1c;
+    }
+
+    .box-reject .btn-sub {
+      font-size: 9.5px;
+      color: #991b1b;
+      margin-top: 2px;
+    }
+
+    /* Export Buttons */
+    .export-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-pdf {
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-excel {
+      background: #10b981;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Horizontal Connectors */
+    .arrow-h {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      flex-shrink: 0;
+    }
+
+    .arrow-h svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* =========================================================
+       COLUMN 3: HASIL AKHIR (OUTPUT SISTEM)
+       ========================================================= */
+    .col-output {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .output-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 11px 14px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 11px;
+    }
+
+    .output-card-title {
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .output-card p {
+      font-size: 10.5px;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    .output-card ul {
+      list-style: none;
+      margin-top: 3px;
+    }
+
+    .output-card ul li {
+      font-size: 10px;
+      color: #475569;
+      line-height: 1.4;
+      padding-left: 10px;
+      position: relative;
+      margin-bottom: 2px;
+    }
+
+    .output-card ul li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: #94a3b8;
+    }
+
+    .out-draft { border-color: #fbbf24; }
+    .out-draft .output-card-title { color: #b45309; }
+
+    .out-review { border-color: #f97316; }
+    .out-review .output-card-title { color: #c2410c; }
+
+    .out-approved { border-color: #10b981; }
+    .out-approved .output-card-title { color: #047857; }
+
+    .out-release { border-color: #818cf8; }
+    .out-release .output-card-title { color: #4338ca; }
+
+    .out-closed { border-color: #60a5fa; }
+    .out-closed .output-card-title { color: #0284c7; }
+
+    /* =========================================================
+       SVG OVERLAY FOR CONNECTORS
+       ========================================================= */
+    .connections-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Print & Export PDF Styling */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .flowmap-wrapper {
+        width: 100% !important;
+        height: 100% !important;
+        padding: 10mm 15mm !important;
+        box-shadow: none !important;
+      }
+      @page {
+        size: landscape;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="flowmap-wrapper">
+
+    <!-- Top Header -->
+    <div class="header">
+      <div class="header-logo">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <div class="header-title">
+        <h1>FLOWMAP USER WORKFLOW: MENU TECHNICAL DOCUMENT</h1>
+        <p>PT Astra Juoku Indonesia — Alur Langkah Pengguna di Awal (DFMEA, PFMEA &amp; QCPC)</p>
+      </div>
+    </div>
+
+    <!-- 3-Column Grid Canvas -->
+    <div class="canvas-layout">
+
+      <!-- ==============================================
+           KOLOM 1: AKSES & NAVIGASI
+           ============================================== -->
+      <div class="col-nav" id="colNav">
+        <div>
+          <div class="section-title">1. AKSES &amp; NAVIGASI</div>
+          <div class="section-subtitle">Langkah awal masuk ke menu sistem</div>
+        </div>
+
+        <!-- 1. Dashboard Utama -->
+        <div class="nav-card">
+          <h3>1. Dashboard Utama</h3>
+          <p>Pengguna berhasil login via SSO<br>Melihat ringkasan matriks mutu</p>
+        </div>
+
+        <div class="down-arrow">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        </div>
+
+        <!-- 2. Menu Technical Document -->
+        <div class="nav-card">
+          <h3>2. Menu Technical Document</h3>
+          <p>Klik dropdown di sidebar kiri<br>Menampilkan 3 pilihan sub-modul</p>
+        </div>
+
+        <div class="down-arrow">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        </div>
+
+        <!-- 3. Pilih Kategori Dokumen -->
+        <div class="nav-card">
+          <h3>3. Pilih Kategori Dokumen</h3>
+          <div class="pills-group">
+            <div class="pill pill-dfmea">• DFMEA (Design FMEA - PE)</div>
+            <div class="pill pill-pfmea">• PFMEA (Process FMEA - PEME &amp; CFT)</div>
+            <div class="pill pill-qcpc">• QCPC (QC Process Chart - QA)</div>
+          </div>
+        </div>
+
+        <div class="down-arrow">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        </div>
+
+        <!-- 4. Halaman "Document List" -->
+        <div class="nav-card nav-card-doclist" id="cardNavDocList">
+          <h3>4. Halaman "Document List"</h3>
+          <ul>
+            <li>Lihat tabel daftar dokumen aktif</li>
+            <li>Tab: Document List vs History</li>
+            <li>Filter: Model, Customer, Part No</li>
+          </ul>
+        </div>
+
+        <!-- Info Box -->
+        <div class="info-box">
+          <div class="info-box-header">💡 Info Bagi Pengguna</div>
+          <p>Pada halaman ini, tindakan yang tersedia akan menyesuaikan hak akses (role) pengguna di sistem:</p>
+          <div class="role-lines">
+            <div>1. Creator ➔ <span>Buat &amp; Upload Data</span></div>
+            <div>2. Approver ➔ <span>Periksa &amp; Setujui</span></div>
+            <div>3. Viewer ➔ <span>Baca &amp; Ekspor PDF</span></div>
+          </div>
+          <div class="info-box-footer">Klik tombol atau baris tabel untuk melanjutkan ke tahapan berikutnya.</div>
+        </div>
+      </div>
+
+      <!-- ==============================================
+           KOLOM 2: SWIMLANES (JALUR A, B, C)
+           ============================================== -->
+      <div class="col-swimlanes" id="colSwimlanes">
+
+        <!-- JALUR A: CREATOR -->
+        <div class="swimlane">
+          <div class="lane-title lane-title-a">
+            JALUR A: CREATOR (INISIATOR / ENGINEER) — MEMBUAT DOKUMEN BARU
+          </div>
+          <div class="lane-row">
+            
+            <!-- A1 -->
+            <div class="step-card border-green" style="flex: 1.1;" id="cardA1">
+              <div class="btn-add-pill">+ ADD DATA</div>
+              <h4>Klik Tombol "+ Add Data"</h4>
+              <p>Di pojok kanan atas halaman Document List untuk input baru.</p>
+            </div>
+
+            <div class="arrow-h" style="color: #059669;">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="#059669"/></svg>
+            </div>
+
+            <!-- A2 -->
+            <div class="step-card" style="flex: 1.8;">
+              <h4>Pilih Metode Pembuatan:</h4>
+              <div class="sub-option">
+                <h5>Opsi 1: Input Form Web</h5>
+                <p>• Isi KOP Header (Customer, Model, Part)<br>• Fitur: "Tarik Data" otomatis dari DFMEA</p>
+              </div>
+              <div class="sub-option">
+                <h5>Opsi 2: Smart Create by Excel</h5>
+                <p>• Unduh template resmi (.xlsx)<br>• Upload file ➔ Cek tampilan preview</p>
+              </div>
+            </div>
+
+            <div class="arrow-h" style="color: #059669;">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="#059669"/></svg>
+            </div>
+
+            <!-- A3 -->
+            <div class="step-card border-green" style="flex: 1.4;">
+              <h4>Simpan Draft</h4>
+              <ul>
+                <li>Isi parameter FMEA (Fungsi, Potensi Cacat, Severity, Occur, Detect)</li>
+                <li>Klik "Simpan Draft"</li>
+                <li>Dokumen tersimpan, bisa diedit bertahap.</li>
+              </ul>
+            </div>
+
+            <div class="arrow-h" style="color: #059669;">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="#059669"/></svg>
+            </div>
+
+            <!-- A4 -->
+            <div class="step-card border-green" style="flex: 1;" id="cardA4">
+              <h4>Submit Approval</h4>
+              <p>Jika data lengkap, klik tombol <strong>"Submit"</strong>.</p>
+              <p style="margin-top: 8px; color: #059669; font-weight: 700;">Email otomatis ke Approver 1.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- JALUR B: APPROVER -->
+        <div class="swimlane">
+          <div class="lane-title lane-title-b">
+            JALUR B: APPROVER (SPV, SECTION HEAD, DEPT HEAD, TIM CFT) — REVIEW DOKUMEN
+          </div>
+          <div class="lane-row">
+            
+            <!-- B1 -->
+            <div class="step-card border-amber" style="flex: 1.2;" id="cardB1">
+              <h4>1. Cari Dokumen</h4>
+              <p>Buka Document List, Gunakan filter status:</p>
+              <ul>
+                <li>"Submitted"</li>
+                <li>"Waiting Step X"</li>
+              </ul>
+              <p style="margin-top: 6px; color: #d97706; font-weight: 600;">Atau klik link dari notifikasi email.</p>
+            </div>
+
+            <div class="arrow-h" style="color: #d97706;">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="#d97706"/></svg>
+            </div>
+
+            <!-- B2 -->
+            <div class="step-card" style="flex: 1.8;">
+              <h4>2. Buka Lembar Kerja</h4>
+              <ul>
+                <li>Klik tombol ikon "View/Detail"</li>
+                <li>Periksa detail analisis teknis:
+                  <div style="padding-left: 8px; margin-top: 2px;">
+                    - Parameter proses &amp; alat ukur<br>
+                    - Skor Severity, Occur, Detect<br>
+                    - Nilai Action Priority (H/M/L)
+                  </div>
+                </li>
+                <li>Evaluasi kesiapan lini &amp; part</li>
+              </ul>
+            </div>
+
+            <div class="arrow-h" style="color: #d97706;">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="#d97706"/></svg>
+            </div>
+
+            <!-- B3 -->
+            <div class="step-card border-amber" style="flex: 1.6;" id="cardB3">
+              <h4>3. Keputusan Persetujuan:</h4>
+              <div class="box-approve">
+                <div class="btn-text">✓ Tombol "APPROVE"</div>
+                <div class="btn-sub">Lolos verifikasi ➔ Dokumen naik otomatis ke step berikutnya</div>
+              </div>
+              <div class="box-reject">
+                <div class="btn-text">✗ Tombol "REJECT"</div>
+                <div class="btn-sub">Perlu perbaikan ➔ Wajib input Catatan Revisi &amp; kembali ke Creator</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- JALUR C: VIEWER -->
+        <div class="swimlane">
+          <div class="lane-title lane-title-c">
+            JALUR C: VIEWER / OPERATOR (PRODUKSI / AUDITOR) — LIHAT &amp; DOWNLOAD STANDAR
+          </div>
+          <div class="lane-row">
+            
+            <!-- C1 -->
+            <div class="step-card border-blue" style="flex: 1.3; background: #f0f9ff;" id="cardC1">
+              <h4>1. Cari Dokumen Resmi</h4>
+              <p>Gunakan filter pencarian:</p>
+              <ul>
+                <li>Kata kunci Part Number</li>
+                <li>Nama Model Kendaraan</li>
+                <li>Nama Customer</li>
+              </ul>
+              <p style="margin-top: 6px; font-weight: 700; color: #1d4ed8;">Pilih yang berstatus:<br>"FULL APPROVED"</p>
+            </div>
+
+            <div class="arrow-h" style="color: #2563eb;">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="#2563eb"/></svg>
+            </div>
+
+            <!-- C2 -->
+            <div class="step-card" style="flex: 1.5;">
+              <h4>2. Pilih Tampilan Tab:</h4>
+              <div class="sub-option">
+                <h5>Tab "Document List"</h5>
+                <p>Melihat versi dokumen berlaku saat ini</p>
+              </div>
+              <div class="sub-option">
+                <h5>Tab "Document History"</h5>
+                <p>Melihat riwayat nomor revisi &amp; ECR</p>
+              </div>
+            </div>
+
+            <div class="arrow-h" style="color: #2563eb;">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="#2563eb"/></svg>
+            </div>
+
+            <!-- C3 -->
+            <div class="step-card border-blue" style="flex: 1.7;" id="cardC3">
+              <h4>3. Baca &amp; Ekspor Dokumen</h4>
+              <p>• Lihat lembar instruksi teknis sebagai acuan kerja harian di lantai pabrik.</p>
+              <p style="margin-top: 4px;">• Klik tombol unduh resmi:</p>
+              <div class="export-row">
+                <div class="btn-pdf">📄 EXPORT PDF</div>
+                <div class="btn-excel">📊 EXPORT EXCEL</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==============================================
+           KOLOM 3: HASIL AKHIR (OUTPUT SISTEM)
+           ============================================== -->
+      <div class="col-output" id="colOutput">
+        <div>
+          <div class="section-title">4. HASIL AKHIR (OUTPUT SISTEM)</div>
+          <div class="section-subtitle">Status dokumen &amp; artefak yang dihasilkan</div>
+        </div>
+
+        <!-- 1. Draft -->
+        <div class="output-card out-draft" id="outDraft">
+          <div class="output-card-title">
+            <span style="display:inline-block; width:10px; height:10px; background:#f59e0b; border-radius:2px;"></span>
+            Dokumen Berstatus "Draft"
+          </div>
+          <p>Tersimpan aman di database lokal pfmea.<br>Hanya creator yang dapat melihat &amp; memodifikasi.</p>
+        </div>
+
+        <!-- 2. In Review -->
+        <div class="output-card out-review" id="outReview">
+          <div class="output-card-title">
+            <span>⏳</span> Dokumen "In Review" (6-Step CFT)
+          </div>
+          <p>Berjalan sekuensial antar departemen:<br>
+            <strong style="color: #c2410c;">PEME ➔ Produksi ➔ PPIC ➔ QA ➔ PE ➔ Dept Head</strong>
+          </p>
+          <ul>
+            <li>Setiap step dicatat lengkap di tabel Audit Trail.</li>
+            <li>Notifikasi email otomatis dikirim ke tiap approver.</li>
+          </ul>
+        </div>
+
+        <!-- 3. Full Approved -->
+        <div class="output-card out-approved" id="outApproved">
+          <div class="output-card-title">
+            <span>🎉</span> Dokumen "Full Approved"
+          </div>
+          <p>Disetujui penuh oleh Dept Head.<br><strong style="color: #047857;">Dampak otomatisasi sistem:</strong></p>
+          <ul>
+            <li>DFMEA Approved ➔ Bisa di-sync ke PFMEA</li>
+            <li>PFMEA Approved ➔ Bisa di-sync ke QCPC</li>
+            <li>Dokumen dikunci (hanya bisa diubah via ECR)</li>
+          </ul>
+        </div>
+
+        <!-- 4. Penerbitan Resmi -->
+        <div class="output-card out-release" id="outRelease">
+          <div class="output-card-title">
+            <span>📑</span> Penerbitan Dokumen Resmi
+          </div>
+          <ul>
+            <li>File PDF resmi ber-KOP PT Astra Juoku Indonesia</li>
+            <li>Lembar pengesahan tanda tangan checker/approver</li>
+            <li>File Excel format standar AIAG-VDA 7-Step</li>
+          </ul>
+          <p style="margin-top: 4px; font-style: italic; font-size: 9.5px; color: #4338ca;">Siap dicetak &amp; diaudit oleh auditor eksternal/APQP.</p>
+        </div>
+
+        <!-- 5. Closed Loop -->
+        <div class="output-card out-closed" id="outClosed">
+          <div class="output-card-title">
+            <span>🔄</span> Umpan Balik Perbaikan (Closed Loop)
+          </div>
+          <p>Jika terjadi klaim mutu pelanggan (PICA) atau perubahan desain teknik (ECR):</p>
+          <ul>
+            <li>Dokumen dibuka kembali untuk revisi</li>
+            <li>Nomor revisi bertambah (Rev 01, Rev 02...)</li>
+            <li>Riwayat revisi dicatat di Tab History</li>
+            <li>Emergency email terkirim ke anggota CFT</li>
+          </ul>
+          <p style="margin-top: 4px; font-weight: 700; font-size: 9.5px; color: #0284c7;">Siklus kendali mutu PDCA berjalan berkelanjutan.</p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ==============================================
+         SVG VECTOR CONNECTING ARROWS OVERLAY
+         ============================================== -->
+    <svg class="connections-overlay" viewBox="0 0 1920 1080">
+      <defs>
+        <marker id="m-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#059669" />
+        </marker>
+        <marker id="m-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#d97706" />
+        </marker>
+        <marker id="m-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563eb" />
+        </marker>
+      </defs>
+
+      <!-- 1. LEFT BRANCH: From Card 4 Document List (X: 328, Y: 560) -->
+      <!-- Green line to Jalur A1 (X: 384, Y: 215) -->
+      <path d="M 328 560 C 352 560, 360 215, 380 215" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#m-green)" />
+
+      <!-- Orange line to Jalur B1 (X: 384, Y: 535) -->
+      <path d="M 328 575 C 350 575, 360 535, 380 535" fill="none" stroke="#d97706" stroke-width="2.5" marker-end="url(#m-amber)" />
+
+      <!-- Blue line to Jalur C1 (X: 384, Y: 840) -->
+      <path d="M 328 590 C 352 590, 360 840, 380 840" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#m-blue)" />
+
+      <!-- 2. RIGHT CONNECTORS: From Jalur A & B to Column 4 -->
+      <!-- Green line from Card A4 Submit (X: 1476, Y: 215) to between Draft and In Review (X: 1530, Y: 215) -->
+      <path d="M 1476 215 L 1524 215" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#m-green)" />
+
+      <!-- Arrow from Jalur B3 (X: 1476, Y: 520) diagonal up to In Review (X: 1526, Y: 385) -->
+      <path d="M 1476 520 C 1500 520, 1505 385, 1524 385" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#m-green)" />
+
+      <!-- Blue loop line on the right side connecting down to Closed Loop -->
+      <path d="M 1476 830 C 1505 830, 1515 885, 1524 885" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#m-blue)" />
+    </svg>
+
+  </div>
+
+</body>
+</html>

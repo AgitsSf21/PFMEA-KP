@@ -1,0 +1,1144 @@
+@extends('layouts.app-master')
+
+@section('content')
+<form action="{{ route('pfmea.store') }}" method="POST" enctype="multipart/form-data" id="pfmeaForm">
+    @csrf
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">Create PFMEA Document</h4>
+        <a href="{{ route('pfmea.create_excel') }}" class="btn btn-success btn-sm">
+            <i class="bi bi-file-earmark-excel"></i> Create by Excel
+        </a>
+    </div>
+
+    <!-- Header Input -->
+    <div class="card mb-3">
+        <div class="card-header fw-bold">
+            <i class="bi bi-clipboard-check me-2"></i>Planning & Preparation (Step 1)
+        </div>
+
+        <div class="card-body">
+            <!-- Error Messages -->
+            @if($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong>Validation Error!</strong>
+                    <ul class="mb-0">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                    <button type="button" class="close" data-dismiss="alert" data-bs-dismiss="alert" aria-label="Close" onclick="this.closest('.alert').remove();">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            @endif
+
+            <div class="row g-3">
+                <!-- LEFT COLUMN -->
+                <div class="col-md-4">
+                    <div class="mb-2">
+                        <label class="form-label">Company Name <span class="text-danger">*</span></label>
+                        <input type="text" name="company_name" class="form-control form-control-sm bg-light @error('company_name') is-invalid @enderror"
+                               value="{{ old('company_name', 'PT X') }}" readonly required>
+                        @error('company_name')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Plant Location <span class="text-danger">*</span></label>
+                        <input type="text" name="plant_location" class="form-control form-control-sm @error('plant_location') is-invalid @enderror"
+                               value="{{ old('plant_location') }}" placeholder="Enter plant location" required>
+                        @error('plant_location')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Customer Name <span class="text-danger">*</span></label>
+                        <select name="customer_name" id="customer_name" class="form-select form-control form-control-sm select2-customer @error('customer_name') is-invalid @enderror" required>
+                            <option value="">-- Pilih Customer --</option>
+                            @if(isset($masterCustomers))
+                                @foreach($masterCustomers as $c)
+                                    <option value="{{ $c->name }}" {{ old('customer_name') == $c->name ? 'selected' : '' }}>{{ $c->name }}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                        @error('customer_name')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Model Year / Platform <span class="text-danger">*</span></label>
+                        <input type="text" name="model_year" class="form-control form-control-sm @error('model_year') is-invalid @enderror"
+                               value="{{ old('model_year') }}" placeholder="Enter model year" required>
+                        @error('model_year')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+
+                <!-- MIDDLE COLUMN -->
+                <div class="col-md-4">
+                    <div class="mb-2">
+                        <label class="form-label">Subject <span class="text-danger">*</span></label>
+                        <input type="text" name="subject" class="form-control form-control-sm @error('subject') is-invalid @enderror"
+                               value="{{ old('subject') }}" placeholder="Enter subject" required>
+                        @error('subject')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">PFMEA Start Date <span class="text-danger">*</span></label>
+                        <input type="date" name="pfmea_start" id="pfmea_start" class="form-control form-control-sm @error('pfmea_start') is-invalid @enderror"
+                               value="{{ old('pfmea_start', date('Y-m-d')) }}" required>
+                        @error('pfmea_start')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Cross Functional Team (Dept / Team)</label>
+                        <input type="text" name="cross_functional" id="cross_functional" class="form-control form-control-sm bg-light" value="{{ old('cross_functional', 'PCE, QA, NPD, Produksi, PPIC') }}" readonly>
+                        @error('cross_functional')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN -->
+                <div class="col-md-4">
+                    <div class="mb-2">
+                        <label class="form-label">PFMEA ID Number <span class="text-danger">*</span></label>
+                        <input type="text" name="pfmea_number" id="pfmea_number" class="form-control form-control-sm @error('pfmea_number') is-invalid @enderror"
+                               value="{{ old('pfmea_number', '') }}" required>
+                        @error('pfmea_number')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Process Responsibility <span class="text-danger">*</span></label>
+                        <input type="text" name="process_responsibility" class="form-control form-control-sm @error('process_responsibility') is-invalid @enderror"
+                               value="{{ old('process_responsibility', 'Hadiid Putra Lokananta') }}" placeholder="Enter responsibility" required>
+                        @error('process_responsibility')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Confidentiality Level <span class="text-danger">*</span></label>
+                        <input type="text" name="confidentiality_level" id="confidentiality_level" class="form-control form-control-sm bg-light @error('confidentiality_level') is-invalid @enderror"
+                               value="{{ old('confidentiality_level', 'Public') }}" readonly required>
+                        @error('confidentiality_level')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REVISION SECTION -->
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-header bg-white border-bottom pt-3 pb-2">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-clock-history me-2 text-primary"></i>CATATAN REVISI DOKUMEN (RILIS AWAL)</h6>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                {{-- Baris 1: Pilihan Input Utama --}}
+                <div class="col-md-3">
+                    <div class="mb-3 mb-md-0">
+                        <label class="form-label fw-semibold">Nomor Revisi <span class="text-danger">*</span></label>
+                        <select name="revision" id="select_revision_pfmea" class="form-control form-select select2-revision" required>
+                            <option value="No Rev" {{ old('revision', 'No Rev') == 'No Rev' ? 'selected' : '' }}>No Rev (Original Release)</option>
+                            <option value="Rev. 01" {{ old('revision') == 'Rev. 01' ? 'selected' : '' }}>Rev. 01</option>
+                            <option value="Rev. 02" {{ old('revision') == 'Rev. 02' ? 'selected' : '' }}>Rev. 02</option>
+                            <option value="Rev. 03" {{ old('revision') == 'Rev. 03' ? 'selected' : '' }}>Rev. 03</option>
+                            <option value="Rev. 04" {{ old('revision') == 'Rev. 04' ? 'selected' : '' }}>Rev. 04</option>
+                            <option value="Rev. 05" {{ old('revision') == 'Rev. 05' ? 'selected' : '' }}>Rev. 05</option>
+                            <option value="Rev. 06" {{ old('revision') == 'Rev. 06' ? 'selected' : '' }}>Rev. 06</option>
+                            <option value="Rev. 07" {{ old('revision') == 'Rev. 07' ? 'selected' : '' }}>Rev. 07</option>
+                            <option value="Rev. 08" {{ old('revision') == 'Rev. 08' ? 'selected' : '' }}>Rev. 08</option>
+                            <option value="Rev. 09" {{ old('revision') == 'Rev. 09' ? 'selected' : '' }}>Rev. 09</option>
+                            <option value="Rev. 10" {{ old('revision') == 'Rev. 10' ? 'selected' : '' }}>Rev. 10</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="mb-3 mb-md-0">
+                        <label class="form-label fw-semibold">Kategori Perubahan Revisi <span class="text-danger">*</span></label>
+                        <select name="revision_category" class="form-control form-select" required>
+                            <option value="new" {{ old('revision_category', 'new') == 'new' ? 'selected' : '' }}>New (Rilis Baru / Awal)</option>
+                            <option value="Problem Internal" {{ old('revision_category') == 'Problem Internal' ? 'selected' : '' }}>Problem Internal</option>
+                            <option value="Engineering change request (internal)" {{ old('revision_category') == 'Engineering change request (internal)' ? 'selected' : '' }}>Engineering Change Request (Internal)</option>
+                            <option value="Engineering Change Instruction (costumer)" {{ old('revision_category') == 'Engineering Change Instruction (costumer)' ? 'selected' : '' }}>Engineering Change Instruction (Customer)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3 mb-md-0">
+                        <label class="form-label fw-semibold">Tanggal Revisi <span class="text-danger">*</span></label>
+                        <input type="date" name="pfmea_revision" class="form-control" required value="{{ old('pfmea_revision', date('Y-m-d')) }}">
+                    </div>
+                </div>
+            </div>
+
+            {{-- Baris 2: Textarea Deskripsi Full Width --}}
+            <div class="row g-3 mt-1">
+                <div class="col-md-12">
+                    <div>
+                        <label class="form-label fw-semibold">Isi / Uraian Catatan Revisi <small class="text-muted">(Deskripsi Rilis Awal)</small></label>
+                        <textarea name="revision_description" class="form-control" rows="2" placeholder="Contoh: Dokumen rilis awal (Original Release)">{{ old('revision_description') }}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FMEA TABLE SECTION -->
+    <div class="card mb-3">
+        <div class="card-header bg-white border-bottom-0 pt-3 pb-2 d-flex justify-content-between align-items-center fw-bold">
+            <div><i class="bi bi-table me-2"></i>PFMEA Analysis Data (Steps 2-6)</div>
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <button type="button" id="btnBatchDeletePfmea" class="btn btn-sm btn-danger d-none align-items-center" onclick="batchDeletePfmeaRows()" title="Hapus baris yang dipilih">
+                    <i class="fa fa-trash me-1"></i> Hapus Terpilih (<span id="selectedCountPfmea">0</span>)
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center" data-toggle="modal" data-target="#importPfmeaExcelModal" data-bs-toggle="modal" data-bs-target="#importPfmeaExcelModal" style="border-radius: 6px;">
+                    <i class="fa fa-file-excel-o m-r-xs"></i> Import Excel
+                </button>
+                <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center" onclick="addRow()" style="border-radius: 6px;">
+                    <i class="fa fa-plus m-r-xs"></i> Add Row
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-2">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle text-center fmea-table mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th rowspan="2" class="align-middle bg-light text-muted" style="width: 75px; min-width: 75px;">
+                                <div class="d-flex flex-column align-items-center justify-content-center flex-nowrap" style="gap: 2px;">
+                                    <input type="checkbox" id="checkAllPfmea" class="form-check-input select-all-checkbox m-0" onchange="toggleSelectAllPfmea(this)" title="Pilih Semua Baris" style="cursor: pointer; width: 16px; height: 16px; position: static !important;">
+                                    <span style="font-size: 10px; font-weight: 600; color: #64748b;">No</span>
+                                </div>
+                            </th>
+
+                            <th colspan="3" class="bg-light border-bottom text-muted text-uppercase tracking-wide">
+                                Structure Analysis (Step 2)
+                            </th>
+
+                            <th colspan="3" class="bg-light border-bottom text-muted text-uppercase tracking-wide">
+                                Function Analysis (Step 3)
+                            </th>
+
+                            <th colspan="3" class="bg-light border-bottom text-muted text-uppercase tracking-wide">
+                                Failure Analysis (Step 4)
+                            </th>
+
+                            <th colspan="8" class="bg-light border-bottom text-muted text-uppercase tracking-wide">
+                                Risk Analysis (Step 5)
+                            </th>
+
+                            <th colspan="13" class="bg-light border-bottom text-muted text-uppercase tracking-wide">Optimization (Step 6)</th>
+                        </tr>
+
+                        <tr class="bg-light text-secondary small fw-semibold">
+                            <!-- Structure Analysis -->
+                            <th style="min-width: 160px;">1. Process Item</th>
+                            <th style="min-width: 160px;">2. Process Step</th>
+                            <th style="min-width: 180px;">3. Process Work Element</th>
+
+                            <!-- Function Analysis -->
+                            <th style="min-width: 200px;">1. Function of Process</th>
+                            <th style="min-width: 200px;">2. Function of Product</th>
+                            <th style="min-width: 200px;">3. Function of Work</th>
+
+                            <!-- Failure Analysis -->
+                            <th style="min-width: 200px;">1. Failure Mode</th>
+                            <th style="min-width: 180px;">2. Failure Effects (FE)</th>
+                            <th class="vertical-text" style="min-width: 45px;">Severity (S)</th>
+
+                            <!-- Risk Analysis -->
+                            <th style="min-width: 200px;">3. Failure Cause (FC)</th>
+                            <th style="min-width: 180px;">Current Prevention</th>
+                            <th class="vertical-text" style="min-width: 45px;">Occurrence (O)</th>
+                            <th style="min-width: 180px;">Current Detection</th>
+                            <th class="vertical-text" style="min-width: 45px;">Detection (D)</th>
+                            <th class="vertical-text" style="min-width: 65px;">PFMEA AP</th>
+                            <th class="vertical-text" style="min-width: 65px;">Special Char</th>
+                            <th class="vertical-text" style="min-width: 50px;">Rank</th>
+
+                            <!-- Optimization -->
+                            <th style="min-width: 180px;">Prevention Action</th>
+                            <th style="min-width: 180px;">Detection Action</th>
+                            <th style="min-width: 150px;">Responsible Person</th>
+                            <th style="min-width: 130px;">Target Date</th>
+                            <th style="min-width: 110px;">Status</th>
+                            <th style="min-width: 180px;">Action Taken</th>
+                            <th style="min-width: 130px;">Completion Date</th>
+                            <th class="vertical-text" style="min-width: 45px;">New S</th>
+                            <th class="vertical-text" style="min-width: 45px;">New O</th>
+                            <th class="vertical-text" style="min-width: 45px;">New D</th>
+                            <th class="vertical-text" style="min-width: 55px;">Sp Prod</th>
+                            <th class="vertical-text" style="min-width: 75px;">PFMEA AP Opt</th>
+                            <th style="min-width: 160px;">Remarks</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="fmeaBody">
+                        <tr class="fmea-row">
+                            <td class="text-center align-middle" style="width: 75px; min-width: 75px; position: relative;">
+                                <div class="d-flex align-items-center justify-content-center flex-nowrap" style="gap: 6px;">
+                                    <input type="checkbox" class="form-check-input pfmea-row-checkbox m-0" onchange="updateBatchDeleteBtnPfmea()" style="cursor: pointer; width: 16px; height: 16px; position: static !important; margin: 0 !important; float: none !important;">
+                                    <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">1</span>
+                                </div>
+                            </td>
+                            <td class="text-wrap"><textarea name="process_item[]" class="form-control form-control-sm auto-wrap" rows="1"></textarea></td>
+                            <td><textarea name="process_step[]" class="form-control form-control-sm auto-wrap" rows="1"></textarea></td>
+                            <td><textarea name="process_work[]" class="form-control form-control-sm auto-wrap" rows="1"></textarea></td>
+                            <td><textarea name="function_of_process[]" class="form-control form-control-sm auto-wrap" rows="1"></textarea></td>
+                            <td><textarea name="function_of_product[]" class="form-control form-control-sm auto-wrap" rows="1"></textarea></td>
+                            <td><textarea name="function_of_work[]" class="form-control form-control-sm auto-wrap" rows="1"></textarea></td>
+                            <td><textarea name="failure_mode[]" class="form-control form-control-sm auto-wrap" rows="1"></textarea></td>
+                            <td><textarea name="failure_effect[]" class="form-control form-control-sm auto-wrap" rows="1"></textarea></td>
+                            <td><input type="number" name="severity[]" class="form-control form-control-sm" min="0" max="10"></td>
+                            <td><textarea name="failure_cause[]" class="form-control form-control-sm auto-wrap" rows="1"></textarea></td>
+                            <td><textarea name="current_prevention[]" class="form-control form-control-sm auto-wrap" rows="1"></textarea></td>
+                            <td><input type="number" name="occurrence[]" class="form-control form-control-sm" min="0" max="10"></td>
+                            <td><input type="text" name="current_detection[]" class="form-control form-control-sm"></td>
+                            <td><input type="number" name="detection[]" class="form-control form-control-sm" min="0" max="10"></td>
+                            <td><input type="text" name="pfmea_ap[]" class="form-control form-control-sm" maxlength="1"></td>
+                            <td><input type="text" name="special_characteristics[]" class="form-control form-control-sm" maxlength="1"></td>
+                            <td><input type="text" name="pfmea_rank[]" class="form-control form-control-sm" maxlength="1"></td>
+                            <td><textarea name="prevention_action[]" class="form-control form-control-sm auto-wrap" rows="1"></textarea></td>
+                            <td><textarea name="detection_action[]" class="form-control form-control-sm auto-wrap" rows="1"></textarea></td>
+                            <td><input type="text" name="responsible_person[]" class="form-control form-control-sm"></td>
+                            <td><input type="date" name="target_completion[]" class="form-control form-control-sm"></td>
+                            <td><input type="text" name="status[]" class="form-control form-control-sm"></td>
+                            <td><input type="text" name="action_taken[]" class="form-control form-control-sm"></td>
+                            <td><input type="date" name="completion_date[]" class="form-control form-control-sm"></td>
+                            <td><input type="number" name="new_severity[]" class="form-control form-control-sm" min="0" max="10"></td>
+                            <td><input type="number" name="new_occurrence[]" class="form-control form-control-sm" min="0" max="10"></td>
+                            <td><input type="number" name="new_detection[]" class="form-control form-control-sm" min="0" max="10"></td>
+                            <td><input type="text" name="sp_product[]" class="form-control form-control-sm" maxlength="1"></td>
+                            <td><input type="text" name="pfmea_ap_optimization[]" class="form-control form-control-sm" maxlength="1"></td>
+                            <td><input type="text" name="remark[]" class="form-control form-control-sm"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="text-end mb-4">
+        <a href="{{ route('pfmea.index') }}" class="btn btn-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left me-1"></i> Back
+        </a>
+        <button type="submit" class="btn btn-success btn-sm" id="btnSavePfmea">
+            <i class="bi bi-save me-1"></i> Save
+        </button>
+    </div>
+</form>
+@endsection
+
+@push('stylesheets')
+<style>
+.auto-wrap {
+    resize: vertical;
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    font-size: 12px;
+    color: #495057;
+}
+
+.card-header {
+    font-size: 13px;
+    padding: 0.5rem 1rem;
+    background-color: #f8f9fa;
+}
+
+.document-item {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 0.375rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid #dee2e6;
+}
+
+.btn-icon {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fmea-table th {
+    font-size: 11px;
+    padding: 6px 4px !important;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.fmea-table .form-check-input,
+.select-all-checkbox,
+.pfmea-row-checkbox {
+    position: static !important;
+    margin: 0 !important;
+    vertical-align: middle !important;
+    float: none !important;
+    display: inline-block !important;
+}
+
+.fmea-table input:not([type="checkbox"]),
+.fmea-table select,
+.fmea-table textarea {
+    min-width: 100px;
+    font-size: 11px;
+    padding: 3px 6px;
+}
+
+.fmea-table td {
+    padding: 3px !important;
+}
+
+.table-responsive {
+    max-height: 70vh;
+    overflow: auto;
+}
+</style>
+@endpush
+
+@push('scripts')
+<script>
+// Add document functionality
+let documentActionLocked = false;
+
+document.addEventListener('click', function (e) {
+
+    const addBtn = e.target.closest('.add');
+    const removeBtn = e.target.closest('.remove');
+
+    // ===============================
+    // ADD DOCUMENT
+    // ===============================
+    if (addBtn) {
+
+        if (documentActionLocked) return;
+        documentActionLocked = true;
+
+        const wrapper = document.getElementById('document-wrapper');
+        const currentItem = addBtn.closest('.document-item');
+        const newItem = currentItem.cloneNode(true);
+
+        newItem.querySelector('input[type="file"]').value = '';
+
+        wrapper.appendChild(newItem);
+        showNotification('Document field added', 'success');
+
+        setTimeout(() => {
+            documentActionLocked = false;
+        }, 50);
+    }
+
+    // ===============================
+    // REMOVE DOCUMENT
+    // ===============================
+    if (removeBtn) {
+        const wrapper = document.getElementById('document-wrapper');
+        const items = wrapper.querySelectorAll('.document-item');
+
+        if (items.length > 1) {
+            removeBtn.closest('.document-item').remove();
+            showNotification('Document field removed', 'info');
+        } else {
+            showNotification('At least one document is required', 'warning');
+        }
+    }
+});
+
+// ===============================
+// ===============================
+// NOTIFICATION (SWEETALERT2 TOAST)
+// ===============================
+function showNotification(message, type = 'info') {
+    if (typeof window.showToast === 'function') {
+        window.showToast(type, message);
+    } else if (typeof Swal !== 'undefined') {
+        const icon = (type === 'danger') ? 'error' : type;
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: icon,
+            title: message,
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+    } else {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+        alertDiv.style.zIndex = '9999';
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(alertDiv);
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 3000);
+    }
+}
+
+// ===============================
+// DFMEA SYNC JAVASCRIPT
+// ===============================
+function escapeHtml(text) {
+    if (!text) return '';
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+$(document).ready(function() {
+    if (typeof $ !== 'undefined' && $.fn.select2) {
+        $('#select_dfmea_sync').select2({
+            placeholder: '-- Pilih Dokumen DFMEA (Approved) --',
+            allowClear: true,
+            width: '100%',
+            dropdownAutoWidth: true
+        });
+
+        $('.select2-customer').select2({
+            placeholder: '-- Pilih Customer --',
+            allowClear: false,
+            width: '100%',
+            dropdownAutoWidth: true
+        });
+
+        // When Customer changes, reset Model Year to prevent data mismatch
+        $('#customer_name').on('change', function () {
+            const modelInput = document.querySelector('input[name="model_year"]');
+            if (modelInput) {
+                modelInput.value = '';
+            }
+        });
+
+        $('.select2-revision').select2({
+            tags: true,
+            placeholder: 'Pilih atau ketik nomor revisi...',
+            allowClear: false,
+            width: '100%',
+            dropdownAutoWidth: true
+        });
+
+        window.setCftPreset = function(arr) {
+            if (!arr) return;
+            if (Array.isArray(arr)) {
+                arr = arr.join(', ');
+            }
+            $('#cross_functional').val(arr);
+        };
+    }
+
+    const pfmeaForm = document.getElementById('pfmeaForm');
+    if (pfmeaForm) {
+        pfmeaForm.addEventListener('submit', function (e) {
+            const formData = new FormData(pfmeaForm);
+            let detailData = {};
+            
+            // Gather all array inputs into detailData
+            for (let [key, value] of formData.entries()) {
+                if (key.endsWith('[]')) {
+                    let realKey = key.replace('[]', '');
+                    if (!detailData[realKey]) detailData[realKey] = [];
+                    detailData[realKey].push(value);
+                }
+            }
+            
+            // Insert the JSON payload
+            let hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'details_json_payload';
+            hiddenInput.value = JSON.stringify(detailData);
+            pfmeaForm.appendChild(hiddenInput);
+
+            // Disable original array inputs to bypass max_input_vars
+            const arrayInputs = pfmeaForm.querySelectorAll('input[name$="[]"], select[name$="[]"], textarea[name$="[]"]');
+            arrayInputs.forEach(input => input.disabled = true);
+
+            const btn = document.getElementById('btnSavePfmea');
+            if (btn && !btn.disabled) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving...';
+            }
+        });
+    }
+});
+
+// ===============================
+// IMPORT EXCEL PFMEA SCRIPT
+// ===============================
+function submitPfmeaExcelImportCreate(e) {
+    e.preventDefault();
+    const form = document.getElementById('pfmeaImportExcelForm');
+    const fileInput = form.querySelector('input[type="file"]');
+    const submitBtn = document.getElementById('btnSubmitImportExcelCreate');
+
+    if (!fileInput.files || fileInput.files.length === 0) {
+        alert('Pilih file Excel terlebih dahulu!');
+        return;
+    }
+
+    const file = fileInput.files[0];
+    const maxSize = 15 * 1024 * 1024; // 15 MB in bytes
+    if (file.size > maxSize) {
+        alert('Ukuran file Excel melebihi batas maksimal 15 MB (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB). Silakan gunakan file dengan ukuran maksimal 15 MB.');
+        return;
+    }
+
+    const formData = new FormData(form);
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm m-r-xs"></span> Mengimpor...';
+
+    fetch('{{ route("pfmea.import_excel") }}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa fa-cloud-upload m-r-xs"></i> Upload & Sync Tabel';
+
+        if (!data.success) {
+            alert('Gagal mengimpor Excel: ' + (data.message || 'Format tidak valid.'));
+            return;
+        }
+
+        // Auto-fill Header Form dari metadata kop Excel jika tersedia
+        const h = data.header || data.header_info;
+        if (h) {
+            if (h.company_name) {
+                const el = document.querySelector('input[name="company_name"]');
+                if (el) el.value = 'PT X';
+            }
+            if (h.plant_location) {
+                const el = document.querySelector('input[name="plant_location"]');
+                if (el) el.value = h.plant_location;
+            }
+            if (h.customer_name) {
+                const el = document.getElementById('customer_name') || document.querySelector('[name="customer_name"]');
+                if (el) {
+                    if (typeof $ !== 'undefined' && $(el).hasClass('select2-hidden-accessible')) {
+                        if (!$(el).find("option[value='" + h.customer_name + "']").length) {
+                            $(el).append(new Option(h.customer_name, h.customer_name, true, true));
+                        }
+                        $(el).val(h.customer_name).trigger('change');
+                    } else {
+                        el.value = h.customer_name;
+                    }
+                }
+            }
+            if (h.model_year) {
+                const el = document.querySelector('input[name="model_year"]');
+                if (el) el.value = h.model_year;
+            }
+            if (h.subject) {
+                const el = document.querySelector('input[name="subject"]');
+                if (el) el.value = h.subject;
+            }
+            if (h.pfmea_start) {
+                const el = document.querySelector('input[name="pfmea_start"]');
+                if (el) el.value = h.pfmea_start;
+                if (!h.pfmea_revision) {
+                    const revEl = document.querySelector('input[name="pfmea_revision"]');
+                    if (revEl) revEl.value = h.pfmea_start;
+                }
+            }
+            if (h.cross_functional) {
+                const el = document.querySelector('input[name="cross_functional"]');
+                if (el && !el.readOnly) {
+                    if (typeof setCftPreset === 'function') {
+                        setCftPreset(h.cross_functional);
+                    } else {
+                        el.value = h.cross_functional;
+                    }
+                }
+            }
+            if (h.pfmea_number) {
+                const el = document.querySelector('input[name="pfmea_number"]');
+                if (el) el.value = h.pfmea_number;
+            }
+            if (h.process_responsibility) {
+                const el = document.querySelector('input[name="process_responsibility"]');
+                if (el) el.value = h.process_responsibility;
+            }
+            if (h.confidentiality_level) {
+                const el = document.querySelector('input[name="confidentiality_level"]');
+                if (el && !el.readOnly) el.value = h.confidentiality_level;
+            }
+            if (h.pfmea_revision) {
+                const el = document.querySelector('input[name="pfmea_revision"]');
+                if (el) el.value = h.pfmea_revision;
+            }
+            if (h.revision) {
+                const el = document.querySelector('[name="revision"]');
+                if (el) {
+                    if (el.tagName === 'SELECT') {
+                        const rawVal = h.revision.trim();
+                        let matched = false;
+                        for (let opt of el.options) {
+                            if (opt.value.toLowerCase() === rawVal.toLowerCase() ||
+                                opt.value.toLowerCase().replace(/[^a-z0-9]/g, '') === rawVal.toLowerCase().replace(/[^a-z0-9]/g, '')) {
+                                el.value = opt.value;
+                                matched = true;
+                                break;
+                            }
+                        }
+                        if (!matched) {
+                            const num = parseInt(rawVal.replace(/\D/g, ''), 10);
+                            if (!isNaN(num)) {
+                                if (num === 0) {
+                                    el.value = 'No Rev';
+                                } else {
+                                    const target = 'Rev. ' + String(num).padStart(2, '0');
+                                    for (let opt of el.options) {
+                                        if (opt.value === target) {
+                                            el.value = target;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        el.value = h.revision;
+                    }
+                    el.removeAttribute('readonly');
+                    el.classList.remove('bg-light');
+                }
+            }
+        }
+
+        const tbody = document.getElementById('fmeaBody');
+        tbody.innerHTML = '';
+
+        data.data.forEach((row, idx) => {
+            const tr = document.createElement('tr');
+            tr.className = 'fmea-row';
+            tr.innerHTML = `
+                <td class="text-center align-middle" style="width: 75px; min-width: 75px; position: relative;">
+                    <div class="d-flex align-items-center justify-content-center flex-nowrap" style="gap: 6px;">
+                        <input type="checkbox" class="form-check-input pfmea-row-checkbox m-0" onchange="updateBatchDeleteBtnPfmea()" style="cursor: pointer; width: 16px; height: 16px; position: static !important; margin: 0 !important; float: none !important;">
+                        <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">${idx + 1}</span>
+                    </div>
+                </td>
+                <td class="text-wrap"><textarea name="process_item[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.process_item || '')}</textarea></td>
+                <td><textarea name="process_step[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.process_step || '')}</textarea></td>
+                <td><textarea name="process_work[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.process_work || '')}</textarea></td>
+                <td><textarea name="function_of_process[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.function_of_process || '')}</textarea></td>
+                <td><textarea name="function_of_product[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.function_of_product || '')}</textarea></td>
+                <td><textarea name="function_of_work[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.function_of_work || '')}</textarea></td>
+                <td><textarea name="failure_mode[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.failure_mode || '')}</textarea></td>
+                <td><textarea name="failure_effect[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.failure_effect || '')}</textarea></td>
+                <td><input type="number" name="severity[]" value="${row.severity || ''}" class="form-control form-control-sm" min="0" max="10"></td>
+                <td><textarea name="failure_cause[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.failure_cause || '')}</textarea></td>
+                <td><textarea name="current_prevention[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.current_prevention || '')}</textarea></td>
+                <td><input type="number" name="occurrence[]" value="${row.occurrence || ''}" class="form-control form-control-sm" min="0" max="10"></td>
+                <td><input type="text" name="current_detection[]" value="${escapeHtml(row.current_detection || '')}" class="form-control form-control-sm"></td>
+                <td><input type="number" name="detection[]" value="${row.detection || ''}" class="form-control form-control-sm" min="0" max="10"></td>
+                <td><input type="text" name="pfmea_ap[]" value="${escapeHtml(row.pfmea_ap || '')}" class="form-control form-control-sm" maxlength="1"></td>
+                <td><input type="text" name="special_characteristics[]" value="${escapeHtml(row.special_characteristics || '')}" class="form-control form-control-sm" maxlength="1"></td>
+                <td><input type="text" name="pfmea_rank[]" value="${escapeHtml(row.pfmea_rank || '')}" class="form-control form-control-sm" maxlength="1"></td>
+                <td><textarea name="prevention_action[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.prevention_action || '')}</textarea></td>
+                <td><textarea name="detection_action[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.detection_action || '')}</textarea></td>
+                <td><input type="text" name="responsible_person[]" value="${escapeHtml(row.responsible_person || '')}" class="form-control form-control-sm"></td>
+                <td><input type="date" name="target_completion[]" value="${row.target_completion || ''}" class="form-control form-control-sm"></td>
+                <td><input type="text" name="status[]" value="${escapeHtml(row.status || '')}" class="form-control form-control-sm"></td>
+                <td><input type="text" name="action_taken[]" value="${escapeHtml(row.action_taken || '')}" class="form-control form-control-sm"></td>
+                <td><input type="date" name="completion_date[]" value="${row.completion_date || ''}" class="form-control form-control-sm"></td>
+                <td><input type="number" name="new_severity[]" value="${row.new_severity || ''}" class="form-control form-control-sm" min="0" max="10"></td>
+                <td><input type="number" name="new_occurrence[]" value="${row.new_occurrence || ''}" class="form-control form-control-sm" min="0" max="10"></td>
+                <td><input type="number" name="new_detection[]" value="${row.new_detection || ''}" class="form-control form-control-sm" min="0" max="10"></td>
+                <td><input type="text" name="sp_product[]" value="${escapeHtml(row.sp_product || '')}" class="form-control form-control-sm" maxlength="1"></td>
+                <td><input type="text" name="pfmea_ap_optimization[]" value="${escapeHtml(row.pfmea_ap_optimization || '')}" class="form-control form-control-sm" maxlength="1"></td>
+                <td><input type="text" name="remark[]" value="${escapeHtml(row.remark || '')}" class="form-control form-control-sm"></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        reindexPfmeaRows();
+        updateBatchDeleteBtnPfmea();
+
+        // Close modal safely across jQuery and Bootstrap versions
+        const modalEl = document.getElementById('importPfmeaExcelModal');
+        try {
+            if (typeof $ !== 'undefined' && typeof $('#importPfmeaExcelModal').modal === 'function') {
+                $('#importPfmeaExcelModal').modal('hide');
+            } else if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                if (typeof bootstrap.Modal.getInstance === 'function') {
+                    const inst = bootstrap.Modal.getInstance(modalEl);
+                    if (inst) inst.hide();
+                    else new bootstrap.Modal(modalEl).hide();
+                } else if (typeof bootstrap.Modal === 'function') {
+                    new bootstrap.Modal(modalEl).hide();
+                }
+            }
+        } catch (e) {
+            console.warn('Modal hide error:', e);
+        }
+
+        // Fallback dismissal if still visible
+        try {
+            const closeBtn = modalEl ? modalEl.querySelector('[data-dismiss="modal"], [data-bs-dismiss="modal"]') : null;
+            if (closeBtn && modalEl && modalEl.classList.contains('show')) {
+                closeBtn.click();
+            }
+        } catch (e) {}
+
+        form.reset();
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa fa-cloud-upload m-r-xs"></i> Upload & Sync Tabel';
+
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'success',
+                title: 'Import Berhasil!',
+                text: data.message || 'Data Excel berhasil disinkronkan ke formulir & tabel PFMEA!',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        } else {
+            alert(data.message || 'Berhasil mengimpor data Excel ke tabel!');
+        }
+    })
+    .catch(err => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa fa-cloud-upload m-r-xs"></i> Upload & Sync Tabel';
+        alert('Terjadi kesalahan saat memproses file Excel: ' + err.message);
+    });
+}
+
+function focusRowInput(btn) {
+    const tr = btn.closest('tr');
+    if (tr) {
+        const firstInput = tr.querySelector('input:not([type="hidden"]), textarea, select');
+        if (firstInput) {
+            firstInput.focus();
+            if (firstInput.select) firstInput.select();
+        }
+    }
+}
+
+// Toggle select all PFMEA checkboxes
+function toggleSelectAllPfmea(masterCheckbox) {
+    const tbody = document.getElementById('fmeaBody');
+    if (!tbody) return;
+    const checkboxes = tbody.querySelectorAll('.pfmea-row-checkbox');
+    checkboxes.forEach(cb => {
+        cb.checked = masterCheckbox.checked;
+    });
+    updateBatchDeleteBtnPfmea();
+}
+
+// Update batch delete button visibility and count
+function updateBatchDeleteBtnPfmea() {
+    const tbody = document.getElementById('fmeaBody');
+    if (!tbody) return;
+    const checked = tbody.querySelectorAll('.pfmea-row-checkbox:checked');
+    const total = tbody.querySelectorAll('.pfmea-row-checkbox');
+    const btn = document.getElementById('btnBatchDeletePfmea');
+    const countSpan = document.getElementById('selectedCountPfmea');
+    const masterCb = document.getElementById('checkAllPfmea');
+
+    if (countSpan) countSpan.textContent = checked.length;
+
+    if (btn) {
+        if (checked.length > 0) {
+            btn.classList.remove('d-none');
+            btn.classList.add('d-inline-flex');
+        } else {
+            btn.classList.add('d-none');
+            btn.classList.remove('d-inline-flex');
+        }
+    }
+
+    if (masterCb) {
+        masterCb.checked = (total.length > 0 && checked.length === total.length);
+        masterCb.indeterminate = (checked.length > 0 && checked.length < total.length);
+    }
+}
+
+// Batch delete selected PFMEA rows
+function batchDeletePfmeaRows() {
+    const tbody = document.getElementById('fmeaBody');
+    if (!tbody) return;
+    const checkedBoxes = Array.from(tbody.querySelectorAll('.pfmea-row-checkbox:checked'));
+    const totalRows = tbody.querySelectorAll('tr.fmea-row').length;
+
+    if (checkedBoxes.length === 0) return;
+
+    const performDelete = () => {
+        if (checkedBoxes.length >= totalRows) {
+            // If deleting all rows, keep 1 blank row
+            checkedBoxes.slice(0, -1).forEach(cb => cb.closest('tr').remove());
+            const lastRow = checkedBoxes[checkedBoxes.length - 1].closest('tr');
+            lastRow.querySelectorAll('input, textarea, select').forEach(el => el.value = '');
+            const cb = lastRow.querySelector('.pfmea-row-checkbox');
+            if (cb) cb.checked = false;
+        } else {
+            checkedBoxes.forEach(cb => cb.closest('tr').remove());
+        }
+        reindexPfmeaRows();
+        updateBatchDeleteBtnPfmea();
+    };
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Hapus ' + checkedBoxes.length + ' Baris Terpilih?',
+            text: 'Baris yang dipilih akan dihapus dari tabel formulir.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="fa fa-trash"></i> Ya, Hapus',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then(res => {
+            if (res.isConfirmed) {
+                performDelete();
+            }
+        });
+    } else {
+        if (confirm('Apakah Anda yakin ingin menghapus ' + checkedBoxes.length + ' baris terpilih?')) {
+            performDelete();
+        }
+    }
+}
+
+// Reindex all PFMEA table row numbers (1, 2, 3...)
+function reindexPfmeaRows() {
+    const tbody = document.getElementById('fmeaBody');
+    if (!tbody) return;
+    const rows = tbody.querySelectorAll('tr.fmea-row');
+    rows.forEach((tr, index) => {
+        const badge = tr.querySelector('.row-index-badge');
+        if (badge) {
+            badge.textContent = index + 1;
+        }
+    });
+}
+
+// ADD & REMOVE ROW TABLE FMEA
+function addRow() {
+    const tbody = document.getElementById('fmeaBody');
+    if (!tbody || tbody.rows.length === 0) return;
+    const row = tbody.rows[0].cloneNode(true);
+
+    // Clear all inputs
+    row.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.type === 'checkbox') {
+            el.checked = false;
+        } else {
+            el.value = '';
+        }
+    });
+
+    tbody.appendChild(row);
+    reindexPfmeaRows();
+    updateBatchDeleteBtnPfmea();
+    showNotification('Row added successfully', 'success');
+}
+
+// Remove row function
+function removeRow(btn) {
+    const tbody = document.getElementById('fmeaBody');
+    if (!tbody) return;
+
+    if (tbody.rows.length > 1 && btn) {
+        btn.closest('tr').remove();
+        reindexPfmeaRows();
+        updateBatchDeleteBtnPfmea();
+        showNotification('Row removed', 'info');
+    } else if (tbody.rows.length > 1) {
+        tbody.deleteRow(tbody.rows.length - 1);
+        reindexPfmeaRows();
+        updateBatchDeleteBtnPfmea();
+        showNotification('Row removed', 'info');
+    } else {
+        showNotification('At least one row is required', 'warning');
+    }
+}
+
+// Form submission confirmation & loading indicator
+const formEl = document.getElementById('pfmeaForm');
+if (formEl) {
+    formEl.addEventListener('submit', function(e) {
+        if (formEl.dataset.swalConfirmed === 'true') {
+            return true;
+        }
+
+        e.preventDefault();
+
+        // Check HTML5 validity and report if any required field is missing
+        if (typeof formEl.checkValidity === 'function' && !formEl.checkValidity()) {
+            formEl.reportValidity();
+            return false;
+        }
+
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Simpan Dokumen PFMEA?',
+                text: 'Pastikan seluruh input data & baris analisis FMEA sudah sesuai.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#1ab394',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: '<i class="fa fa-check"></i> Ya, Simpan Sekarang',
+                cancelButtonText: '<i class="fa fa-times"></i> Batal',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    formEl.dataset.swalConfirmed = 'true';
+                    const saveBtn = document.getElementById('btnSavePfmea') || formEl.querySelector('button[type="submit"]');
+                    if (saveBtn) {
+                        saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...';
+                    }
+
+                    Swal.fire({
+                        title: 'Menyimpan Dokumen PFMEA...',
+                        text: 'Mohon tunggu beberapa saat.',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    setTimeout(() => {
+                        formEl.submit();
+                    }, 50);
+                }
+            });
+        } else {
+            if (confirm('Are you sure you want to save this PFMEA data?')) {
+                const saveBtn = document.getElementById('btnSavePfmea') || formEl.querySelector('button[type="submit"]');
+                if (saveBtn) {
+                    saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...';
+                }
+                setTimeout(() => {
+                    formEl.submit();
+                }, 50);
+            }
+        }
+    });
+}
+
+// Auto-generate PFMEA Document Number based on start date
+function fetchAutoPfmeaDocNumber() {
+    const docNumInput = document.getElementById('pfmea_number');
+    const startDateInput = document.getElementById('pfmea_start');
+    if (!docNumInput) return;
+
+    const btnRefresh = document.getElementById('btn_refresh_pfmea_num');
+    if (btnRefresh) {
+        btnRefresh.innerHTML = '<i class="fa fa-spinner fa-spin"></i>';
+    }
+
+    const startDate = startDateInput ? startDateInput.value : '';
+    const url = `{{ route('pfmea.generate_doc_number') }}?pfmea_start=${encodeURIComponent(startDate)}`;
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.document_number) {
+                docNumInput.value = data.document_number;
+            }
+        })
+        .catch(err => console.error('Error auto-generating PFMEA document number:', err))
+        .finally(() => {
+            if (btnRefresh) {
+                btnRefresh.innerHTML = '<i class="fa fa-refresh"></i>';
+            }
+        });
+}
+
+// document.getElementById('pfmea_start')?.addEventListener('change', fetchAutoPfmeaDocNumber);
+</script>
+
+<!-- MODAL IMPORT EXCEL PFMEA DATA -->
+<div class="modal fade text-start" id="importPfmeaExcelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="border-radius: 12px; overflow: hidden;">
+            <form id="pfmeaImportExcelForm" enctype="multipart/form-data" onsubmit="submitPfmeaExcelImportCreate(event)">
+                @csrf
+                <div class="modal-header bg-primary text-white py-3 d-flex align-items-center justify-content-between">
+                    <h6 class="modal-title fw-bold d-flex align-items-center mb-0 text-white">
+                        <i class="fa fa-file-excel-o m-r-xs" style="font-size: 16px;"></i>
+                        <span>Import Data PFMEA dari Excel</span>
+                    </h6>
+                    <button type="button" class="close text-white" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close" style="opacity: 0.9; font-size: 24px; font-weight: 300; margin: 0; line-height: 1; text-shadow: none; background: transparent; border: none; padding: 0;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-info d-flex align-items-start py-2 px-3 mb-3 border-0 shadow-sm" style="font-size: 12.5px; border-radius: 8px;">
+                        <i class="fa fa-info-circle text-primary m-r-sm" style="font-size: 18px; margin-top: 2px; flex-shrink: 0;"></i>
+                        <div>
+                            <strong class="d-block mb-1 text-dark">Panduan Import File:</strong>
+                            <span class="text-muted">File Excel (<strong>.xlsx, .xls, .csv</strong>) akan dibaca dan datanya langsung dimasukkan ke formulir & tabel PFMEA secara otomatis.</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-2 px-3 bg-light rounded border" style="border-color: #e2e8f0 !important;">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-file-excel-o text-success m-r-xs" style="font-size: 15px;"></i>
+                            <span class="text-dark small fw-semibold">Format Resmi PT X:</span>
+                        </div>
+                        <a href="{{ route('pfmea.template_excel') }}" class="btn btn-sm btn-outline-success d-inline-flex align-items-center font-bold px-3 py-1" style="border-radius: 6px; font-size: 12px;">
+                            <i class="fa fa-download m-r-xs"></i> Download Template (.xlsx)
+                        </a>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold d-flex align-items-center mb-1">
+                            <i class="fa fa-paperclip text-primary m-r-xs"></i>
+                            <span>Pilih File Excel <span class="text-danger">*</span></span>
+                        </label>
+                        <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv" required style="border-radius: 6px;">
+                        <div class="form-text text-muted mt-1 d-flex align-items-center" style="font-size: 11.5px;">
+                            <i class="fa fa-check-circle text-success m-r-xs"></i>
+                            <span>Format didukung: <strong>.xlsx, .xls, .csv</strong> (Maksimal ukuran: <strong>15 MB</strong>)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-top-0 py-3 px-4">
+                    <button type="button" class="btn btn-sm btn-secondary d-inline-flex align-items-center px-3" data-dismiss="modal" data-bs-dismiss="modal" style="border-radius: 6px;">
+                        <i class="fa fa-times-circle m-r-xs"></i> Batal
+                    </button>
+                    <button type="submit" id="btnSubmitImportExcelCreate" class="btn btn-sm btn-primary d-inline-flex align-items-center px-3 fw-semibold shadow-sm" style="border-radius: 6px;">
+                        <i class="fa fa-cloud-upload m-r-xs"></i> Upload & Sync Tabel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endpush

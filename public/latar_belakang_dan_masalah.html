@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Latar Belakang &amp; Permasalahan Sistem PFMEA - PT Astra Juoku Indonesia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 20mm 18mm 20mm 18mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      line-height: 1.55;
+      font-size: 10pt;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* KOP Header */
+    .header-kop {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 2.5px solid #1e3a8a;
+      margin-bottom: 24px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16pt;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .brand-text h1 {
+      font-size: 13.5pt;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 8.5pt;
+      color: #64748b;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .meta-tag {
+      text-align: right;
+    }
+
+    .meta-tag .pill {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 8pt;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .meta-tag .doc-code {
+      font-size: 7.5pt;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    /* Title Block */
+    .page-title {
+      margin-bottom: 22px;
+    }
+
+    .page-title h2 {
+      font-size: 15pt;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .page-title p {
+      font-size: 9pt;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    /* Section Heading */
+    .section-title {
+      font-size: 11pt;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 15px;
+      background: #1e3a8a;
+      border-radius: 2px;
+    }
+
+    /* Highlight Banner for Latar Belakang (1 Kalimat Utama) */
+    .highlight-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-left: 4px solid #1e3a8a;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+    }
+
+    .highlight-card .label {
+      font-size: 8pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+
+    .highlight-card .statement {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.55;
+    }
+
+    /* Permasalahan Cards List */
+    .problem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .problem-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .problem-number {
+      width: 26px;
+      height: 26px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 800;
+      font-size: 9pt;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .problem-content h4 {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+
+    .problem-content p {
+      font-size: 9pt;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    /* Footer Sign-off */
+    .doc-footer {
+      margin-top: 40px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8pt;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- KOP Header -->
+  <div class="header-kop">
+    <div class="brand-area">
+      <div class="logo-badge">AJI</div>
+      <div class="brand-text">
+        <h1>PT ASTRA JUOKU INDONESIA</h1>
+        <p>Plant 1 Karawang — Automotive Lighting Manufacturer</p>
+      </div>
+    </div>
+    <div class="meta-tag">
+      <span class="pill">RINGKASAN EKSEKUTIF</span>
+      <div class="doc-code">Doc Ref: AJI-PFMEA-BG-01</div>
+    </div>
+  </div>
+
+  <!-- Page Title -->
+  <div class="page-title">
+    <h2>Latar Belakang &amp; Permasalahan Sistem PFMEA</h2>
+    <p>Dasar pertimbangan dan kendala operasional yang melatarbelakangi pembuatan sistem.</p>
+  </div>
+
+  <!-- 1. LATAR BELAKANG (SATU KALIMAT) -->
+  <div class="section-title">1. Latar Belakang</div>
+  <div class="highlight-card">
+    <div class="label">Pernyataan Inti:</div>
+    <div class="statement">
+      "Sistem ini dibuat karena sebelumnya dokumen analisis risiko mutu masih dikelola secara manual menggunakan file Excel terpisah di tiap divisi, sehingga proses persetujuannya memakan waktu lama dan datanya rawan tidak sinkron saat ada perubahan."
+    </div>
+  </div>
+
+  <!-- 2. PERMASALAHAN UTAMA -->
+  <div class="section-title">2. Permasalahan yang Dihadapi</div>
+  <div class="problem-list">
+    
+    <div class="problem-item">
+      <div class="problem-number">1</div>
+      <div class="problem-content">
+        <h4>Pengelolaan Dokumen Manual &amp; Terpisah (Silo Excel)</h4>
+        <p>Dokumen disimpan dalam berkas spreadsheet di masing-masing departemen secara terpisah, sehingga parameter mutu di lantai pabrik rawan tidak sesuai saat terjadi perubahan desain produk.</p>
+      </div>
+    </div>
+
+    <div class="problem-item">
+      <div class="problem-number">2</div>
+      <div class="problem-content">
+        <h4>Proses Persetujuan Dokumen yang Lambat</h4>
+        <p>Pengesahan dokumen harus melalui banyak bagian secara manual (berkas fisik keliling meja atau email estafet), sehingga dokumen sering tertahan berhari-hari tanpa pemantauan status yang jelas.</p>
+      </div>
+    </div>
+
+    <div class="problem-item">
+      <div class="problem-number">3</div>
+      <div class="problem-content">
+        <h4>Riwayat Revisi Sulit Dipantau</h4>
+        <p>Sulit memastikan dokumen versi berapa yang sedang berlaku di lantai kerja, serta riwayat perubahan teknik sebelumnya tidak tersimpan secara terpusat.</p>
+      </div>
+    </div>
+
+    <div class="problem-item">
+      <div class="problem-number">4</div>
+      <div class="problem-content">
+        <h4>Risiko Ketidaksesuaian Standar Kualitas Pelanggan</h4>
+        <p>Penghitungan evaluasi risiko rawan terjadi kesalahan rumus jika dilakukan secara manual di spreadsheet, serta format dokumen belum seragam saat menghadapi audit pelanggan industri otomotif.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="doc-footer">
+    <div>PT Astra Juoku Indonesia &copy; 2026 — Dokumen Internal Penjaminan Mutu</div>
+    <div>Halaman 1 dari 1</div>
+  </div>
+
+</body>
+</html>

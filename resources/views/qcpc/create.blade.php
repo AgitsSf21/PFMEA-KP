@@ -1,0 +1,1270 @@
+@extends('layouts.app-master')
+
+@section('content')
+<form action="{{ route('qcpc.store') }}" method="POST" id="qcpcForm">
+    @csrf
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Create QCPC Document</h5>
+    </div>
+
+    <!-- Header Input -->
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-text me-2"></i>DOCUMENT INFORMATION</h6>
+        </div>
+
+        <div class="card-body">
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show mb-3 py-2 px-3 shadow-sm" role="alert" style="width: fit-content; max-width: 100%; padding-right: 3rem !important; position: relative;">
+                    <span>{{ session('success') }}</span>
+                    <button type="button" class="close" data-dismiss="alert" data-bs-dismiss="alert" aria-label="Close" onclick="this.closest('.alert').remove();" style="position: absolute; top: 50%; right: 12px; transform: translateY(-50%); padding: 0; margin: 0; font-size: 1.25rem; opacity: 0.65; cursor: pointer; background: transparent; border: none;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show mb-3 py-2 px-3 shadow-sm" role="alert" style="width: fit-content; max-width: 100%; padding-right: 3rem !important; position: relative;">
+                    <span>{{ session('error') }}</span>
+                    <button type="button" class="close" data-dismiss="alert" data-bs-dismiss="alert" aria-label="Close" onclick="this.closest('.alert').remove();" style="position: absolute; top: 50%; right: 12px; transform: translateY(-50%); padding: 0; margin: 0; font-size: 1.25rem; opacity: 0.65; cursor: pointer; background: transparent; border: none;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong>Validation Error!</strong>
+                    <ul class="mb-0">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                    <button type="button" class="close" data-dismiss="alert" data-bs-dismiss="alert" aria-label="Close" onclick="this.closest('.alert').remove();">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            @endif
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Document Number <span class="text-danger">*</span></label>
+                        <input type="text" name="document_number" id="document_number" class="form-control" required value="{{ old('document_number', '') }}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Publish Date <span class="text-danger">*</span></label>
+                        <input type="date" name="publish_date" id="publish_date" class="form-control" required value="{{ old('publish_date', date('Y-m-d')) }}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Customer <span class="text-danger">*</span></label>
+                        <select name="customer_name" id="customer_name" class="form-select form-control select2-customer" required>
+                            <option value="">-- Pilih Customer --</option>
+                            @if(isset($masterCustomers))
+                                @foreach($masterCustomers as $c)
+                                    <option value="{{ $c->name }}" {{ old('customer_name') == $c->name ? 'selected' : '' }}>{{ $c->name }}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Model / Platform <span class="text-danger">*</span></label>
+                        <select name="model" id="model_select" class="form-select form-control select2-model" required>
+                            <option value="">-- Pilih Model --</option>
+                            @if(old('model'))
+                                <option value="{{ old('model') }}" selected>{{ old('model') }}</option>
+                            @endif
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Part Name <span class="text-danger">*</span></label>
+                        <select name="part_name" id="part_name_select" class="form-select form-control select2-part-name" required>
+                            <option value="">-- Pilih Part Name --</option>
+                            @if(old('part_name'))
+                                <option value="{{ old('part_name') }}" selected>{{ old('part_name') }}</option>
+                            @endif
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Part Number <span class="text-danger">*</span> <small class="text-muted">(Auto-fill)</small></label>
+                        <input type="text" name="part_number" id="part_number_input" class="form-control bg-light" required readonly value="{{ old('part_number') }}" placeholder="Otomatis terisi dari Part Name..." autocomplete="off">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Line <span class="text-danger">*</span></label>
+                        <input type="text" name="line" class="form-control" required value="{{ old('line', 'Assy Line 1') }}" placeholder="e.g. Assy Line 1">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REVISION SECTION -->
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-header bg-white border-bottom pt-3 pb-2">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-clock-history me-2 text-primary"></i>CATATAN REVISI DOKUMEN (RILIS AWAL)</h6>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="mb-3 mb-md-0">
+                        <label class="form-label fw-semibold">Nomor Revisi <span class="text-danger">*</span></label>
+                        <select name="revision" id="select_revision_qcpc" class="form-control form-select select2-revision" required>
+                            <option value="No Rev" {{ old('revision', 'No Rev') == 'No Rev' ? 'selected' : '' }}>No Rev (Original Release)</option>
+                            <option value="Rev. 01" {{ old('revision') == 'Rev. 01' ? 'selected' : '' }}>Rev. 01</option>
+                            <option value="Rev. 02" {{ old('revision') == 'Rev. 02' ? 'selected' : '' }}>Rev. 02</option>
+                            <option value="Rev. 03" {{ old('revision') == 'Rev. 03' ? 'selected' : '' }}>Rev. 03</option>
+                            <option value="Rev. 04" {{ old('revision') == 'Rev. 04' ? 'selected' : '' }}>Rev. 04</option>
+                            <option value="Rev. 05" {{ old('revision') == 'Rev. 05' ? 'selected' : '' }}>Rev. 05</option>
+                            <option value="Rev. 06" {{ old('revision') == 'Rev. 06' ? 'selected' : '' }}>Rev. 06</option>
+                            <option value="Rev. 07" {{ old('revision') == 'Rev. 07' ? 'selected' : '' }}>Rev. 07</option>
+                            <option value="Rev. 08" {{ old('revision') == 'Rev. 08' ? 'selected' : '' }}>Rev. 08</option>
+                            <option value="Rev. 09" {{ old('revision') == 'Rev. 09' ? 'selected' : '' }}>Rev. 09</option>
+                            <option value="Rev. 10" {{ old('revision') == 'Rev. 10' ? 'selected' : '' }}>Rev. 10</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3 mb-md-0">
+                        <label class="form-label fw-semibold">Kategori Perubahan Revisi <span class="text-danger">*</span></label>
+                        <select name="revision_category" class="form-control form-select" required>
+                            <option value="new" {{ old('revision_category', 'new') == 'new' ? 'selected' : '' }}>New (Rilis Baru / Awal)</option>
+                            <option value="Problem Internal" {{ old('revision_category') == 'Problem Internal' ? 'selected' : '' }}>Problem Internal</option>
+                            <option value="Engineering change request (internal)" {{ old('revision_category') == 'Engineering change request (internal)' ? 'selected' : '' }}>Engineering Change Request (Internal)</option>
+                            <option value="Engineering Change Instruction (costumer)" {{ old('revision_category') == 'Engineering Change Instruction (costumer)' ? 'selected' : '' }}>Engineering Change Instruction (Customer)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3 mb-md-0">
+                        <label class="form-label fw-semibold">Tanggal Revisi <span class="text-danger">*</span></label>
+                        <input type="date" name="revision_date" class="form-control" required value="{{ old('revision_date', date('Y-m-d')) }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-1">
+                <div class="col-md-12">
+                    <div>
+                        <label class="form-label fw-semibold">Isi / Uraian Catatan Revisi <small class="text-muted">(Deskripsi Rilis Awal)</small></label>
+                        <textarea name="revision_description" class="form-control" rows="2" placeholder="Contoh: Dokumen rilis awal (Original Release)">{{ old('revision_description') }}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLE SECTION -->
+    <div class="card mb-3 shadow-sm border-0">
+        <div class="card-header bg-white border-bottom-0 pt-3 pb-2 d-flex justify-content-between align-items-center fw-bold">
+            <div><i class="bi bi-table me-2"></i>QCPC Analysis Data</div>
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <button type="button" class="btn btn-outline-danger btn-sm d-none" id="btnBatchDeleteQcpc" onclick="batchDeleteQcpcRows()">
+                    <i class="bi bi-trash me-1"></i> Hapus Terpilih (<span id="countSelectedQcpc">0</span>)
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success" data-toggle="modal" data-target="#importQcpcExcelModal" data-bs-toggle="modal" data-bs-target="#importQcpcExcelModal">
+                    <i class="fa fa-file-excel-o me-1"></i> Import Excel
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="addRow()"><i class="fa fa-plus me-1"></i> Add Row</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle text-center qcpc-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th rowspan="2" class="align-middle bg-light text-muted" style="min-width: 75px; width: 75px;">
+                                <div class="d-flex align-items-center justify-content-center flex-nowrap" style="gap: 4px;">
+                                    <input type="checkbox" class="form-check-input mt-0 select-all-checkbox" id="checkAllQcpc" onchange="toggleSelectAllQcpc(this)" title="Pilih Semua Baris" style="cursor: pointer; position: static !important; margin: 0 !important; float: none !important;">
+                                    <span class="small fw-bold text-muted">No</span>
+                                </div>
+                            </th>
+                            <th rowspan="2">PROCESS FLOW</th>
+                            <th rowspan="2">PROCESS NAME</th>
+                            <th rowspan="2">RANK</th>
+                            <th rowspan="2">BEST CONDITION</th>
+                            <th rowspan="2">SOURCE</th>
+                            <th rowspan="2">FAILURE MODE</th>
+                            <th rowspan="2">FACILITY</th>
+                            <th colspan="3" class="bg-primary-subtle">CONTROL POINT</th>
+                            <th colspan="5" class="bg-info-subtle">CONTROL INSTRUMENT</th>
+                            <th rowspan="2">RECORDING PROCESS</th>
+                            <th rowspan="2">IMPROVEMENT PROCESS</th>
+                        </tr>
+                        <tr>
+                            <!-- Control Point -->
+                            <th class="bg-primary-subtle">EQUIPMENT</th>
+                            <th class="bg-primary-subtle">PARAMETER CHECK</th>
+                            <th class="bg-primary-subtle">STANDARD</th>
+                            
+                            <!-- Control Instrument -->
+                            <th class="bg-info-subtle">TOOLS</th>
+                            <th class="bg-info-subtle">METHOD</th>
+                            <th class="bg-info-subtle">PIC</th>
+                            <th class="bg-info-subtle">FREQUENCY</th>
+                            <th class="bg-info-subtle">DOCUMENT</th>
+                        </tr>
+                    </thead>
+                    <tbody id="qcpcBody">
+                        <tr class="qcpc-row">
+                            <td class="text-center align-middle" style="min-width: 75px; width: 75px;">
+                                <div class="d-flex justify-content-center align-items-center flex-nowrap" style="gap: 6px;">
+                                    <input type="checkbox" class="form-check-input mt-0 qcpc-row-checkbox" onchange="updateBatchDeleteBtnQcpc()" style="cursor: pointer; position: static !important; margin: 0 !important; float: none !important;">
+                                    <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">1</span>
+                                </div>
+                            </td>
+                            <td>
+                                <select name="process_flow[]" class="form-select form-select-sm text-center fw-bold" style="min-width: 125px; height: 100%;">
+                                    <option value="○ Operasi" selected>○ Operasi</option>
+                                    <option value="◇ Inspeksi">◇ Inspeksi</option>
+                                    <option value="▽ Penyimpanan">▽ Penyimpanan</option>
+                                    <option value="⇨ Transportasi">⇨ Transportasi</option>
+                                    <option value="│ Garis Alur (Lanjutan)">│ Garis Alur (Lanjutan)</option>
+                                </select>
+                            </td>
+                            <td><textarea name="process_name[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            <td><textarea name="rank[]" class="form-control form-control-sm cell-textarea text-center fw-bold" rows="2" style="max-width: 65px; resize: both;" placeholder="Rank"></textarea></td>
+                            <td><textarea name="best_condition[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            <td><textarea name="source[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            <td><textarea name="failure_mode[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            <td><textarea name="facility[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            
+                            <!-- Control Point -->
+                            <td><textarea name="equipment[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            <td><textarea name="parameter_check[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            <td><textarea name="standard[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            
+                            <!-- Control Instrument -->
+                            <td><textarea name="tools[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            <td><textarea name="method[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            <td><textarea name="pic[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            <td><textarea name="frequency[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            <td><textarea name="document[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            
+                            <td><textarea name="recording_process[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                            <td><textarea name="improvement_process[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-3 d-flex align-items-center" style="gap: 8px;">
+                <a href="{{ route('qcpc.index') }}" class="btn btn-secondary px-3 py-1 fw-semibold" style="background-color: #475569; border-color: #475569; font-size: 13px;">
+                    Back
+                </a>
+                <button type="submit" id="btnSaveQcpc" class="btn btn-primary px-3 py-1 fw-semibold shadow-sm" style="background-color: #0284c7; border-color: #0284c7; font-size: 13px;">
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+@endsection
+
+@push('stylesheets')
+<style>
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: #495057;
+}
+
+.qcpc-table th {
+    font-size: 11px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.qcpc-table input {
+    min-width: 100px;
+    font-size: 12px;
+}
+
+.qcpc-table textarea.cell-textarea {
+    resize: both !important;
+    min-height: 42px;
+    min-width: 100px;
+    font-size: 12px;
+    line-height: 1.35;
+    padding: 4px 6px;
+    border-radius: 4px;
+    border-color: #cbd5e1;
+}
+
+.qcpc-table textarea.cell-textarea:focus {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 0.15rem rgba(2, 132, 199, 0.2);
+}
+
+.qcpc-table td {
+    padding: 4px;
+}
+
+.qcpc-table .form-check-input,
+.qcpc-table input[type="checkbox"],
+.select-all-checkbox,
+.qcpc-row-checkbox {
+    position: static !important;
+    margin: 0 !important;
+    float: none !important;
+    vertical-align: middle !important;
+}
+
+.qcpc-row {
+    transition: background-color 0.2s ease;
+}
+
+.qcpc-row:hover {
+    background-color: #f8fafc;
+}
+
+.qcpc-sub-row-inherited textarea[name="process_name[]"]::placeholder,
+.qcpc-sub-row-inherited textarea[name="rank[]"]::placeholder {
+    color: #0284c7 !important;
+    font-style: italic;
+    font-weight: 500;
+    opacity: 0.85;
+}
+
+.table-responsive {
+    max-height: 70vh;
+    overflow: auto;
+}
+</style>
+@endpush
+
+@push('scripts')
+<script>
+// Reindex all QCPC table row numbers (1, 2, 3...)
+function reindexQcpcRows() {
+    const tbody = document.getElementById('qcpcBody');
+    if (!tbody) return;
+    const rows = tbody.querySelectorAll('tr.qcpc-row');
+    rows.forEach((tr, index) => {
+        const badge = tr.querySelector('.row-index-badge');
+        if (badge) {
+            badge.textContent = index + 1;
+        }
+    });
+    updateBatchDeleteBtnQcpc();
+    updateSmartInheritancePlaceholders();
+}
+
+function updateSmartInheritancePlaceholders() {
+    const tbody = document.getElementById('qcpcBody');
+    if (!tbody) return;
+    const rows = tbody.querySelectorAll('tr.qcpc-row');
+    let lastProcess = '';
+    let lastRank = '';
+
+    rows.forEach((tr, index) => {
+        const procInput = tr.querySelector('textarea[name="process_name[]"]');
+        const rankInput = tr.querySelector('textarea[name="rank[]"]');
+
+        const flowSelect = tr.querySelector('select[name="process_flow[]"]');
+        if (procInput) {
+            const val = procInput.value.trim();
+            if (val !== '') {
+                lastProcess = val;
+                procInput.placeholder = 'Process Name';
+                tr.classList.remove('qcpc-sub-row-inherited');
+                if (flowSelect && (flowSelect.value === '│ Garis Alur (Lanjutan)' || flowSelect.value === '┆ Garis Putus-putus (Lanjutan)') && !flowSelect.dataset.userExplicit) {
+                    flowSelect.value = '○ Operasi';
+                }
+            } else if (lastProcess !== '') {
+                procInput.placeholder = '↳ (' + lastProcess + ')';
+                tr.classList.add('qcpc-sub-row-inherited');
+                if (flowSelect && (flowSelect.value === '○ Operasi' || !flowSelect.value) && !flowSelect.dataset.userExplicit) {
+                    flowSelect.value = '│ Garis Alur (Lanjutan)';
+                }
+            } else {
+                procInput.placeholder = 'Process Name';
+                tr.classList.remove('qcpc-sub-row-inherited');
+            }
+        }
+
+        if (rankInput) {
+            const val = rankInput.value.trim();
+            if (val !== '') {
+                lastRank = val;
+                rankInput.placeholder = 'Rank';
+            } else if (lastRank !== '') {
+                rankInput.placeholder = '↳ ' + lastRank;
+            } else {
+                rankInput.placeholder = 'Rank';
+            }
+        }
+    });
+}
+
+function toggleSelectAllQcpc(masterCb) {
+    const tbody = document.getElementById('qcpcBody');
+    if (!tbody) return;
+    const checkboxes = tbody.querySelectorAll('.qcpc-row-checkbox');
+    checkboxes.forEach(cb => {
+        cb.checked = masterCb.checked;
+    });
+    updateBatchDeleteBtnQcpc();
+}
+
+function updateBatchDeleteBtnQcpc() {
+    const tbody = document.getElementById('qcpcBody');
+    const batchBtn = document.getElementById('btnBatchDeleteQcpc');
+    const masterCb = document.getElementById('checkAllQcpc');
+    const countSpan = document.getElementById('countSelectedQcpc');
+    if (!tbody || !batchBtn) return;
+
+    const checkboxes = tbody.querySelectorAll('.qcpc-row-checkbox');
+    const checkedCount = tbody.querySelectorAll('.qcpc-row-checkbox:checked').length;
+
+    if (countSpan) countSpan.textContent = checkedCount;
+
+    if (checkedCount > 0) {
+        batchBtn.classList.remove('d-none');
+    } else {
+        batchBtn.classList.add('d-none');
+    }
+
+    if (masterCb) {
+        masterCb.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+        masterCb.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+    }
+}
+
+function batchDeleteQcpcRows() {
+    const tbody = document.getElementById('qcpcBody');
+    if (!tbody) return;
+    const checkedBoxes = Array.from(tbody.querySelectorAll('.qcpc-row-checkbox:checked'));
+    if (checkedBoxes.length === 0) return;
+
+    const totalRows = tbody.querySelectorAll('tr.qcpc-row').length;
+    const deleteCount = checkedBoxes.length;
+
+    const proceedDelete = () => {
+        if (deleteCount >= totalRows) {
+            tbody.innerHTML = '';
+            createDefaultEmptyRow();
+        } else {
+            checkedBoxes.forEach(cb => {
+                const tr = cb.closest('tr');
+                if (tr) tr.remove();
+            });
+        }
+        reindexQcpcRows();
+        updateBatchDeleteBtnQcpc();
+    };
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Hapus ' + deleteCount + ' Baris Terpilih?',
+            text: 'Baris yang dipilih akan dihapus dari tabel QCPC.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="bi bi-trash me-1"></i> Ya, Hapus',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                proceedDelete();
+            }
+        });
+    } else {
+        if (confirm('Apakah Anda yakin ingin menghapus ' + deleteCount + ' baris yang dipilih?')) {
+            proceedDelete();
+        }
+    }
+}
+
+function addRow() {
+    const tbody = document.getElementById('qcpcBody');
+    if (tbody.rows.length === 0) {
+        createDefaultEmptyRow();
+        return;
+    }
+    const row = tbody.rows[0].cloneNode(true);
+    row.querySelectorAll('input, textarea, select').forEach(el => {
+        if (el.type === 'checkbox') {
+            el.checked = false;
+        } else if (el.tagName === 'SELECT') {
+            el.value = '│ Garis Alur (Lanjutan)';
+        } else {
+            el.value = '';
+        }
+    });
+    row.classList.remove('table-warning');
+    tbody.appendChild(row);
+    reindexQcpcRows();
+    updateBatchDeleteBtnQcpc();
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function removeRow(btn) {
+    const tbody = document.getElementById('qcpcBody');
+    if (tbody.rows.length <= 1) {
+        alert('Setidaknya harus ada 1 baris dalam tabel QCPC.');
+        return;
+    }
+    if (btn && btn.closest) {
+        const tr = btn.closest('tr');
+        if (tr) tr.remove();
+    } else {
+        tbody.deleteRow(tbody.rows.length - 1);
+    }
+    reindexQcpcRows();
+    updateBatchDeleteBtnQcpc();
+}
+
+function removeLastRow() {
+    const tbody = document.getElementById('qcpcBody');
+    if (tbody.rows.length > 1) {
+        tbody.deleteRow(tbody.rows.length - 1);
+        reindexQcpcRows();
+        updateBatchDeleteBtnQcpc();
+    } else {
+        alert('Setidaknya harus ada 1 baris dalam tabel QCPC.');
+    }
+}
+
+function focusRowInput(btn) {
+    if (btn) {
+        const tr = btn.closest('tr');
+        if (tr) {
+            const firstInput = tr.querySelector('input:not([type=hidden]):not([type=checkbox]), textarea, select');
+            if (firstInput) {
+                firstInput.focus();
+                if (firstInput.select) firstInput.select();
+                tr.classList.add('table-warning');
+                setTimeout(() => tr.classList.remove('table-warning'), 1200);
+            }
+        }
+    }
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+$(document).ready(function() {
+    // Master parts mapping for instant cascading
+    var qcpcMasterParts = @json($masterPartsList ?? []);
+
+    if (typeof $ !== 'undefined' && $.fn.select2) {
+        $('#select_pfmea_sync').select2({
+            placeholder: '-- Pilih Dokumen PFMEA (Approved) --',
+            allowClear: true,
+            width: '100%',
+            dropdownAutoWidth: true
+        });
+
+        $('.select2-customer').select2({
+            placeholder: '-- Pilih Customer --',
+            allowClear: false,
+            width: '100%',
+            dropdownAutoWidth: true
+        });
+
+        $('.select2-model').select2({
+            tags: true,
+            placeholder: '-- Pilih Model --',
+            allowClear: false,
+            width: '100%',
+            dropdownAutoWidth: true
+        });
+
+        $('.select2-part-name').select2({
+            tags: true,
+            placeholder: '-- Pilih Part Name --',
+            allowClear: false,
+            width: '100%',
+            dropdownAutoWidth: true
+        });
+
+        $('.select2-revision').select2({
+            tags: true,
+            placeholder: 'Pilih atau ketik nomor revisi...',
+            allowClear: false,
+            width: '100%',
+            dropdownAutoWidth: true
+        });
+    }
+
+    // Filter parts helper
+    function getFilteredParts(custName, modelVal) {
+        return qcpcMasterParts.filter(function(item) {
+            var matchCust = !custName || (item.customer_name && item.customer_name.trim().toLowerCase() === custName.trim().toLowerCase());
+            var matchModel = !modelVal || (item.model && item.model.trim().toLowerCase() === modelVal.trim().toLowerCase());
+            return matchCust && matchModel;
+        });
+    }
+
+    // Rebuild Model dropdown options based on selected customer
+    function rebuildModels(selectedCustomer, preserveModel) {
+        var $modelSelect = $('#model_select');
+        var currentModel = (preserveModel !== undefined && preserveModel !== null) ? preserveModel : '';
+
+        var parts = qcpcMasterParts;
+        if (selectedCustomer) {
+            parts = parts.filter(function(item) {
+                return item.customer_name && item.customer_name.trim().toLowerCase() === selectedCustomer.trim().toLowerCase();
+            });
+        }
+
+        var models = [];
+        parts.forEach(function(item) {
+            if (item.model && item.model.trim() !== '') {
+                var m = item.model.trim();
+                if (models.indexOf(m) === -1) {
+                    models.push(m);
+                }
+            }
+        });
+        models.sort();
+
+        $modelSelect.empty();
+        $modelSelect.append(new Option('-- Pilih Model --', ''));
+        models.forEach(function(m) {
+            $modelSelect.append(new Option(m, m));
+        });
+
+        if (currentModel && models.indexOf(currentModel) !== -1) {
+            $modelSelect.val(currentModel);
+        } else {
+            $modelSelect.val('');
+        }
+        $modelSelect.trigger('change.select2');
+    }
+
+    // Rebuild Part Name dropdown options based on selected customer & model
+    function rebuildPartNames(selectedCustomer, selectedModel, preservePartName) {
+        var $partNameSelect = $('#part_name_select');
+        var currentPartName = (preservePartName !== undefined && preservePartName !== null) ? preservePartName : '';
+
+        var filtered = getFilteredParts(selectedCustomer, selectedModel);
+
+        var nameCounts = {};
+        filtered.forEach(function(item) {
+            var key = (item.part_name || '').trim();
+            nameCounts[key] = (nameCounts[key] || 0) + 1;
+        });
+
+        $partNameSelect.empty();
+        $partNameSelect.append(new Option('-- Pilih Part Name --', ''));
+
+        var addedOptions = {};
+        filtered.forEach(function(item) {
+            var pName = (item.part_name || '').trim();
+            var pNum = (item.part_number || '').trim();
+            if (!pName) return;
+
+            var displayLabel = pName;
+            if (nameCounts[pName] > 1 && pNum) {
+                displayLabel = pName + ' (' + pNum + ')';
+            }
+
+            var optKey = pName + '|' + pNum;
+            if (!addedOptions[optKey]) {
+                addedOptions[optKey] = true;
+                var opt = new Option(displayLabel, pName);
+                $(opt).attr('data-part-number', pNum);
+                $(opt).attr('data-model', item.model || '');
+                $partNameSelect.append(opt);
+            }
+        });
+
+        if (currentPartName && $partNameSelect.find("option[value='" + currentPartName + "']").length) {
+            $partNameSelect.val(currentPartName);
+        } else {
+            $partNameSelect.val('');
+        }
+        $partNameSelect.trigger('change.select2');
+    }
+
+    // Customer change event -> Strict Cascading Reset
+    $('#customer_name').on('change', function() {
+        var cust = $(this).val();
+
+        // Clear & Reset Model, Part Name, and Part Number
+        $('#model_select').val('').trigger('change.select2');
+        $('#part_name_select').val('').trigger('change.select2');
+        $('#part_number_input').val('');
+
+        // Rebuild Model options for this Customer (no preserved value)
+        rebuildModels(cust, '');
+        // Rebuild Part Name options for this Customer with empty Model (no preserved value)
+        rebuildPartNames(cust, '', '');
+    });
+
+    // Model change event -> Strict Cascading Reset
+    $('#model_select').on('change', function() {
+        var cust = $('#customer_name').val();
+        var modelVal = $(this).val();
+
+        // Clear & Reset Part Name and Part Number
+        $('#part_name_select').val('').trigger('change.select2');
+        $('#part_number_input').val('');
+
+        // Rebuild Part Name options for this Customer & Model
+        rebuildPartNames(cust, modelVal, '');
+    });
+
+    // Part Name change event -> Auto-fill / Clear Part Number
+    $('#part_name_select').on('change', function() {
+        var selectedOpt = $(this).find('option:selected');
+        var autoNum = selectedOpt.attr('data-part-number');
+        var currentPName = $(this).val();
+
+        if (!currentPName) {
+            $('#part_number_input').val('');
+            return;
+        }
+
+        if (autoNum) {
+            $('#part_number_input').val(autoNum);
+        } else {
+            var cust = $('#customer_name').val();
+            var modelVal = $('#model_select').val();
+            var matched = qcpcMasterParts.find(function(p) {
+                var matchCust = !cust || (p.customer_name && p.customer_name.trim().toLowerCase() === cust.trim().toLowerCase());
+                var matchModel = !modelVal || (p.model && p.model.trim().toLowerCase() === modelVal.trim().toLowerCase());
+                var matchName = p.part_name && p.part_name.trim().toLowerCase() === currentPName.trim().toLowerCase();
+                return matchCust && matchModel && matchName;
+            });
+            if (matched && matched.part_number) {
+                $('#part_number_input').val(matched.part_number);
+            } else {
+                $('#part_number_input').val('');
+            }
+        }
+    });
+
+    // Initialize with initial/old values if available (Form Load)
+    var initCustomer = @json(old('customer_name', ''));
+    var initModel = @json(old('model', ''));
+    var initPartName = @json(old('part_name', ''));
+    var initPartNumber = @json(old('part_number', ''));
+
+    if (initCustomer) {
+        rebuildModels(initCustomer, initModel);
+        rebuildPartNames(initCustomer, initModel, initPartName);
+        if (initPartNumber) {
+            $('#part_number_input').val(initPartNumber);
+        }
+    } else {
+        rebuildModels('', '');
+        rebuildPartNames('', '', '');
+    }
+});
+
+function renderQcpcFlowSelect(nameAttr, currentValue) {
+    const val = (currentValue || '').trim();
+    const isLine = val.includes('Garis') || val.includes('│') || val.includes('Lanjutan') || val.includes('putus') || val.includes('dash');
+    const isInspeksi = val.includes('Inspeksi') || val.includes('◇');
+    const isPenyimpanan = val.includes('Penyimpanan') || val.includes('▽');
+    const isTransportasi = val.includes('Transportasi') || val.includes('⇨');
+    const isOperasi = !isLine && (val.includes('Operasi') || val.includes('○') || (!isInspeksi && !isPenyimpanan && !isTransportasi));
+
+    return `
+        <select name="${nameAttr}" class="form-select form-select-sm text-center fw-bold" style="min-width: 125px; height: 100%;">
+            <option value="○ Operasi" ${isOperasi ? 'selected' : ''}>○ Operasi</option>
+            <option value="◇ Inspeksi" ${isInspeksi ? 'selected' : ''}>◇ Inspeksi</option>
+            <option value="▽ Penyimpanan" ${isPenyimpanan ? 'selected' : ''}>▽ Penyimpanan</option>
+            <option value="⇨ Transportasi" ${isTransportasi ? 'selected' : ''}>⇨ Transportasi</option>
+            <option value="│ Garis Alur (Lanjutan)" ${isLine ? 'selected' : ''}>│ Garis Alur (Lanjutan)</option>
+        </select>
+    `;
+}
+
+function createDefaultEmptyRow() {
+    const tbody = document.getElementById('qcpcBody');
+    const tr = document.createElement('tr');
+    tr.className = 'qcpc-row';
+    tr.innerHTML = `
+        <td class="text-center align-middle" style="min-width: 75px; width: 75px;">
+            <div class="d-flex justify-content-center align-items-center flex-nowrap" style="gap: 6px;">
+                <input type="checkbox" class="form-check-input mt-0 qcpc-row-checkbox" onchange="updateBatchDeleteBtnQcpc()" style="cursor: pointer; position: static !important; margin: 0 !important; float: none !important;">
+                <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">1</span>
+            </div>
+        </td>
+        <td>
+            <select name="process_flow[]" class="form-select form-select-sm text-center fw-bold" style="min-width: 125px; height: 100%;">
+                <option value="○ Operasi" selected>○ Operasi</option>
+                <option value="◇ Inspeksi">◇ Inspeksi</option>
+                <option value="▽ Penyimpanan">▽ Penyimpanan</option>
+                <option value="⇨ Transportasi">⇨ Transportasi</option>
+                <option value="│ Garis Alur (Lanjutan)">│ Garis Alur (Lanjutan)</option>
+            </select>
+        </td>
+        <td><textarea name="process_name[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="rank[]" class="form-control form-control-sm cell-textarea text-center fw-bold" rows="2" style="max-width: 65px; resize: both;" placeholder="Rank"></textarea></td>
+        <td><textarea name="best_condition[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="source[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="failure_mode[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="facility[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="equipment[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="parameter_check[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="standard[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="tools[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="method[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="pic[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="frequency[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="document[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="recording_process[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+        <td><textarea name="improvement_process[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;"></textarea></td>
+    `;
+    tbody.appendChild(tr);
+}
+
+function packQcpcCreateDetailsJson(form) {
+    const formData = new FormData(form);
+    let detailData = {};
+    
+    // Gather all array inputs into detailData
+    for (let [key, value] of formData.entries()) {
+        if (key.endsWith('[]')) {
+            let realKey = key.replace('[]', '');
+            if (!detailData[realKey]) detailData[realKey] = [];
+            detailData[realKey].push(value);
+        }
+    }
+    
+    // Insert the JSON payload
+    let hiddenInput = form.querySelector('input[name="details_json_payload"]');
+    if (!hiddenInput) {
+        hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'details_json_payload';
+        form.appendChild(hiddenInput);
+    }
+    hiddenInput.value = JSON.stringify(detailData);
+
+    // Disable original array inputs to bypass max_input_vars
+    const arrayInputs = form.querySelectorAll('input[name$="[]"], select[name$="[]"], textarea[name$="[]"]');
+    arrayInputs.forEach(input => input.disabled = true);
+}
+
+const qcpcFormEl = document.getElementById('qcpcForm');
+if (qcpcFormEl) {
+    qcpcFormEl.addEventListener('submit', function(e) {
+        if (qcpcFormEl.dataset.swalConfirmed === 'true') {
+            return true;
+        }
+
+        e.preventDefault();
+
+        // Validate HTML5 required fields first
+        if (typeof qcpcFormEl.checkValidity === 'function' && !qcpcFormEl.checkValidity()) {
+            if (typeof qcpcFormEl.reportValidity === 'function') {
+                qcpcFormEl.reportValidity();
+            } else {
+                alert('Mohon lengkapi seluruh field wajib bertanda bintang (*) sebelum menyimpan.');
+            }
+            return false;
+        }
+
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Simpan Dokumen QCPC?',
+                text: 'Pastikan seluruh input & parameter proses QCPC sudah terisi dengan benar.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#1ab394',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: '<i class="fa fa-check"></i> Ya, Simpan Sekarang',
+                cancelButtonText: '<i class="fa fa-times"></i> Batal',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    qcpcFormEl.dataset.swalConfirmed = 'true';
+                    const saveBtn = document.getElementById('btnSaveQcpc') || qcpcFormEl.querySelector('button[type="submit"]');
+                    if (saveBtn) {
+                        saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...';
+                    }
+
+                    Swal.fire({
+                        title: 'Menyimpan Dokumen QCPC...',
+                        text: 'Mohon tunggu beberapa saat.',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    packQcpcCreateDetailsJson(qcpcFormEl);
+                    setTimeout(() => {
+                        qcpcFormEl.submit();
+                    }, 50);
+                }
+            });
+        } else {
+            if (confirm('Are you sure you want to save this QCPC data?')) {
+                const saveBtn = document.getElementById('btnSaveQcpc') || qcpcFormEl.querySelector('button[type="submit"]');
+                if (saveBtn) {
+                    saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...';
+                }
+                qcpcFormEl.dataset.swalConfirmed = 'true';
+                packQcpcCreateDetailsJson(qcpcFormEl);
+                setTimeout(() => {
+                    qcpcFormEl.submit();
+                }, 50);
+            }
+        }
+    });
+}
+
+// ===============================
+// IMPORT EXCEL QCPC SCRIPT
+// ===============================
+function submitQcpcExcelImportCreate(e) {
+    e.preventDefault();
+    const form = document.getElementById('qcpcImportExcelForm');
+    const fileInput = form.querySelector('input[type="file"]');
+    const submitBtn = document.getElementById('btnSubmitImportExcelCreate');
+
+    if (!fileInput.files || fileInput.files.length === 0) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Pilih File Excel',
+                text: 'Silakan pilih file Excel (.xlsx, .xls, .csv) terlebih dahulu.',
+                confirmButtonColor: '#0284c7'
+            });
+        } else {
+            alert('Pilih file Excel terlebih dahulu!');
+        }
+        return;
+    }
+
+    const formData = new FormData(form);
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mengimpor...';
+
+    fetch('{{ route("qcpc.import_excel") }}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa fa-upload me-1"></i> Upload & Sync Tabel';
+
+        if (!data.success) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Mengimpor Excel',
+                    text: data.message || 'Format data dalam file Excel tidak valid.',
+                    confirmButtonColor: '#d33'
+                });
+            } else {
+                alert('Gagal mengimpor Excel: ' + (data.message || 'Format tidak valid.'));
+            }
+            return;
+        }
+
+        const tbody = document.getElementById('qcpcBody');
+        tbody.innerHTML = '';
+
+        // Auto-fill Header Form dari metadata KOP Excel jika tersedia
+        const h = data.header_info || data.header;
+        if (h) {
+            if (h.document_number) {
+                const el = document.querySelector('input[name="document_number"]');
+                if (el) el.value = h.document_number;
+            }
+            if (h.customer_name) {
+                const el = document.getElementById('customer_name') || document.querySelector('[name="customer_name"]');
+                if (el) {
+                    if (typeof $ !== 'undefined' && $(el).hasClass('select2-hidden-accessible')) {
+                        if (!$(el).find("option[value='" + h.customer_name + "']").length) {
+                            $(el).append(new Option(h.customer_name, h.customer_name, true, true));
+                        }
+                        $(el).val(h.customer_name).trigger('change');
+                    } else {
+                        el.value = h.customer_name;
+                    }
+                }
+            }
+            if (h.model) {
+                const el = document.getElementById('model_select') || document.querySelector('[name="model"]');
+                if (el) {
+                    if (typeof $ !== 'undefined' && $(el).hasClass('select2-hidden-accessible')) {
+                        if (!$(el).find("option[value='" + h.model + "']").length) {
+                            $(el).append(new Option(h.model, h.model, true, true));
+                        }
+                        $(el).val(h.model).trigger('change');
+                    } else {
+                        el.value = h.model;
+                    }
+                }
+            }
+            if (h.part_name) {
+                const el = document.getElementById('part_name_select') || document.querySelector('[name="part_name"]');
+                if (el) {
+                    if (typeof $ !== 'undefined' && $(el).hasClass('select2-hidden-accessible')) {
+                        if (!$(el).find("option[value='" + h.part_name + "']").length) {
+                            $(el).append(new Option(h.part_name, h.part_name, true, true));
+                        }
+                        $(el).val(h.part_name).trigger('change');
+                    } else {
+                        el.value = h.part_name;
+                    }
+                }
+            }
+            if (h.part_number) {
+                const el = document.getElementById('part_number_input') || document.querySelector('[name="part_number"]');
+                if (el) el.value = h.part_number;
+            }
+            if (h.line) {
+                const el = document.querySelector('input[name="line"]');
+                if (el) el.value = h.line;
+            }
+            if (h.publish_date) {
+                const el = document.querySelector('input[name="publish_date"]');
+                if (el) el.value = h.publish_date;
+                const revDateEl = document.querySelector('input[name="revision_date"]');
+                if (revDateEl) revDateEl.value = h.publish_date;
+            }
+            if (h.revision) {
+                const revSelect = document.querySelector('select[name="revision"]');
+                if (revSelect) {
+                    for (let opt of revSelect.options) {
+                        if (opt.value.toLowerCase() === h.revision.toLowerCase() || 
+                            opt.text.toLowerCase().includes(h.revision.toLowerCase())) {
+                            revSelect.value = opt.value;
+                            if (typeof $ !== 'undefined' && $(revSelect).data('select2')) {
+                                $(revSelect).trigger('change');
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        data.data.forEach((row) => {
+            const tr = document.createElement('tr');
+            tr.className = 'qcpc-row';
+            tr.innerHTML = `
+                <td class="text-center align-middle" style="min-width: 75px; width: 75px;">
+                    <div class="d-flex justify-content-center align-items-center flex-nowrap" style="gap: 6px;">
+                        <input type="checkbox" class="form-check-input mt-0 qcpc-row-checkbox" onchange="updateBatchDeleteBtnQcpc()" style="cursor: pointer; position: static !important; margin: 0 !important; float: none !important;">
+                        <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">1</span>
+                    </div>
+                </td>
+                <td>${renderQcpcFlowSelect('process_flow[]', row.process_flow)}</td>
+                <td><textarea name="process_name[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.process_name || '')}</textarea></td>
+                <td><textarea name="rank[]" class="form-control form-control-sm cell-textarea text-center fw-bold" rows="2" style="max-width: 65px; resize: both;">${escapeHtml(row.rank || '')}</textarea></td>
+                <td><textarea name="best_condition[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.best_condition || '')}</textarea></td>
+                <td><textarea name="source[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.source || '')}</textarea></td>
+                <td><textarea name="failure_mode[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.failure_mode || '')}</textarea></td>
+                <td><textarea name="facility[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.facility || '')}</textarea></td>
+                <td><textarea name="equipment[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.equipment || '')}</textarea></td>
+                <td><textarea name="parameter_check[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.parameter_check || '')}</textarea></td>
+                <td><textarea name="standard[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.standard || '')}</textarea></td>
+                <td><textarea name="tools[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.tools || '')}</textarea></td>
+                <td><textarea name="method[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.method || '')}</textarea></td>
+                <td><textarea name="pic[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.pic || '')}</textarea></td>
+                <td><textarea name="frequency[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.frequency || '')}</textarea></td>
+                <td><textarea name="document[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.document || '')}</textarea></td>
+                <td><textarea name="recording_process[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.recording_process || '')}</textarea></td>
+                <td><textarea name="improvement_process[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.improvement_process || '')}</textarea></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        reindexQcpcRows();
+        updateBatchDeleteBtnQcpc();
+
+        // Close modal safely across jQuery and Bootstrap versions
+        const modalEl = document.getElementById('importQcpcExcelModal');
+        try {
+            if (typeof $ !== 'undefined' && typeof $('#importQcpcExcelModal').modal === 'function') {
+                $('#importQcpcExcelModal').modal('hide');
+            } else if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                if (typeof bootstrap.Modal.getInstance === 'function') {
+                    const inst = bootstrap.Modal.getInstance(modalEl);
+                    if (inst) inst.hide();
+                    else new bootstrap.Modal(modalEl).hide();
+                } else if (typeof bootstrap.Modal === 'function') {
+                    new bootstrap.Modal(modalEl).hide();
+                }
+            }
+        } catch (e) {
+            console.warn('Modal hide error:', e);
+        }
+
+        // Fallback dismissal if still visible
+        try {
+            const closeBtn = modalEl ? modalEl.querySelector('[data-dismiss="modal"], [data-bs-dismiss="modal"]') : null;
+            if (closeBtn && modalEl && modalEl.classList.contains('show')) {
+                closeBtn.click();
+            }
+        } catch (e) {}
+
+        form.reset();
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa fa-cloud-upload m-r-xs"></i> Upload & Sync Tabel';
+        
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: data.message || 'Berhasil mengimpor data Excel ke tabel QCPC!',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        } else {
+            alert(data.message || 'Berhasil mengimpor data Excel ke tabel QCPC!');
+        }
+    })
+    .catch(err => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa fa-upload me-1"></i> Upload & Sync Tabel';
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'error',
+                title: 'Terjadi Kesalahan',
+                text: 'Terjadi kesalahan saat memproses file Excel: ' + err.message,
+                confirmButtonColor: '#d33'
+            });
+        } else {
+            alert('Terjadi kesalahan saat memproses file Excel: ' + err.message);
+        }
+    });
+}
+
+// Auto-generate QCPC Document Number based on publish date
+function fetchAutoQcpcDocNumber() {
+    const docNumInput = document.getElementById('document_number');
+    const publishDateInput = document.getElementById('publish_date');
+    if (!docNumInput) return;
+
+    const btnRefresh = document.getElementById('btn_refresh_qcpc_num');
+    if (btnRefresh) {
+        btnRefresh.innerHTML = '<i class="fa fa-spinner fa-spin"></i>';
+    }
+
+    const publishDate = publishDateInput ? publishDateInput.value : '';
+    const url = `{{ route('qcpc.generate_doc_number') }}?publish_date=${encodeURIComponent(publishDate)}`;
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.document_number) {
+                docNumInput.value = data.document_number;
+            }
+        })
+        .catch(err => console.error('Error auto-generating QCPC document number:', err))
+        .finally(() => {
+            if (btnRefresh) {
+                btnRefresh.innerHTML = '<i class="fa fa-refresh"></i>';
+            }
+        });
+}
+
+// document.getElementById('publish_date')?.addEventListener('change', function() {
+//     const pfmeaHeaderId = document.getElementById('pfmea_header_id')?.value;
+//     if (!pfmeaHeaderId) {
+//         fetchAutoQcpcDocNumber();
+//     }
+// });
+document.addEventListener('DOMContentLoaded', function() {
+    updateSmartInheritancePlaceholders();
+    const tbody = document.getElementById('qcpcBody');
+    if (tbody) {
+        tbody.addEventListener('input', function(e) {
+            if (e.target.matches('textarea[name="process_name[]"], textarea[name="rank[]"]')) {
+                updateSmartInheritancePlaceholders();
+            }
+        });
+    }
+});
+</script>
+
+<!-- MODAL IMPORT EXCEL QCPC DATA -->
+<div class="modal fade text-start" id="importQcpcExcelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="border-radius: 12px; overflow: hidden;">
+            <form id="qcpcImportExcelForm" enctype="multipart/form-data" onsubmit="submitQcpcExcelImportCreate(event)">
+                @csrf
+                <div class="modal-header bg-primary text-white py-3 d-flex align-items-center justify-content-between">
+                    <h6 class="modal-title fw-bold d-flex align-items-center mb-0 text-white">
+                        <i class="fa fa-file-excel-o m-r-xs" style="font-size: 16px;"></i>
+                        <span>Import Data QCPC dari Excel</span>
+                    </h6>
+                    <button type="button" class="close text-white" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close" style="opacity: 0.9; font-size: 24px; font-weight: 300; margin: 0; line-height: 1; text-shadow: none; background: transparent; border: none; padding: 0;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-info d-flex align-items-start py-2 px-3 mb-3 border-0 shadow-sm" style="font-size: 12.5px; border-radius: 8px;">
+                        <i class="fa fa-info-circle text-primary m-r-sm" style="font-size: 18px; margin-top: 2px; flex-shrink: 0;"></i>
+                        <div>
+                            <strong class="d-block mb-1 text-dark">Panduan Import File:</strong>
+                            <span class="text-muted">File Excel (<strong>.xlsx, .xls, .csv</strong>) akan dibaca dan datanya langsung dimasukkan ke form KOP & tabel QCPC secara otomatis.</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-2 px-3 bg-light rounded border" style="border-color: #e2e8f0 !important;">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-file-excel-o text-success m-r-xs" style="font-size: 15px;"></i>
+                            <span class="text-dark small fw-semibold">Format Resmi PT Juoku:</span>
+                        </div>
+                        <a href="{{ route('qcpc.template_excel') }}?v={{ time() }}" class="btn btn-sm btn-outline-success d-inline-flex align-items-center font-bold px-3 py-1" style="border-radius: 6px; font-size: 12px;">
+                            <i class="fa fa-download m-r-xs"></i> Download Template (.xlsx)
+                        </a>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold d-flex align-items-center mb-1">
+                            <i class="fa fa-paperclip text-primary m-r-xs"></i>
+                            <span>Pilih File Excel <span class="text-danger">*</span></span>
+                        </label>
+                        <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv" required style="border-radius: 6px;">
+                        <div class="form-text text-muted mt-1 d-flex align-items-center" style="font-size: 11.5px;">
+                            <i class="fa fa-check-circle text-success m-r-xs"></i>
+                            <span>Format didukung: <strong>.xlsx, .xls, .csv</strong> (Maksimal ukuran: <strong>15 MB</strong>)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-top-0 py-3 px-4">
+                    <button type="button" class="btn btn-sm btn-secondary d-inline-flex align-items-center px-3" data-dismiss="modal" data-bs-dismiss="modal" style="border-radius: 6px;">
+                        <i class="fa fa-times-circle m-r-xs"></i> Batal
+                    </button>
+                    <button type="submit" id="btnSubmitImportExcelCreate" class="btn btn-sm btn-primary d-inline-flex align-items-center px-3 fw-semibold shadow-sm" style="border-radius: 6px;">
+                        <i class="fa fa-cloud-upload m-r-xs"></i> Upload & Sync Tabel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endpush

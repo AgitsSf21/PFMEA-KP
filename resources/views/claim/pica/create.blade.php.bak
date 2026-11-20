@@ -1,0 +1,779 @@
+@extends('layouts.app-master')
+
+@section('content')
+<div class="wrapper wrapper-content animated fadeInRight">
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="ibox float-e-margins">
+
+                <div class="ibox-title">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="fw-bold mb-0"><i class="bi bi-plus-circle me-2"></i>Create PICA</h5>
+                            <small class="text-muted">Product Issue & Corrective Action</small>
+                        </div>
+                        <a href="{{ route('claim.pica.index') }}" class="btn btn-default btn-sm">
+                            <i class="bi bi-arrow-left me-1"></i> Back
+                        </a>
+                    </div>
+                </div>
+
+                <div class="ibox-content">
+                    @if($errors->any())
+                    <div class="alert alert-danger">
+                        <strong><i class="bi bi-exclamation-triangle"></i> Error:</strong>
+                        <ul class="mb-0 mt-2">
+                            @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    @endif
+
+                    <form action="{{ route('claim.pica.store') }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+
+                        {{-- ========================= --}}
+                        {{-- INFORMASI UMUM --}}
+                        {{-- ========================= --}}
+                        <div class="card mb-4 shadow-sm">
+                            <div class="card-header bg-light">
+                                <strong><i class="bi bi-info-circle me-2"></i>Informasi Umum</strong>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Nomor Claim</label>
+                                        <input type="text" name="nomor_pica" class="form-control"
+                                            value="{{ $nomorPica }}" readonly>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Judul PICA <span class="text-danger">*</span></label>
+                                        <input type="text" name="judul_pica"
+                                            class="form-control @error('judul_pica') is-invalid @enderror"
+                                            value="{{ old('judul_pica') }}">
+                                        @error('judul_pica')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Kategori <span class="text-danger">*</span></label>
+                                        <select name="sheet" class="form-select @error('sheet') is-invalid @enderror">
+                                            <option value="">-- Pilih Kategori --</option>
+                                            <option value="Function" {{ old('sheet') == 'Function' ? 'selected' : '' }}>Function</option>
+                                            <option value="Appearance" {{ old('sheet') == 'Appearance' ? 'selected' : '' }}>Appearance</option>
+                                            <option value="Dimension" {{ old('sheet') == 'Dimension' ? 'selected' : '' }}>Dimension</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">List Customer <span class="text-danger">*</span></label>
+                                        <select name="customer" class="form-select @error('customer') is-invalid @enderror">
+                                            <option value="">-- Pilih Customer --</option>
+                                            <option value="AHM">AHM</option>
+                                            <option value="ADM">ADM</option>
+                                            <option value="IAMI">IAMI</option>
+                                            <option value="TMMIN">TMMIN</option>
+                                            <option value="PIN">PIN</option>
+                                            <option value="PAMA">PAMA</option>
+                                        </select>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+
+                        {{-- ========================= --}}
+                        {{-- INFORMASI PART --}}
+                        {{-- ========================= --}}
+                        <div class="card mb-4 shadow-sm">
+                            <div class="card-header bg-light">
+                                <strong><i class="bi bi-box-seam me-2"></i>Informasi Part</strong>
+                            </div>
+
+                            <div class="card-body">
+                                <div class="row g-3">
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Part Number *</label>
+                                        <input type="text" name="part_number" class="form-control">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Part Name *</label>
+                                        <input type="text" name="part_name" class="form-control">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Model</label>
+                                        <input type="text" name="model" class="form-control">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Quantity Defects *</label>
+                                        <input type="number" name="qty_defect" class="form-control">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Class Problem *</label>
+                                        <input type="text" name="class_problem" class="form-control">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Location</label>
+                                        <input type="text" name="location" class="form-control">
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label">Problem Definition *</label>
+                                        <textarea name="problem_definition" rows="3" class="form-control"></textarea>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+
+                        {{-- ========================= --}}
+                        {{-- 5 WHY ANALYSIS --}}
+                        {{-- ========================= --}}
+                        <div class="card mb-4 shadow-sm">
+                            <div class="card-header bg-light">
+                                <strong><i class="bi bi-diagram-3 me-2"></i>Problem Analysis - Why Occurs</strong>
+                            </div>
+
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered align-middle text-center" id="whyOccursTable">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Category</th>
+                                                <th>Why 1</th>
+                                                <th>Why 2</th>
+                                                <th>Why 3</th>
+                                                <th>Why 4</th>
+                                                <th>Why 5</th>
+                                                <th width="80">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><input type="text" name="why_occurs[0][category]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why1]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why2]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why3]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why4]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why5]" class="form-control"></td>
+                                                <td>
+                                                    <button type="button" onclick="addWhyOccurs()" class="btn btn-sm btn-success">+</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {{-- ========================= --}}
+                        {{-- 5 WHY ANALYSIS --}}
+                        {{-- ========================= --}}
+                        <div class="card mb-4 shadow-sm">
+                            <div class="card-header bg-light">
+                                <strong><i class="bi bi-diagram-3 me-2"></i>Problem Analysis - Why Occurs</strong>
+                            </div>
+
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered align-middle text-center" id="whyOccursTable">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Category</th>
+                                                <th>Why 1</th>
+                                                <th>Why 2</th>
+                                                <th>Why 3</th>
+                                                <th>Why 4</th>
+                                                <th>Why 5</th>
+                                                <th width="80">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><input type="text" name="why_occurs[0][category]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why1]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why2]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why3]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why4]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why5]" class="form-control"></td>
+                                                <td>
+                                                    <button type="button" onclick="addWhyOccurs()" class="btn btn-sm btn-success">+</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        {{-- ========================= --}}
+                        {{-- BUTTON --}}
+                        {{-- ========================= --}}
+                        <div class="text-end mb-5">
+                            <a href="{{ route('claim.pica.index') }}" class="btn btn-outline-secondary px-4">
+                                Back
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                                <i class="bi bi-save me-1"></i> Submit
+                            </button>
+                        </div>
+
+                        </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function addFile() {
+    let wrapper = document.getElementById('file-wrapper');
+    let input = document.createElement('input');
+    input.type = 'file';
+    input.name = 'bukti_temuan[]';
+    input.classList.add('form-control', 'mb-2');
+    input.accept = 'application/pdf';
+    wrapper.appendChild(input);
+}
+
+let occursIndex = 1;
+let flowIndex = 1;
+
+function addWhyOccurs() {
+    let table = document.querySelector('#whyOccursTable tbody');
+    let row = `
+        <tr>
+            <td><input type="text" name="why_occurs[${occursIndex}][category]" class="form-control"></td>
+            <td><input type="text" name="why_occurs[${occursIndex}][why1]" class="form-control"></td>
+            <td><input type="text" name="why_occurs[${occursIndex}][why2]" class="form-control"></td>
+            <td><input type="text" name="why_occurs[${occursIndex}][why3]" class="form-control"></td>
+            <td><input type="text" name="why_occurs[${occursIndex}][why4]" class="form-control"></td>
+            <td><input type="text" name="why_occurs[${occursIndex}][why5]" class="form-control"></td>
+            <td class="text-center">
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button>
+            </td>
+        </tr>
+    `;
+    table.insertAdjacentHTML('beforeend', row);
+    occursIndex++;
+}
+
+function addWhyFlow() {
+    let table = document.querySelector('#whyFlowTable tbody');
+    let row = `
+        <tr>
+            <td><input type="text" name="why_flow[${flowIndex}][category]" class="form-control"></td>
+            <td><input type="text" name="why_flow[${flowIndex}][why1]" class="form-control"></td>
+            <td><input type="text" name="why_flow[${flowIndex}][why2]" class="form-control"></td>
+            <td><input type="text" name="why_flow[${flowIndex}][why3]" class="form-control"></td>
+            <td><input type="text" name="why_flow[${flowIndex}][why4]" class="form-control"></td>
+            <td><input type="text" name="why_flow[${flowIndex}][why5]" class="form-control"></td>
+            <td class="text-center">
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button>
+            </td>
+        </tr>
+    `;
+    table.insertAdjacentHTML('beforeend', row);
+    flowIndex++;
+}
+
+function removeRow(button) {
+    let row = button.closest('tr');
+    row.remove();
+}
+</script>
+@endsection
+
+                        <!-- Informasi Umum -->
+                        <div class="form-group">
+                            <label class="col-sm-12"><strong class="text-navy">Informasi Umum</strong></label>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Nomor Claim</label>
+                            <div class="col-sm-10">
+                                <input type="text" name="nomor_pica" class="form-control" value="{{ $nomorPica }}" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Judul PICA <span class="text-danger">*</span></label>
+                            <div class="col-sm-10">
+                                <input type="text" name="judul_pica" class="form-control @error('judul_pica') is-invalid @enderror"
+                                       placeholder="Masukkan judul PICA" value="{{ old('judul_pica') }}">
+                                @error('judul_pica')
+                                <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">
+                                Kategori<span class="text-danger">*</span>
+                            </label>
+                            <div class="col-sm-10">
+                                <select name="sheet" class="form-control @error('sheet') is-invalid @enderror">
+                                    <option value="">-- Pilih Kategori --</option>
+                                    <option value="Function" {{ old('sheet') == 'Function' ? 'selected' : '' }}>
+                                        Function
+                                    </option>
+                                    <option value="Appearance" {{ old('sheet') == 'Appearance' ? 'selected' : '' }}>
+                                        Appearance
+                                    </option>
+                                    <option value="Dimension" {{ old('sheet') == 'Dimension' ? 'selected' : '' }}>
+                                        Dimension
+                                    </option>
+                                </select>
+
+                                @error('sheet')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+
+                        <hr>
+
+                        {{-- ============================= --}}
+                        {{-- INFORMASI PART --}}
+                        {{-- ============================= --}}
+                        <div class="form-group">
+                            <label class="col-sm-12">
+                                <strong class="text-navy">Informasi Part</strong>
+                            </label>
+                        </div>
+
+                        {{-- Part Number --}}
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">
+                                Part Number <span class="text-danger">*</span>
+                            </label>
+                            <div class="col-sm-10">
+                                <input type="text" name="part_number"
+                                    class="form-control @error('part_number') is-invalid @enderror"
+                                    placeholder="Masukkan Part Number"
+                                    value="{{ old('part_number') }}">
+                                @error('part_number')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        {{-- Part Name --}}
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">
+                                Part Name <span class="text-danger">*</span>
+                            </label>
+                            <div class="col-sm-10">
+                                <input type="text" name="part_name"
+                                    class="form-control @error('part_name') is-invalid @enderror"
+                                    placeholder="Masukkan Part Name"
+                                    value="{{ old('part_name') }}">
+                                @error('part_name')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        {{-- Model --}}
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Model</label>
+                            <div class="col-sm-10">
+                                <input type="text" name="model"
+                                    class="form-control"
+                                    placeholder="Masukkan Model"
+                                    value="{{ old('model') }}">
+                            </div>
+                        </div>
+
+                        {{-- Quantity Defects --}}
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">
+                                Quantity Defects <span class="text-danger">*</span>
+                            </label>
+                            <div class="col-sm-10">
+                                <input type="number" name="qty_defect"
+                                    class="form-control @error('qty_defect') is-invalid @enderror"
+                                    placeholder="Masukkan jumlah defect"
+                                    value="{{ old('qty_defect') }}" min="0">
+                                @error('qty_defect')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        {{-- Problem Definition --}}
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">
+                                Problem Definition <span class="text-danger">*</span>
+                            </label>
+                            <div class="col-sm-10">
+                                <textarea name="problem_definition"
+                                        class="form-control @error('problem_definition') is-invalid @enderror"
+                                        rows="3"
+                                        placeholder="Jelaskan definisi problem">{{ old('problem_definition') }}</textarea>
+                                @error('problem_definition')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        {{-- Class Problem --}}
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">
+                                Class Problem <span class="text-danger">*</span>
+                            </label>
+                            <div class="col-sm-10">
+                                <input type="text"
+                                    name="class_problem"
+                                    class="form-control @error('class_problem') is-invalid @enderror"
+                                    placeholder="Masukkan Class Problem"
+                                    value="{{ old('class_problem') }}">
+
+                                @error('class_problem')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        {{-- Location --}}
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Location</label>
+                            <div class="col-sm-10">
+                                <input type="text" name="location"
+                                    class="form-control"
+                                    placeholder="Contoh: Production Line 1"
+                                    value="{{ old('location') }}">
+                            </div>
+                        </div>
+
+                        {{-- List Supplier --}}
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">
+                                List Customer <span class="text-danger">*</span>
+                            </label>
+                            <div class="col-sm-10">
+                                <select name="customer"
+                                        class="form-control @error('customer') is-invalid @enderror">
+                                    <option value="">-- Pilih Customer --</option>
+                                    <option value="AHM" {{ old('customer') == 'AHM' ? 'selected' : '' }}>AHM</option>
+                                    <option value="ADM" {{ old('customer') == 'ADM' ? 'selected' : '' }}>ADM</option>
+                                    <option value="IAMI" {{ old('customer') == 'IAMI' ? 'selected' : '' }}>IAMI</option>
+                                    <option value="TMMIN" {{ old('customer') == 'TMMIN' ? 'selected' : '' }}>TMMIN</option>
+                                    <option value="PIN" {{ old('customer') == 'PIN' ? 'selected' : '' }}>PIN</option>
+                                    <option value="PAMA" {{ old('customer') == 'PAMA' ? 'selected' : '' }}>PAMA</option>
+                                </select>
+
+                                @error('customer')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Detail Claim<span class="text-danger">*</span></label>
+                            <div class="col-sm-10">
+                                <input type="text" name="detail" class="form-control @error('detail') is-invalid @enderror"
+                                       placeholder="Contoh: Machine 1" value="{{ old('detail') }}">
+                                @error('detail')
+                                <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Attempment</label>
+                            <div class="col-sm-10">
+                                <input type="text" name="attempment" class="form-control"
+                                       placeholder="Masukkan attempment" value="{{ old('attempment') }}">
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- Ketidaksesuaian -->
+                        <div class="form-group">
+                            <label class="col-sm-12"><strong class="text-warning">Ketidaksesuaian</strong></label>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Deskripsi <span class="text-danger">*</span></label>
+                            <div class="col-sm-10">
+                                <textarea name="ketidaksesuaian" class="form-control @error('ketidaksesuaian') is-invalid @enderror"
+                                          rows="3" placeholder="Jelaskan ketidaksesuaian yang ditemukan">{{ old('ketidaksesuaian') }}</textarea>
+                                @error('ketidaksesuaian')
+                                <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- 5 Why Analysis -->
+                        <hr>
+
+                        {{-- ============================= --}}
+                        {{-- PROBLEM ANALYSIS - WHY OCCURS --}}
+                        {{-- ============================= --}}
+                        <div class="form-group">
+                            <label class="col-sm-12">
+                                <strong class="text-primary">Problem Analysis: Why Occurs?</strong>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-sm-12">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" id="whyOccursTable">
+                                        <thead class="bg-light">
+                                            <tr>
+                                                <th>Category</th>
+                                                <th>Why 1</th>
+                                                <th>Why 2</th>
+                                                <th>Why 3</th>
+                                                <th>Why 4</th>
+                                                <th>Why 5</th>
+                                                <th width="80">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><input type="text" name="why_occurs[0][category]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why1]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why2]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why3]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why4]" class="form-control"></td>
+                                                <td><input type="text" name="why_occurs[0][why5]" class="form-control"></td>
+                                                <td class="text-center">
+                                                    <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">-</button>
+                                                    <button type="button" class="btn btn-success btn-sm" onclick="addWhyOccursRow(this)">+</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        {{-- ============================= --}}
+                        {{-- PROBLEM ANALYSIS - WHY FLOW OUT --}}
+                        {{-- ============================= --}}
+                        <div class="form-group">
+                            <label class="col-sm-12">
+                                <strong class="text-info">Problem Analysis: Why Flow Out?</strong>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-sm-12">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" id="whyFlowTable">
+                                        <thead class="bg-light">
+                                            <tr>
+                                                <th>Category</th>
+                                                <th>Why 1</th>
+                                                <th>Why 2</th>
+                                                <th>Why 3</th>
+                                                <th>Why 4</th>
+                                                <th>Why 5</th>
+                                                <th width="80">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><input type="text" name="why_flow[0][category]" class="form-control"></td>
+                                                <td><input type="text" name="why_flow[0][why1]" class="form-control"></td>
+                                                <td><input type="text" name="why_flow[0][why2]" class="form-control"></td>
+                                                <td><input type="text" name="why_flow[0][why3]" class="form-control"></td>
+                                                <td><input type="text" name="why_flow[0][why4]" class="form-control"></td>
+                                                <td><input type="text" name="why_flow[0][why5]" class="form-control"></td>
+                                                <td class="text-center">
+                                                    <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">-</button>
+                                                    <button type="button" class="btn btn-success btn-sm" onclick="addWhyFlow(this)">+</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="">Temporarry Action</label>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Akar Penyebab</label>
+                            <div class="col-sm-10">
+                                <textarea name="akar_penyebab" class="form-control" rows="2"
+                                          placeholder="Kesimpulan akar penyebab">{{ old('akar_penyebab') }}</textarea>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- Bukti Temuan -->
+                        <div class="form-group">
+                            <label class="col-sm-12"><strong class="text-danger">Bukti Temuan (PDF, Max 2MB)</strong></label>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Upload File</label>
+                            <div class="col-sm-10">
+                                <div id="file-wrapper">
+                                    <input type="file" name="bukti_temuan[]" class="form-control mb-2"
+                                           accept="application/pdf" @error('bukti_temuan.*') is-invalid @enderror>
+                                </div>
+                                <button type="button" onclick="addFile()" class="btn btn-sm btn-default">
+                                    <i class="bi bi-plus-circle"></i> Tambah File Lain
+                                </button>
+                                @error('bukti_temuan.*')
+                                <span class="text-danger small d-block">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- Notes & Action -->
+                        <div class="form-group">
+                            <label class="col-sm-12"><strong class="text-success">Notes & Corrective Action</strong></label>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Notes Entity</label>
+                            <div class="col-sm-10">
+                                <textarea name="notes_entity" class="form-control" rows="2"
+                                          placeholder="Catatan dari entity">{{ old('notes_entity') }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Corrective Action</label>
+                            <div class="col-sm-10">
+                                <textarea name="corrective_action" class="form-control" rows="2"
+                                          placeholder="Tindakan korektif">{{ old('corrective_action') }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">Notes Reviewer</label>
+                            <div class="col-sm-10">
+                                <textarea name="notes_reviewer" class="form-control" rows="2"
+                                          placeholder="Catatan dari reviewer">{{ old('notes_reviewer') }}</textarea>
+                            </div>
+                        </div>
+
+                        <!-- Documents to Update -->
+                        <div class="form-group">
+                            <label class="col-sm-12"><strong class="text-warning">Documents to Update <span class="text-danger">*</span></strong></label>
+                            <div class="col-sm-10">
+                                <select name="document_type" class="form-control" required>
+                                    <option value="">-- Pilih Jenis Dokumen --</option>
+                                    <option value="PFMEA" {{ old('document_type') == 'PFMEA' ? 'selected' : '' }}>PFMEA (Process FMEA)</option>
+                                    <option value="DFMEA" {{ old('document_type') == 'DFMEA' ? 'selected' : '' }}>DFMEA (Design FMEA)</option>
+                                    <option value="QCFPC" {{ old('document_type') == 'QCFPC' ? 'selected' : '' }}>QCPC (Quality Control)</option>
+                                </select>
+                            </div>
+                            @error('document_type')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <hr>
+
+                        <!-- Buttons -->
+                        <div class="form-group">
+                            <div class="col-sm-offset-2 col-sm-10">
+                                <a href="{{ route('claim.pica.index') }}" class="btn btn-default">
+                                    <i class="bi bi-x-lg"></i> Back
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save"></i> Submit
+                                </button>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function addFile() {
+    let wrapper = document.getElementById('file-wrapper');
+    let input = document.createElement('input');
+    input.type = 'file';
+    input.name = 'bukti_temuan[]';
+    input.classList.add('form-control', 'mb-2');
+    input.accept = 'application/pdf';
+    wrapper.appendChild(input);
+}
+
+let occursIndex = 1;
+let flowIndex = 1;
+
+function addWhyOccurs() {
+    let table = document.querySelector('#whyOccursTable tbody');
+    let row = `
+        <tr>
+            <td><input type="text" name="why_occurs[${occursIndex}][category]" class="form-control"></td>
+            <td><input type="text" name="why_occurs[${occursIndex}][why1]" class="form-control"></td>
+            <td><input type="text" name="why_occurs[${occursIndex}][why2]" class="form-control"></td>
+            <td><input type="text" name="why_occurs[${occursIndex}][why3]" class="form-control"></td>
+            <td><input type="text" name="why_occurs[${occursIndex}][why4]" class="form-control"></td>
+            <td><input type="text" name="why_occurs[${occursIndex}][why5]" class="form-control"></td>
+            <td class="text-center">
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button>
+            </td>
+        </tr>
+    `;
+    table.insertAdjacentHTML('beforeend', row);
+    occursIndex++;
+}
+
+function addWhyFlow() {
+    let table = document.querySelector('#whyFlowTable tbody');
+    let row = `
+        <tr>
+            <td><input type="text" name="why_flow[${flowIndex}][category]" class="form-control"></td>
+            <td><input type="text" name="why_flow[${flowIndex}][why1]" class="form-control"></td>
+            <td><input type="text" name="why_flow[${flowIndex}][why2]" class="form-control"></td>
+            <td><input type="text" name="why_flow[${flowIndex}][why3]" class="form-control"></td>
+            <td><input type="text" name="why_flow[${flowIndex}][why4]" class="form-control"></td>
+            <td><input type="text" name="why_flow[${flowIndex}][why5]" class="form-control"></td>
+            <td class="text-center">
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button>
+            </td>
+        </tr>
+    `;
+    table.insertAdjacentHTML('beforeend', row);
+    flowIndex++;
+}
+
+function removeRow(button) {
+    let row = button.closest('tr');
+    row.remove();
+}
+</script>
+@endsection

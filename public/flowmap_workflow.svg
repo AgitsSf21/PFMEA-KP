@@ -1,0 +1,314 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 945" width="1680" height="945">
+  <defs>
+    <style>
+      .txt-title { font-family: 'Inter', -apple-system, sans-serif; font-size: 20px; font-weight: 800; fill: #0f172a; }
+      .txt-sub { font-family: 'Inter', -apple-system, sans-serif; font-size: 12px; font-weight: 500; fill: #64748b; }
+      .col-h1 { font-family: 'Inter', -apple-system, sans-serif; font-size: 13px; font-weight: 800; fill: #0f172a; }
+      .col-h2 { font-family: 'Inter', -apple-system, sans-serif; font-size: 10px; font-weight: 500; fill: #64748b; }
+      .card-title { font-family: 'Inter', -apple-system, sans-serif; font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+      .card-body { font-family: 'Inter', -apple-system, sans-serif; font-size: 10px; font-weight: 400; fill: #475569; }
+      .card-bold { font-family: 'Inter', -apple-system, sans-serif; font-size: 10px; font-weight: 700; }
+      .lane-title-a { font-family: 'Inter', -apple-system, sans-serif; font-size: 12px; font-weight: 800; fill: #059669; }
+      .lane-title-b { font-family: 'Inter', -apple-system, sans-serif; font-size: 12px; font-weight: 800; fill: #d97706; }
+      .lane-title-c { font-family: 'Inter', -apple-system, sans-serif; font-size: 12px; font-weight: 800; fill: #2563eb; }
+      .btn-txt { font-family: 'Inter', -apple-system, sans-serif; font-size: 9.5px; font-weight: 700; fill: #ffffff; }
+    </style>
+    
+    <!-- Markers for arrows -->
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#059669" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1680" height="945" fill="#ffffff" />
+  
+  <!-- Header Section -->
+  <g transform="translate(32, 24)">
+    <rect width="40" height="40" rx="8" fill="#1d4ed8" />
+    <rect x="10" y="11" width="20" height="3" rx="1.5" fill="#ffffff" />
+    <rect x="10" y="18" width="20" height="3" rx="1.5" fill="#ffffff" />
+    <rect x="10" y="25" width="20" height="3" rx="1.5" fill="#ffffff" />
+    <text x="56" y="18" class="txt-title">FLOWMAP USER WORKFLOW: MENU TECHNICAL DOCUMENT</text>
+    <text x="56" y="34" class="txt-sub">PT Astra Juoku Indonesia — Alur Langkah Pengguna di Awal (DFMEA, PFMEA &amp; QCPC)</text>
+    <line x1="0" y1="52" x2="1616" y2="52" stroke="#e2e8f0" stroke-width="1.5" />
+  </g>
+
+  <!-- ============================================================== -->
+  <!-- KOLOM 1: AKSES & NAVIGASI (X: 32) -->
+  <!-- ============================================================== -->
+  <g transform="translate(32, 92)">
+    <text x="0" y="14" class="col-h1">1. AKSES &amp; NAVIGASI</text>
+    <text x="0" y="28" class="col-h2">Langkah awal masuk ke menu sistem</text>
+
+    <!-- Card 1: Dashboard Utama -->
+    <rect x="0" y="38" width="240" height="58" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+    <text x="12" y="58" class="card-title">1. Dashboard Utama</text>
+    <text x="12" y="74" class="card-body">Pengguna berhasil login via SSO</text>
+    <text x="12" y="87" class="card-body">Melihat ringkasan matriks mutu</text>
+
+    <!-- Arrow 1 to 2 -->
+    <path d="M 120 96 L 120 110" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)" />
+
+    <!-- Card 2: Menu Technical Document -->
+    <rect x="0" y="114" width="240" height="58" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+    <text x="12" y="134" class="card-title">2. Menu Technical Document</text>
+    <text x="12" y="150" class="card-body">Klik dropdown di sidebar kiri</text>
+    <text x="12" y="163" class="card-body">Menampilkan 3 pilihan sub-modul</text>
+
+    <!-- Arrow 2 to 3 -->
+    <path d="M 120 172 L 120 186" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)" />
+
+    <!-- Card 3: Pilih Kategori Dokumen -->
+    <rect x="0" y="190" width="240" height="116" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+    <text x="12" y="210" class="card-title">3. Pilih Kategori Dokumen</text>
+    
+    <!-- Pills inside Card 3 -->
+    <rect x="12" y="218" width="216" height="24" rx="5" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="1" />
+    <text x="20" y="234" class="card-bold" fill="#7e22ce" font-size="9.5">• DFMEA (Design FMEA - PE)</text>
+    
+    <rect x="12" y="247" width="216" height="24" rx="5" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1" />
+    <text x="20" y="263" class="card-bold" fill="#047857" font-size="9.5">• PFMEA (Process FMEA - PEME &amp; CFT)</text>
+    
+    <rect x="12" y="276" width="216" height="24" rx="5" fill="#fffbeb" stroke="#fde68a" stroke-width="1" />
+    <text x="20" y="292" class="card-bold" fill="#b45309" font-size="9.5">• QCPC (QC Process Chart - QA)</text>
+
+    <!-- Arrow 3 to 4 -->
+    <path d="M 120 306 L 120 320" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)" />
+
+    <!-- Card 4: Halaman Document List -->
+    <rect x="0" y="324" width="240" height="84" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+    <text x="12" y="344" class="card-title" fill="#1d4ed8">4. Halaman "Document List"</text>
+    <text x="12" y="362" class="card-body">• Lihat tabel daftar dokumen aktif</text>
+    <text x="12" y="377" class="card-body">• Tab: Document List vs History</text>
+    <text x="12" y="392" class="card-body">• Filter: Model, Customer, Part No</text>
+
+    <!-- Info Box -->
+    <rect x="0" y="650" width="240" height="175" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4" />
+    <text x="12" y="672" class="card-bold" fill="#1e293b" font-size="11">💡 Info Bagi Pengguna</text>
+    <text x="12" y="690" class="card-body" font-size="9.5">Pada halaman ini, tindakan yang tersedia</text>
+    <text x="12" y="703" class="card-body" font-size="9.5">akan menyesuaikan hak akses (role):</text>
+    
+    <text x="12" y="726" class="card-bold" font-size="9.5" fill="#334155">1. Creator ➔ <tspan font-weight="normal" fill="#64748b">Buat &amp; Upload Data</tspan></text>
+    <text x="12" y="742" class="card-bold" font-size="9.5" fill="#334155">2. Approver ➔ <tspan font-weight="normal" fill="#64748b">Periksa &amp; Setujui</tspan></text>
+    <text x="12" y="758" class="card-bold" font-size="9.5" fill="#334155">3. Viewer ➔ <tspan font-weight="normal" fill="#64748b">Baca &amp; Ekspor PDF</tspan></text>
+    
+    <text x="12" y="788" class="card-body" font-size="9" font-style="italic" fill="#94a3b8">Klik tombol atau baris tabel untuk</text>
+    <text x="12" y="802" class="card-body" font-size="9" font-style="italic" fill="#94a3b8">melanjutkan ke tahapan berikutnya.</text>
+  </g>
+
+  <!-- Branching Lines (Col 1 Card 4 to Jalur A, B, C) -->
+  <path d="M 272 450 C 295 450, 305 185, 320 185" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)" />
+  <path d="M 272 465 C 295 465, 305 470, 320 470" fill="none" stroke="#d97706" stroke-width="2.5" marker-end="url(#arr-amber)" />
+  <path d="M 272 480 C 295 480, 305 750, 320 750" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)" />
+
+  <!-- ============================================================== -->
+  <!-- JALUR A: CREATOR (X: 326, Y: 92) -->
+  <!-- ============================================================== -->
+  <g transform="translate(326, 92)">
+    <text x="0" y="14" class="lane-title-a">JALUR A: CREATOR (INISIATOR / ENGINEER) — MEMBUAT DOKUMEN BARU</text>
+
+    <!-- Card A1: Add Data -->
+    <rect x="0" y="28" width="180" height="175" rx="8" fill="#ffffff" stroke="#34d399" stroke-width="1.5" />
+    <rect x="12" y="40" width="76" height="22" rx="11" fill="#059669" />
+    <text x="20" y="55" class="btn-txt">+ ADD DATA</text>
+    <text x="12" y="80" class="card-title">Klik Tombol "+ Add Data"</text>
+    <text x="12" y="100" class="card-body">Di pojok kanan atas</text>
+    <text x="12" y="115" class="card-body">halaman Document List</text>
+    <text x="12" y="130" class="card-body">untuk input baru.</text>
+
+    <!-- Arrow A1 -> A2 -->
+    <path d="M 188 115 L 204 115" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)" />
+
+    <!-- Card A2: Pilih Metode -->
+    <rect x="210" y="28" width="310" height="175" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+    <text x="222" y="48" class="card-title">Pilih Metode Pembuatan:</text>
+    
+    <rect x="222" y="56" width="286" height="52" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+    <text x="230" y="71" class="card-bold" fill="#1e293b" font-size="10">Opsi 1: Input Form Web</text>
+    <text x="230" y="86" class="card-body" font-size="9.5">• Isi KOP Header (Customer, Model, Part)</text>
+    <text x="230" y="99" class="card-body" font-size="9.5">• Fitur: "Tarik Data" otomatis dari DFMEA</text>
+
+    <rect x="222" y="115" width="286" height="52" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+    <text x="230" y="130" class="card-bold" fill="#1e293b" font-size="10">Opsi 2: Smart Create by Excel</text>
+    <text x="230" y="145" class="card-body" font-size="9.5">• Unduh template resmi (.xlsx)</text>
+    <text x="230" y="158" class="card-body" font-size="9.5">• Upload file ➔ Cek tampilan preview</text>
+
+    <!-- Arrow A2 -> A3 -->
+    <path d="M 528 115 L 544 115" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)" />
+
+    <!-- Card A3: Simpan Draft -->
+    <rect x="550" y="28" width="240" height="175" rx="8" fill="#ffffff" stroke="#34d399" stroke-width="1.5" />
+    <text x="562" y="48" class="card-title">Simpan Draft</text>
+    <text x="562" y="68" class="card-body">• Isi parameter FMEA (Fungsi,</text>
+    <text x="562" y="82" class="card-body">  Potensi Cacat, Severity, Occur, Detect)</text>
+    <text x="562" y="102" class="card-body">• Klik "Simpan Draft"</text>
+    <text x="562" y="122" class="card-body">• Dokumen tersimpan, bisa</text>
+    <text x="562" y="136" class="card-body">  diedit bertahap.</text>
+
+    <!-- Arrow A3 -> A4 -->
+    <path d="M 798 115 L 814 115" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)" />
+
+    <!-- Card A4: Submit Approval -->
+    <rect x="820" y="28" width="180" height="175" rx="8" fill="#f0fdf4" stroke="#059669" stroke-width="2" />
+    <text x="832" y="48" class="card-title" fill="#047857">Submit Approval</text>
+    <text x="832" y="72" class="card-body">Jika data lengkap, klik</text>
+    <text x="832" y="87" class="card-body">tombol <tspan font-weight="bold">"Submit"</tspan>.</text>
+    <text x="832" y="125" class="card-bold" fill="#059669" font-size="10.5">Email otomatis ke</text>
+    <text x="832" y="140" class="card-bold" fill="#059669" font-size="10.5">Approver 1.</text>
+  </g>
+
+  <!-- ============================================================== -->
+  <!-- JALUR B: APPROVER (X: 326, Y: 372) -->
+  <!-- ============================================================== -->
+  <g transform="translate(326, 372)">
+    <text x="0" y="14" class="lane-title-b">JALUR B: APPROVER (SPV, SECTION HEAD, DEPT HEAD, TIM CFT) — REVIEW DOKUMEN</text>
+
+    <!-- Card B1: Cari Dokumen -->
+    <rect x="0" y="28" width="220" height="185" rx="8" fill="#ffffff" stroke="#fbbf24" stroke-width="1.5" />
+    <text x="12" y="48" class="card-title">1. Cari Dokumen</text>
+    <text x="12" y="68" class="card-body">Buka Document List, Gunakan filter:</text>
+    <text x="12" y="88" class="card-body">• "Submitted"</text>
+    <text x="12" y="103" class="card-body">• "Waiting Step X"</text>
+    <text x="12" y="135" class="card-bold" fill="#d97706" font-size="9.5">Atau klik link dari</text>
+    <text x="12" y="149" class="card-bold" fill="#d97706" font-size="9.5">notifikasi email.</text>
+
+    <!-- Arrow B1 -> B2 -->
+    <path d="M 228 120 L 244 120" stroke="#d97706" stroke-width="2" marker-end="url(#arr-amber)" />
+
+    <!-- Card B2: Buka Lembar Kerja -->
+    <rect x="250" y="28" width="410" height="185" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+    <text x="262" y="48" class="card-title">2. Buka Lembar Kerja</text>
+    <text x="262" y="68" class="card-body">• Klik tombol ikon "View/Detail"</text>
+    <text x="262" y="88" class="card-body">• Periksa detail analisis teknis:</text>
+    <text x="274" y="106" class="card-body">- Parameter proses &amp; alat ukur</text>
+    <text x="274" y="121" class="card-body">- Skor Severity, Occur, Detect</text>
+    <text x="274" y="136" class="card-body">- Nilai Action Priority (H/M/L)</text>
+    <text x="262" y="160" class="card-body">• Evaluasi kesiapan lini &amp; part</text>
+
+    <!-- Arrow B2 -> B3 -->
+    <path d="M 668 120 L 684 120" stroke="#d97706" stroke-width="2" marker-end="url(#arr-amber)" />
+
+    <!-- Card B3: Keputusan Persetujuan -->
+    <rect x="690" y="28" width="310" height="185" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+    <text x="702" y="48" class="card-title">3. Keputusan Persetujuan:</text>
+    
+    <rect x="702" y="58" width="286" height="52" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" />
+    <text x="712" y="75" class="card-bold" fill="#047857" font-size="10.5">✓ Tombol "APPROVE"</text>
+    <text x="712" y="92" class="card-body" fill="#065f46" font-size="9.5">Lolos verifikasi ➔ Dokumen naik</text>
+    <text x="712" y="104" class="card-body" fill="#065f46" font-size="9.5">otomatis ke step berikutnya</text>
+
+    <rect x="702" y="118" width="286" height="52" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+    <text x="712" y="135" class="card-bold" fill="#b91c1c" font-size="10.5">✗ Tombol "REJECT"</text>
+    <text x="712" y="152" class="card-body" fill="#991b1b" font-size="9.5">Perlu perbaikan ➔ Wajib input Catatan</text>
+    <text x="712" y="164" class="card-body" fill="#991b1b" font-size="9.5">Revisi &amp; kembali ke Creator</text>
+  </g>
+
+  <!-- ============================================================== -->
+  <!-- JALUR C: VIEWER (X: 326, Y: 654) -->
+  <!-- ============================================================== -->
+  <g transform="translate(326, 654)">
+    <text x="0" y="14" class="lane-title-c">JALUR C: VIEWER / OPERATOR (PRODUKSI / AUDITOR) — LIHAT &amp; DOWNLOAD STANDAR</text>
+
+    <!-- Card C1: Cari Dokumen Resmi -->
+    <rect x="0" y="28" width="220" height="175" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+    <text x="12" y="48" class="card-title">1. Cari Dokumen Resmi</text>
+    <text x="12" y="68" class="card-body">Gunakan filter pencarian:</text>
+    <text x="12" y="86" class="card-body">• Kata kunci Part Number</text>
+    <text x="12" y="101" class="card-body">• Nama Model Kendaraan</text>
+    <text x="12" y="116" class="card-body">• Nama Customer</text>
+    <text x="12" y="145" class="card-bold" fill="#1d4ed8" font-size="10">Pilih yang berstatus:</text>
+    <text x="12" y="160" class="card-bold" fill="#1d4ed8" font-size="10">"FULL APPROVED"</text>
+
+    <!-- Arrow C1 -> C2 -->
+    <path d="M 228 115 L 244 115" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)" />
+
+    <!-- Card C2: Pilih Tampilan Tab -->
+    <rect x="250" y="28" width="370" height="175" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+    <text x="262" y="48" class="card-title">2. Pilih Tampilan Tab:</text>
+
+    <rect x="262" y="58" width="346" height="50" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+    <text x="272" y="75" class="card-bold" fill="#1e293b" font-size="10">Tab "Document List"</text>
+    <text x="272" y="93" class="card-body" font-size="9.5">Melihat versi dokumen berlaku saat ini</text>
+
+    <rect x="262" y="116" width="346" height="50" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+    <text x="272" y="133" class="card-bold" fill="#1e293b" font-size="10">Tab "Document History"</text>
+    <text x="272" y="151" class="card-body" font-size="9.5">Melihat riwayat nomor revisi &amp; ECR</text>
+
+    <!-- Arrow C2 -> C3 -->
+    <path d="M 628 115 L 644 115" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)" />
+
+    <!-- Card C3: Baca & Ekspor -->
+    <rect x="650" y="28" width="350" height="175" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+    <text x="662" y="48" class="card-title">3. Baca &amp; Ekspor Dokumen</text>
+    <text x="662" y="68" class="card-body">• Lihat lembar instruksi teknis sebagai</text>
+    <text x="662" y="82" class="card-body">  acuan kerja harian di lantai pabrik.</text>
+    <text x="662" y="104" class="card-body">• Klik tombol unduh resmi:</text>
+
+    <!-- Export Buttons -->
+    <rect x="662" y="118" width="96" height="28" rx="5" fill="#dc2626" />
+    <text x="674" y="136" class="btn-txt">📄 EXPORT PDF</text>
+
+    <rect x="768" y="118" width="108" height="28" rx="5" fill="#059669" />
+    <text x="778" y="136" class="btn-txt">📊 EXPORT EXCEL</text>
+  </g>
+
+  <!-- Connectors to Col 4 (Output Sistem) -->
+  <path d="M 1334 205 C 1348 205, 1348 290, 1356 290" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)" />
+  <path d="M 1334 490 C 1348 490, 1348 440, 1356 440" fill="none" stroke="#d97706" stroke-width="2.5" marker-end="url(#arr-amber)" />
+
+  <!-- ============================================================== -->
+  <!-- KOLOM 4: HASIL AKHIR (OUTPUT SISTEM) (X: 1358, Y: 92) -->
+  <!-- ============================================================== -->
+  <g transform="translate(1358, 92)">
+    <text x="0" y="14" class="col-h1">4. HASIL AKHIR (OUTPUT SISTEM)</text>
+    <text x="0" y="28" class="col-h2">Status dokumen &amp; artefak yang dihasilkan</text>
+
+    <!-- Box 1: Draft -->
+    <rect x="0" y="38" width="290" height="74" rx="8" fill="#fffef8" stroke="#fcd34d" stroke-width="1.5" />
+    <text x="12" y="56" class="card-bold" fill="#b45309" font-size="11">📄 Dokumen Berstatus "Draft"</text>
+    <text x="12" y="74" class="card-body">Tersimpan aman di database lokal pfmea.</text>
+    <text x="12" y="89" class="card-body">Hanya creator yang dapat melihat &amp; memodifikasi.</text>
+
+    <!-- Box 2: In Review -->
+    <rect x="0" y="120" width="290" height="114" rx="8" fill="#fffaf5" stroke="#fed7aa" stroke-width="1.5" />
+    <text x="12" y="138" class="card-bold" fill="#c2410c" font-size="11">⏳ Dokumen "In Review" (6-Step CFT)</text>
+    <text x="12" y="156" class="card-body">Berjalan sekuensial antar departemen:</text>
+    <text x="12" y="172" class="card-bold" fill="#c2410c" font-size="9.5">PEME ➔ Produksi ➔ PPIC ➔ QA ➔ PE ➔ Dept Head</text>
+    <text x="12" y="193" class="card-body">• Setiap step dicatat di tabel Audit Trail.</text>
+    <text x="12" y="208" class="card-body">• Notifikasi email otomatis ke tiap approver.</text>
+
+    <!-- Box 3: Full Approved -->
+    <rect x="0" y="242" width="290" height="128" rx="8" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.5" />
+    <text x="12" y="260" class="card-bold" fill="#047857" font-size="11">✅ Dokumen "Full Approved"</text>
+    <text x="12" y="278" class="card-body">Disetujui penuh oleh Dept Head.</text>
+    <text x="12" y="294" class="card-bold" fill="#047857" font-size="9.5">Dampak otomatisasi sistem:</text>
+    <text x="12" y="312" class="card-body">• DFMEA Approved ➔ Bisa di-sync ke PFMEA</text>
+    <text x="12" y="327" class="card-body">• PFMEA Approved ➔ Bisa di-sync ke QCPC</text>
+    <text x="12" y="342" class="card-body">• Dokumen dikunci (hanya bisa diubah via ECR)</text>
+
+    <!-- Box 4: Penerbitan Resmi -->
+    <rect x="0" y="378" width="290" height="114" rx="8" fill="#f8faff" stroke="#c7d2fe" stroke-width="1.5" />
+    <text x="12" y="396" class="card-bold" fill="#4338ca" font-size="11">📑 Penerbitan Dokumen Resmi</text>
+    <text x="12" y="416" class="card-body">• File PDF resmi ber-KOP PT Astra Juoku Indonesia</text>
+    <text x="12" y="431" class="card-body">• Lembar pengesahan tanda tangan checker/approver</text>
+    <text x="12" y="446" class="card-body">• File Excel format standar AIAG-VDA 7-Step</text>
+    <text x="12" y="468" class="card-body" font-size="9" font-style="italic" fill="#4338ca">Siap dicetak &amp; diaudit oleh auditor eksternal/APQP.</text>
+
+    <!-- Box 5: Closed Loop -->
+    <rect x="0" y="500" width="290" height="154" rx="8" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.5" />
+    <text x="12" y="518" class="card-bold" fill="#0284c7" font-size="11">🔄 Umpan Balik Perbaikan (Closed Loop)</text>
+    <text x="12" y="536" class="card-body">Jika terjadi klaim mutu (PICA) atau revisi (ECR):</text>
+    <text x="12" y="554" class="card-body">• Dokumen dibuka kembali untuk revisi</text>
+    <text x="12" y="569" class="card-body">• Nomor revisi bertambah (Rev 01, Rev 02...)</text>
+    <text x="12" y="584" class="card-body">• Riwayat revisi dicatat di Tab History</text>
+    <text x="12" y="599" class="card-body">• Emergency email terkirim ke anggota CFT</text>
+    <text x="12" y="626" class="card-bold" font-size="9" fill="#0284c7">Siklus kendali mutu PDCA berjalan berkelanjutan.</text>
+  </g>
+</svg>

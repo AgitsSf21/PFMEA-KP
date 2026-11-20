@@ -1,0 +1,21 @@
+﻿"POTENTIAL FAILURE MODE AND EFFECTS ANALYSIS (DESIGN FMEA)","","","","","","","","","","","","Doc No: DFMEA/TAM/2026/09/001","","","","Page: 1 / 1",""
+"Customer 客戶： PT Toyota Astra Motor (TAM)","","","Model 車型： Innova Zenix 2026","","","Part Name 品名： Headlamp LED Projector Assy RH","","","","","Part No. 品號： 81110-BZ120-AM","","","","","",""
+"Design Responsibility 設計責任： Product Engineering Dept","","","Prepared By 編制者： Muhammad Ridwan","","","FMEA Date 編制日期： 2026-09-26","","","","","Revision 版次： Rev 00 (Initial Release)","","","","","",""
+"Subject 主題： Desain Struktur Housing & Bracket Tahan Getaran | Status 狀態： Approved","","","","","","","","","","","","","","","","",""
+"","","","","","","","","","","","","","","","","",""
+"Rev","Part No. / Name / Function","Requirement","Potential Failure Mode","Potential Effect of Failure","Sev","Class","Potential Cause of Failure","Occur","Current Design Preventive Control","Current Design Detective Control","Det","Recommend Action","Responsibility / Target Completion Date","Action Taken","O'","D'","Approval Status"
+"版次","部品 / 件號 / 名稱 / 功能","要求","潛在不良模式","潛在不良模式的影響","嚴重度","品質等級","潛在不良模式的原因","發生率","現行設計預防管制","現行設計偵測管制","難檢度","建議措施","責任者 / 目標完成日","已採取措施","措施發生率","措施難檢度","審核"
+"00","Main Housing Body
+- Menopang komponen optik LED
+- Menjaga kekedapan udara & air","Kekuatan impak min 50G & kedap IP67","Retak pada area bracket mounting akibat getaran","Lampu bergetar saat jalan bergelombang & potensi air masuk","7","Critical","Konsentrasi tegangan (stress concentration) pada sudut bracket tanpa radius fillet","4","Design guideline ketebalan dinding min 2.8mm","CAE Vibration & Modal Analysis Simulation","3","Tambahkan rib penguat 2.0mm & radius fillet R3.5mm pada dudukan bracket","Ridwan M
+2026-10-15","Desain 3D CAD telah diperbarui dengan rib + fillet R3.5mm, CAE lulus uji 60G","2","2","Approved"
+"00","Outer Lens Cover (PC Material)
+- Meneruskan pencahayaan lampu
+- Melindungi komponen internal dari cuaca","Transparansi >90% & tahan sinar UV 5 tahun","Lensa menguning (yellowing) & micro-crack di bawah terik matahari","Intensitas cahaya menurun drastis & estetika buruk","8","Critical","Lapisan hard-coating anti-UV tidak merata pada kontur lengkung ekstrim","3","Spesifikasi material Polycarbonate UV-stabilized grade automotive","Accelerated Weathering Chamber Test (JIS D0205)","3","Terapkan proses robotized dip-coating dengan ketebalan lapisan 6-8 µm","Yohanes D
+2026-10-20","Protokol coating robotik disetujui supplier & lolos uji 1500 jam UV chamber","1","2","Approved"
+"00","Silicone Rubber Gasket / Seal
+- Mencegah masuknya debu dan kelembaban","Waterproof sealing IP67 & tahan suhu -40°C s/d 120°C","Gasket terjepit / deformasi saat perakitan penutup belakang","Kondensasi uap air di dalam ruang lampu (fogging)","6","Major","Jalur parit gasket (gasket groove) terlalu dangkal tanpa fitur anti-slip","4","Desain parit penahan gasket dengan rasio kompresi 30%","Helium Leakage & Vacuum Testing","2","Tambahkan rib penahan (locating pins) pada parit housing untuk mengunci posisi gasket","Agung B
+2026-10-25","Fitur locating pin telah ditambahkan pada cetakan molding housing","1","2","Approved"
+"00","LED Heatsink Module (Aluminium Diecast)
+- Membuang panas dari modul chip LED","Suhu persimpangan (Junction Temp) Tj < 105°C pada suhu ruang 45°C","Thermal throttling / LED mati dini akibat overheat","Lampu depan padam mendadak saat berkendara di malam hari","9","Critical","Ketebalan sirip pendingin (cooling fins) tidak cukup untuk aliran konveksi udara alami","3","Simulasi CFD Thermal Flow analysis","Thermal Chamber test dengan thermocouple 24 jam nonstop","2","Perlebar jarak antar sirip pendingin menjadi 4.5mm dan optimasi jalur aliran udara ventilasi","Muhammad Ridwan
+2026-10-28","Desain heatsink fin diecast direvisi, suhu Tj turun menjadi 88°C (aman < 105°C)","1","2","Approved"

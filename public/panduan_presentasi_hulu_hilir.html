@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Panduan Presentasi Sistem Dari Hulu ke Hilir - PT Astra Juoku Indonesia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 16mm 16mm 18mm 16mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      line-height: 1.5;
+      font-size: 9.5pt;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* KOP Header */
+    .header-kop {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #1e3a8a;
+      margin-bottom: 18px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15pt;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .brand-text h1 {
+      font-size: 12pt;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 8pt;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .meta-tag {
+      text-align: right;
+    }
+
+    .meta-tag .pill {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 7.5pt;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .meta-tag .doc-code {
+      font-size: 7pt;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    /* Title Block */
+    .banner-title {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .banner-title .tag {
+      font-size: 7.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #93c5fd;
+      margin-bottom: 3px;
+    }
+
+    .banner-title h2 {
+      font-size: 13.5pt;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .banner-title p {
+      font-size: 8.5pt;
+      color: #cbd5e1;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    /* Process Flow Strip */
+    .flow-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 18px;
+    }
+
+    .flow-step {
+      text-align: center;
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 5px 8px;
+    }
+
+    .flow-step.active {
+      border: 1.5px solid #2563eb;
+      background: #eff6ff;
+    }
+
+    .flow-step .step-num {
+      font-size: 7pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #64748b;
+      display: block;
+    }
+
+    .flow-step.active .step-num {
+      color: #2563eb;
+    }
+
+    .flow-step .step-title {
+      font-size: 8.5pt;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .flow-step .step-dept {
+      font-size: 7pt;
+      color: #475569;
+    }
+
+    .flow-arrow {
+      font-size: 11pt;
+      font-weight: bold;
+      color: #94a3b8;
+      padding: 0 4px;
+    }
+
+    /* Menu Section Cards */
+    .menu-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .menu-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .menu-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-badge-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8pt;
+      font-weight: 800;
+    }
+
+    .menu-card h3 {
+      font-size: 10pt;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .menu-role-tag {
+      font-size: 7.5pt;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Specific Tag Colors */
+    .tag-dfmea { background: #faf5ff; color: #7c3aed; border: 1px solid #d8b4fe; }
+    .tag-pfmea { background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; }
+    .tag-qcpc  { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .tag-pica  { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+    .menu-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .menu-block h4 {
+      font-size: 8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+
+    .menu-block p {
+      font-size: 8.5pt;
+      color: #334155;
+      line-height: 1.4;
+    }
+
+    .speech-box {
+      background: #f8fafc;
+      border-left: 3px solid #2563eb;
+      padding: 6px 10px;
+      border-radius: 4px;
+      margin-top: 6px;
+      font-size: 8pt;
+      font-style: italic;
+      color: #1e293b;
+    }
+
+    .speech-box strong {
+      font-style: normal;
+      color: #2563eb;
+    }
+
+    /* Page Break */
+    .page-break {
+      page-break-before: always;
+    }
+
+    /* Presentation Tips Box */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .tip-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .tip-item h5 {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .tip-item p {
+      font-size: 7.5pt;
+      color: #64748b;
+      line-height: 1.35;
+    }
+
+    .footer {
+      margin-top: 24px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.5pt;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================
+       HALAMAN 1: HULU KE TENGAH (SSO -> DFMEA -> PFMEA)
+       ======================================================== -->
+  <div class="header-kop">
+    <div class="brand-area">
+      <div class="logo-badge">AJI</div>
+      <div class="brand-text">
+        <h1>PT ASTRA JUOKU INDONESIA</h1>
+        <p>Plant 1 Karawang — Panduan Alur Sistem (Technical Document Workflow)</p>
+      </div>
+    </div>
+    <div class="meta-tag">
+      <span class="pill">PANDUAN PRESENTASI / CHEAT SHEET</span>
+      <div class="doc-code">Doc Ref: PPT-GUIDE-HULU-HILIR</div>
+    </div>
+  </div>
+
+  <div class="banner-title">
+    <div class="tag">PANDUAN PRESENTASI SINGKAT (HULU KE HILIR)</div>
+    <h2>Cara Menjelaskan Menu-Menu Sistem Secara Sederhana</h2>
+    <p>Gunakan alur cerita 4 langkah ini saat presentasi: Produk dirancang (DFMEA) ➔ Dirakit di pabrik (PFMEA) ➔ Dicek kualitasnya (QCPC) ➔ Diperbaiki jika ada komplain (Claim PICA).</p>
+  </div>
+
+  <!-- Alur Hulu ke Hilir Strip -->
+  <div class="flow-strip">
+    <div class="flow-step">
+      <span class="step-num">Tahap 1 (Hulu)</span>
+      <div class="step-title">DFMEA</div>
+      <div class="step-dept">Desain Produk</div>
+    </div>
+    <div class="flow-arrow">➔</div>
+    <div class="flow-step active">
+      <span class="step-num">Tahap 2 (Tengah)</span>
+      <div class="step-title">PFMEA</div>
+      <div class="step-dept">Proses Pabrik</div>
+    </div>
+    <div class="flow-arrow">➔</div>
+    <div class="flow-step">
+      <span class="step-num">Tahap 3 (Hilir)</span>
+      <div class="step-title">QCPC</div>
+      <div class="step-dept">Ceklis Inspeksi</div>
+    </div>
+    <div class="flow-arrow">↺</div>
+    <div class="flow-step">
+      <span class="step-num">Tahap 4 (Loop)</span>
+      <div class="step-title">Claim PICA</div>
+      <div class="step-dept">Obat Komplain</div>
+    </div>
+  </div>
+
+  <!-- GERBANG AWAL: SSO -->
+  <div class="menu-card" style="border-left: 4px solid #1e3a8a;">
+    <div class="menu-card-header">
+      <div class="menu-title-group">
+        <div class="menu-badge-icon" style="background:#eff6ff; color:#1d4ed8;">SSO</div>
+        <h3>0. Gerbang Awal: Portal Utama &amp; Single Sign-On (SSO)</h3>
+      </div>
+      <span class="menu-role-tag" style="background:#f1f5f9; color:#475569;">Semua Pengguna</span>
+    </div>
+    <div class="menu-body">
+      <div class="menu-block">
+        <h4>Fungsi Menunya:</h4>
+        <p>Pengguna login satu pintu melalui Portal Intranet Astra Juoku (port 8000), lalu masuk ke Sub-Portal Dokumen (port 8001) secara otomatis tanpa perlu login ulang.</p>
+      </div>
+      <div class="menu-block">
+        <h4>Cara Jelasinnya ke Penguji / Mentor:</h4>
+        <div class="speech-box">
+          <strong>"Izin menjelaskan Pak/Bu:</strong> Sistem ini tidak berdiri sendiri, tapi terhubung langsung ke Portal Utama perusahaan via SSO. Jadi hak akses (siapa pembuat, siapa penyetujui) otomatis terbaca dari akun karyawan masing-masing."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU 1: DFMEA -->
+  <div class="menu-card" style="border-left: 4px solid #7c3aed;">
+    <div class="menu-card-header">
+      <div class="menu-title-group">
+        <div class="menu-badge-icon tag-dfmea">01</div>
+        <h3>Menu 1: DFMEA (Design FMEA) — Tahap Rancang Desain (Hulu)</h3>
+      </div>
+      <span class="menu-role-tag tag-dfmea">Product Engineering (PE)</span>
+    </div>
+    <div class="menu-body">
+      <div class="menu-block">
+        <h4>Fungsi Menunya:</h4>
+        <p>Menganalisis potensi cacat pada <strong>gambar desain dan spesifikasi bahan baku lampu</strong> sebelum cetakan mesin (mold) dibuat.</p>
+        <p style="margin-top:3px; font-size:8pt; color:#64748b;"><em>Contoh:</em> Menentukan tebal plastik mika 2.5 mm agar tidak meleleh kena panas bohlam.</p>
+      </div>
+      <div class="menu-block">
+        <h4>Cara Jelasinnya:</h4>
+        <div class="speech-box">
+          <strong>"Di tahap paling hulu (DFMEA):</strong> Tim Desain memastikan bentuk dan bahan produk sudah aman di atas meja gambar. Tujuannya agar tidak ada cacat yang diakibatkan oleh salah gambar atau salah pilih material."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU 2: PFMEA -->
+  <div class="menu-card" style="border-left: 4px solid #059669;">
+    <div class="menu-card-header">
+      <div class="menu-title-group">
+        <div class="menu-badge-icon tag-pfmea">02</div>
+        <h3>Menu 2: PFMEA (Process FMEA) — Tahap Perakitan di Pabrik (Inti)</h3>
+      </div>
+      <span class="menu-role-tag tag-pfmea">Process Engineering (PEME) &amp; CFT</span>
+    </div>
+    <div class="menu-body">
+      <div class="menu-block">
+        <h4>Fungsi Menunya:</h4>
+        <p>Menganalisis potensi risiko kegagalan pada <strong>mesin, robot, dan langkah kerja operator</strong> di lini pabrik. Sistem memiliki fitur <strong>Tarik Data dari DFMEA</strong> dan formula otomatis <em>Action Priority (High, Medium, Low)</em>.</p>
+        <p style="margin-top:3px; font-size:8pt; color:#64748b;"><em>Alur Persetujuan:</em> 6-Step CFT otomatis (PEME ➔ Produksi ➔ PPIC ➔ QA ➔ PE ➔ Dept Head).</p>
+      </div>
+      <div class="menu-block">
+        <h4>Cara Jelasinnya:</h4>
+        <div class="speech-box">
+          <strong>"Masuk ke tahap inti (PFMEA):</strong> Desain yang sudah disetujui ditarik otomatis ke menu ini. Tim pabrik lalu menganalisa potensi salah pada mesin dan operator—misalnya robot lem suhunya dingin, kita pasang alarm otomatis. Setelah disetujui tim 6 departemen, dokumen resmi terkunci."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>PT Astra Juoku Indonesia — Panduan Presentasi Alur Sistem Teknis</div>
+    <div>Halaman 1 dari 2 (Lanjut ke QCPC &amp; PICA)</div>
+  </div>
+
+  <!-- ========================================================
+       HALAMAN 2: HILIR KE CLOSED-LOOP (QCPC -> CLAIM PICA -> TIPS)
+       ======================================================== -->
+  <div class="page-break"></div>
+
+  <div class="header-kop">
+    <div class="brand-area">
+      <div class="logo-badge">AJI</div>
+      <div class="brand-text">
+        <h1>PT ASTRA JUOKU INDONESIA</h1>
+        <p>Panduan Alur Hilir: Kontrol Lapangan (QCPC) &amp; Umpan Balik Mutu (Claim PICA)</p>
+      </div>
+    </div>
+    <div class="meta-tag">
+      <div>Halaman 2 dari 2</div>
+      <div>Standar Mutu IATF 16949 / APQP</div>
+    </div>
+  </div>
+
+  <!-- MENU 3: QCPC -->
+  <div class="menu-card" style="border-left: 4px solid #d97706;">
+    <div class="menu-card-header">
+      <div class="menu-title-group">
+        <div class="menu-badge-icon tag-qcpc">03</div>
+        <h3>Menu 3: QCPC (Quality Control Process Chart) — Lembar Ceklis Pabrik (Hilir)</h3>
+      </div>
+      <span class="menu-role-tag tag-qcpc">Quality Assurance (QA)</span>
+    </div>
+    <div class="menu-body">
+      <div class="menu-block">
+        <h4>Fungsi Menunya:</h4>
+        <p>Menjadi <strong>panduan ceklis dan inspeksi harian</strong> bagi operator di lantai pabrik. Titik kontrol kritis langsung disinkronkan dari hasil analisis risiko PFMEA.</p>
+        <p style="margin-top:3px; font-size:8pt; color:#64748b;"><em>Contoh:</em> Operator wajib cek ketebalan lem 3.2 mm tiap 1 jam dan lakukan uji kebocoran air.</p>
+      </div>
+      <div class="menu-block">
+        <h4>Cara Jelasinnya:</h4>
+        <div class="speech-box">
+          <strong>"Lanjut ke tahap hilir (QCPC):</strong> Semua titik kritis dari PFMEA otomatis diturunkan jadi lembar ceklis inspeksi harian di lantai pabrik. Jadi operator tahu persis komponen apa yang wajib dicek dan berapa batas toleransinya."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU 4: CLAIM PICA -->
+  <div class="menu-card" style="border-left: 4px solid #2563eb;">
+    <div class="menu-card-header">
+      <div class="menu-title-group">
+        <div class="menu-badge-icon tag-pica">04</div>
+        <h3>Menu 4: Claim PICA — Penanganan Komplain &amp; Perbaikan (Closed-Loop)</h3>
+      </div>
+      <span class="menu-role-tag tag-pica">Quality Assurance &amp; Tim Investigasi</span>
+    </div>
+    <div class="menu-body">
+      <div class="menu-block">
+        <h4>Fungsi Menunya:</h4>
+        <p>Menangani komplain cacat mutu dari pelanggan (Toyota/Daihatsu). Dilengkapi investigasi akar masalah <strong>5-Why</strong> dan <strong>Fishbone Diagram</strong>, serta tindakan perbaikan sementara &amp; permanen.</p>
+        <p style="margin-top:3px; font-size:8pt; color:#64748b;"><em>Siklus Balik (Closed-Loop):</em> Hasil solusi PICA otomatis dimasukkan kembali untuk merevisi dokumen PFMEA/QCPC agar tidak terulang.</p>
+      </div>
+      <div class="menu-block">
+        <h4>Cara Jelasinnya:</h4>
+        <div class="speech-box">
+          <strong>"Jika ada komplain dari pelanggan (PICA):</strong> Menu ini dipakai untuk menyelidiki penyebab rusaknya sampai ketemu akar masalahnya. Setelah solusinya dibuat, aturan pabrik di PFMEA &amp; QCPC otomatis direvisi agar kesalahan tersebut tidak pernah terulang lagi selamanya."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHEAT SHEET SKRIP PRESENTASI 2 MENIT -->
+  <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:8px; padding:12px 14px; margin-top:14px;">
+    <div style="font-size:9.5pt; font-weight:800; color:#14532d; margin-bottom:4px;">
+      🎯 Skrip Rangkuman 2 Menit (Bisa Langsung Dihafalkan / Dibacakan):
+    </div>
+    <p style="font-size:8.5pt; color:#166534; line-height:1.45; text-align:justify;">
+      <em>"Selamat pagi Bapak/Ibu. Sistem yang saya bangun ini menghubungkan seluruh rantai kendali mutu PT Astra Juoku Indonesia dari hulu ke hilir. Dimulai dari <strong>DFMEA</strong> untuk memastikan desain produknya bebas cacat, lalu datanya ditarik ke <strong>PFMEA</strong> untuk memastikan mesin dan perakitan pabrik berjalan aman dengan persetujuan 6 departemen secara online. Kemudian dari PFMEA diturunkan ke <strong>QCPC</strong> sebagai ceklis inspeksi harian operator. Terakhir, jika ada komplain pelanggan, ditangani lewat <strong>Claim PICA</strong> yang hasilnya otomatis memperbarui standar di PFMEA kembali. Dengan alur terintegrasi ini, proses persetujuan yang dulunya 2 minggu kini selesai dalam waktu kurang dari 48 jam dan data antar bagian menjadi 100% sinkron."</em>
+    </p>
+  </div>
+
+  <!-- 3 POIN KEUNGGULAN UTAMA -->
+  <div style="margin-top:14px;">
+    <div style="font-size:9pt; font-weight:800; color:#0f172a; text-transform:uppercase;">
+      💡 3 Keunggulan Utama yang Wajib Ditekankan Saat Ditanya Penguji:
+    </div>
+    <div class="tips-grid">
+      <div class="tip-item">
+        <h5>1. Hilangkan Silo Spreadsheet</h5>
+        <p>Tidak ada lagi data tercecer di Excel staf. Semua dokumen tersimpan di database terpusat yang aman.</p>
+      </div>
+      <div class="tip-item">
+        <h5>2. Approval Otomatis &amp; Cepat</h5>
+        <p>Email otomatis dengan link langsung, tidak perlu lagi menunggu berkas fisik keliling meja antar gedung.</p>
+      </div>
+      <div class="tip-item">
+        <h5>3. 100% Siap Audit (Audit-Ready)</h5>
+        <p>Ekspor resmi PDF ber-KOP AJI lengkap tanda tangan digital checker/approver dan riwayat revisi (ECR).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>PT Astra Juoku Indonesia &copy; 2026 — Panduan Presentasi Magang &amp; Dokumentasi Sistem</div>
+    <div>Halaman 2 dari 2 (Selesai)</div>
+  </div>
+
+</body>
+</html>
