@@ -268,11 +268,11 @@
                     Pembuat & Reviewer PFMEA:
                 </div>
                 <div class="qa-btn-grid mb-2">
-                    <a href="{{ url('/bypass/creator_pfmea') }}" class="qa-btn-item qa-btn-creator" title="Agil Pratama (Process Engineer)">
+                    <a href="{{ url('/bypass/creator_pfmea') }}" class="qa-btn-item qa-btn-creator" title="Fajar Pratama (Process Engineer)">
                         <div class="qa-role-title">
                             <i class="fa fa-pencil" style="font-size:10px; width:10px;"></i> Pembuat PFMEA
                         </div>
-                        <div class="qa-role-sub">Agil Pratama</div>
+                        <div class="qa-role-sub">Fajar Pratama</div>
                     </a>
 
                     <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Hendra Gunawan (Technical Reviewer)">

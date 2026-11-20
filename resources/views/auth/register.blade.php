@@ -1,47 +1,94 @@
-@extends('layouts.auth-master')
+<!DOCTYPE html>
+<html>
+<head>
 
-@section('content')
-    <form method="post" action="{{ route('register.perform') }}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <input type="hidden" name="_token" value="{{ csrf_token() }}" />
-        <img class="mb-4" src="{!! url('images/logo.png') !!}" alt="" width="" height="">
-        
-        <h1 class="h3 mb-3 fw-normal">Register</h1>
+    <title>AJI MIS | REGISTER</title>
 
-        <div class="form-group form-floating mb-3">
-            <input type="email" class="form-control" name="email" value="{{ old('email') }}" placeholder="name@example.com" required="required" autofocus>
-            <label for="floatingEmail">Email address</label>
-            @if ($errors->has('email'))
-                <span class="text-danger text-left">{{ $errors->first('email') }}</span>
-            @endif
+    <link href="{{asset('css/bootstrap.min.css')}}" rel="stylesheet">
+    <link href="{{asset('font-awesome/css/font-awesome.css')}}" rel="stylesheet">
+
+    <link href="{{asset('css/animate.css')}}" rel="stylesheet">
+    <link href="{{asset('css/style.css')}}" rel="stylesheet">
+</head>
+
+<body class="gray-bg">
+    <div class="ibox-content middle-box text-center loginscreen animated fadeInDown mt-5">
+        <div>
+            <div>
+                <img src="{{asset('image/ajilogo.png')}}" alt="logo" width="70">
+            </div>
+            <h3>Welcome to AJI Portal</h3>
+        <form class="m-t" role="form" method="post" action="{{route('register.perform')}}">
+            @csrf
+                <div class="form-group">
+                <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" placeholder="Email" required value="{{old('email')}}">
+                    @error('email') 
+                    <div class="invalid-feedback">
+                        {{$message}}
+                    </div>
+                    @enderror
+                </div>
+                <div class="form-group">
+                <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" placeholder="Name" required value="{{old('name')}}">
+                    @error('name') 
+                    <div class="invalid-feedback">
+                        {{$message}}
+                    </div>
+                    @enderror
+                </div>
+                <div class="form-group">
+                <input type="text" class="form-control @error('username') is-invalid @enderror" name="username" placeholder="Username" required value="{{old('username')}}">
+                    @error('username') 
+                    <div class="invalid-feedback">
+                        {{$message}}
+                    </div>
+                    @enderror
+                </div>
+                <div class="form-group">
+                    <select class="form-control" name="dept_id" id="dept_id" required>
+                        <option value="">--pilih--</option>
+                        @foreach ($depts as $dept)
+                        <option value="{{$dept->id}}">{{$dept->name}}</option>
+                        @endforeach
+                    </select>
+                    @error('dept') 
+                    <div class="invalid-feedback">
+                        {{$message}}
+                    </div>
+                    @enderror
+                </div>
+                <div class="form-group">
+                    <input type="password" class="form-control @error('password') is-invalid @enderror" name="password" placeholder="Password" required>
+                    @error('password') 
+                    <div class="invalid-feedback">
+                        {{$message}}
+                    </div>
+                    @enderror
+                </div>
+                <div class="form-group">
+                    <input type="password" class="form-control @error('password') is-invalid @enderror" name="password_confirmation" placeholder="Password Confirmation" required>
+                    @error('password') 
+                    <div class="invalid-feedback">
+                        {{$message}}
+                    </div>
+                    @enderror
+                </div>
+                <button type="submit" class="btn btn-primary block full-width m-b"style="background-color:#225879">Register</button>
+
+                <p class="text-muted text-center"><small>Already have an account?</small></p>
+                <a class="btn btn-sm btn-white btn-block" href="/login">Login</a>
+            </form>
+            <p class="m-t"> <small>AJI Portal &copy;copyright 2022</small> </p>
         </div>
+    </div>
+    <!-- Mainly scripts -->
+    <script src="{{asset('js/jquery-3.1.1.min.js')}}"></script>
+    <script src="{{asset('js/popper.min.js')}}"></script>
+    <script src="{{asset('js/bootstrap.js')}}"></script>
 
-        <div class="form-group form-floating mb-3">
-            <input type="text" class="form-control" name="username" value="{{ old('username') }}" placeholder="Username" required="required" autofocus>
-            <label for="floatingName">Username</label>
-            @if ($errors->has('username'))
-                <span class="text-danger text-left">{{ $errors->first('username') }}</span>
-            @endif
-        </div>
-        
-        <div class="form-group form-floating mb-3">
-            <input type="password" class="form-control" name="password" value="{{ old('password') }}" placeholder="Password" required="required">
-            <label for="floatingPassword">Password</label>
-            @if ($errors->has('password'))
-                <span class="text-danger text-left">{{ $errors->first('password') }}</span>
-            @endif
-        </div>
+</body>
 
-        <div class="form-group form-floating mb-3">
-            <input type="password" class="form-control" name="password_confirmation" value="{{ old('password_confirmation') }}" placeholder="Confirm Password" required="required">
-            <label for="floatingConfirmPassword">Confirm Password</label>
-            @if ($errors->has('password_confirmation'))
-                <span class="text-danger text-left">{{ $errors->first('password_confirmation') }}</span>
-            @endif
-        </div>
-
-        <button class="w-100 btn btn-lg btn-primary" type="submit">Register</button>
-        
-        @include('auth.partials.copy')
-    </form>
-@endsection
+</html>

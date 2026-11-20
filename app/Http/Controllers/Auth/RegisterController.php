@@ -17,7 +17,7 @@ class RegisterController extends Controller
     public function show()
     {
         $depts = Department::all();
-        return view('auth.register_agil', compact(['depts']));
+        return view('auth.register', compact(['depts']));
     }
 
     /**

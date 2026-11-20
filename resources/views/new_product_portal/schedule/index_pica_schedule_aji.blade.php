@@ -10,7 +10,7 @@
 <link href="{{asset('css/jquery.dataTables.min.css')}}" rel="stylesheet">
 <link href="{{asset('css/plugins/select2/select2.min.css')}}" rel="stylesheet">
 
-<link href="{{asset('css/css_agil/responsive.dataTables.css')}}" rel="stylesheet">
+<link href="{{asset('css/portal/responsive.dataTables.css')}}" rel="stylesheet">
 
 <!-- Sweet Alert -->
 <link href="{{asset('css/plugins/sweetalert/sweetalert.css')}}" rel="stylesheet">
@@ -151,7 +151,7 @@
   <script src="{{asset('js/jquery.dataTables.min.js')}}"></script>
   <script src="{{asset('js/dataTables.dateTime.min.js')}}"></script>
   <script src="{{asset('js/plugins/select2/select2.full.min.js')}}"></script>
-  <script src="{{asset('js/js_agil/dataTables.responsive.js')}}"></script>
+  <script src="{{asset('js/portal/dataTables.responsive.js')}}"></script>
   <script src="{{asset('js/moment.min.js')}}"></script>
   <script src="{{asset('js/plugins/sweetalert/sweetalert.min.js')}}"></script>
 

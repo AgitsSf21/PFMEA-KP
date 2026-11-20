@@ -4,8 +4,8 @@
     {{-- datatable library css --}}
     <link href="{{asset('css/jquery.dataTables.min.css')}}" rel="stylesheet">
     <link href="{{asset('css/plugins/sweetalert/sweetalert.css')}}" rel="stylesheet">
-    <script src="{{asset('js/js_agil/index.global1.js')}}"></script>
-    <script src="{{asset('js/js_agil/index.global.min.js')}}"></script>
+    <script src="{{asset('js/portal/index.global1.js')}}"></script>
+    <script src="{{asset('js/portal/index.global.min.js')}}"></script>
 
     <!-- Sweet Alert -->
     <div class="ibox" >
@@ -349,13 +349,13 @@
         if ($("#myForm input[name='name']").val() != '' && $("#myForm input[name='date']").val() != null && $("#myForm input[name='description']").val() != '') {
             // Create a JavaScript object and populate it with input values
             var formData = {
-                 name: $("#myForm input[name='name']").val(),
+            â€‚â€‚â€‚â€‚â€‚name: $("#myForm input[name='name']").val(),
                  event: $("#myForm select[name='event']").val(),
                  customer: $("#myForm select[name='customer']").val(),
                  project: $("#myForm select[name='project']").val(),
                  product: $("#myForm select[name='product']").val(),
-                 description: $("#myForm input[name='description']").val(),
-                 date: $("#myForm input[name='date']").val(),
+            â€‚â€‚â€‚â€‚â€‚description: $("#myForm input[name='description']").val(),
+            â€‚â€‚â€‚â€‚â€‚date: $("#myForm input[name='date']").val(),
                  color: $("#myForm input[name='color']").val(),
                  pic:"{{ auth()->user()->detail_department->code }}",
             };

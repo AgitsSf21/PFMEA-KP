@@ -4,8 +4,8 @@
     {{-- datatable library css --}}
     <link href="{{asset('css/jquery.dataTables.min.css')}}" rel="stylesheet">
     <link href="{{asset('css/plugins/sweetalert/sweetalert.css')}}" rel="stylesheet">
-    <script src="{{asset('js/js_agil/index.global1.js')}}"></script>
-    <script src="{{asset('js/js_agil/index.global.min.js')}}"></script>
+    <script src="{{asset('js/portal/index.global1.js')}}"></script>
+    <script src="{{asset('js/portal/index.global.min.js')}}"></script>
     <!-- ChartJS-->
     <script src="{{asset('js/plugins/chartJs/Chart.min.js')}}"></script>
 
@@ -306,7 +306,7 @@
 </script>
 <script src="{{asset('js/plugins/sweetalert/sweetalert.min.js')}}"></script>
 <script src="{{asset('js/moment.min.js')}}"></script>
-<script src="{{asset('js/js_agil/html2canvas.min.js')}}"></script>
+<script src="{{asset('js/portal/html2canvas.min.js')}}"></script>
 
 
 @endpush

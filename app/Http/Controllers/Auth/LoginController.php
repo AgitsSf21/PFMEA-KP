@@ -38,7 +38,7 @@ class LoginController extends Controller
             session(['url.intended' => $intended]);
         }
 
-        return view('auth.login_agil');
+        return view('auth.login');
     }
 
     /**

@@ -1748,9 +1748,9 @@ Untuk memfasilitasi pengujian, demonstrasi interaktif, dan simulasi alur persetu
 | Username | Nama Samaran & Jabatan Otomotif | NPK | Email Notifikasi | Peran (Roles) | Keterangan & Batas Wewenang |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `creator_dfmea` | **Budi Santoso** (Design Engineer) | `ENG-DFMEA` | `budi.santoso@ptx.local` | `request_dfmea`, `user` | Berwenang membuat, menyunting, merevisi, dan mengekspor Excel dokumen **DFMEA**. |
-| `creator_pfmea` | **Agil Pratama** (Process Engineer) | `ENG-PFMEA` | `agil.pratama@ptx.local` | `request_pfmea`, `user` | Berwenang membuat, menyunting, merevisi, dan mengekspor Excel dokumen **PFMEA**. |
+| `creator_pfmea` | **Fajar Pratama** (Process Engineer) | `ENG-PFMEA` | `fajar.pratama@ptx.local` | `request_pfmea`, `user` | Berwenang membuat, menyunting, merevisi, dan mengekspor Excel dokumen **PFMEA**. |
 | `creator_qcpc` | **Siti Rahmawati** (QA Engineer) | `ENG-QCPC` | `siti.rahmawati@ptx.local` | `request_qcpc`, `user` | Berwenang menyusun, mengedit, merevisi, dan mengekspor Excel lembar kendali **QCPC**. |
-| `creator` | **Agil Pratama** (Dokumen Universal) | `ENG-001` | `agil.pratama@ptx.local` | `request_dfmea`, `request_pfmea`, `request_qcpc`, `user` | Akun pembuat all-in-one yang memiliki akses pembuatan ke ketiga modul. |
+| `creator` | **Fajar Pratama** (Dokumen Universal) | `ENG-001` | `fajar.pratama@ptx.local` | `request_dfmea`, `request_pfmea`, `request_qcpc`, `user` | Akun pembuat all-in-one yang memiliki akses pembuatan ke ketiga modul. |
 | `reviewer1` | **Hendra Gunawan** (Lead Reviewer) | `REV-001` | `hendra.gunawan@ptx.local` | `user` | Berperan sebagai peninjau teknis independen sebelum dokumen diajukan ke approver. |
 | `approver1` | **Dedy Sukma** (PE Section Head) | `APP-001` | `dedy.sukma@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 1 (Section Head PEME untuk PFMEA; Checker untuk DFMEA). |
 | `approver2` | **Jakaria** (Production Supervisor) | `APP-002` | `jakaria@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 2 PFMEA (Section Head Produksi; validasi kesiapan lini & tooling). |
@@ -1955,7 +1955,7 @@ Sistem memiliki total **155 berkas tampilan Blade view**. Berikut adalah daftar 
 | **Layout Dasar** | `resources/views/layouts/app-master.blade.php` | Kerangka template master HTML, meta header, stylesheet, dan script bundler. |
 | **Navigasi Sidebar** | `resources/views/layouts/nav-master.blade.php` | Komponen navigasi samping (sidebar) dengan menu dinamis berbasis hak akses. |
 | **Navigasi Atas** | `resources/views/layouts/nav-top-master.blade.php` | Header navigasi atas bersih dengan profil pengguna, counter notifikasi delay/alert, dan tombol logout portal. |
-| **Autentikasi** | `resources/views/auth/login.blade.php` & `resources/views/auth/login_agil.blade.php` | Halaman login kredensial lokal, Single Sign-On (SSO), serta panel Quick Access (1-Click Login Sidang KP) dengan Segmented Tabs per Modul (DFMEA, PFMEA, QCPC). |
+| **Autentikasi** | `resources/views/auth/login.blade.php` | Halaman login kredensial lokal, Single Sign-On (SSO), serta panel Quick Access (1-Click Login Sidang KP) dengan Segmented Tabs per Modul (DFMEA, PFMEA, QCPC). |
 | **Lupa Password** | `resources/views/auth/forgetPassword.blade.php` | Formulir permintaan tautan reset kata sandi mandiri. |
 | **Dashboard** | `resources/views/home/dashboard.blade.php` | Dasbor analitik ringkasan dokumen DFMEA, PFMEA, QCPC, dan status persetujuan. |
 | **DFMEA - Indeks** | `resources/views/dfmea/index.blade.php` | Tabel ringkasan dokumen DFMEA terintegrasi DataTables server-side. |

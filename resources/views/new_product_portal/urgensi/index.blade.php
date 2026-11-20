@@ -6,7 +6,7 @@
     <link href="{{asset('css/jquery.dataTables.min.css')}}" rel="stylesheet">
     <link href="{{asset('css/plugins/select2/select2.min.css')}}" rel="stylesheet">
 
-    <link href="{{asset('css/css_agil/responsive.dataTables.css')}}" rel="stylesheet">
+    <link href="{{asset('css/portal/responsive.dataTables.css')}}" rel="stylesheet">
 
     <!-- Sweet Alert -->
     <link href="{{asset('css/plugins/sweetalert/sweetalert.css')}}" rel="stylesheet">

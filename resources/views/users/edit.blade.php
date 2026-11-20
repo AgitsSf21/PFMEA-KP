@@ -73,7 +73,7 @@
     <script src="{{asset('js/jquery.dataTables.min.js')}}"></script>
     <script src="{{asset('js/dataTables.dateTime.min.js')}}"></script>
     <script src="{{asset('js/plugins/select2/select2.full.min.js')}}"></script>
-    <script src="{{asset('js/js_agil/dataTables.responsive.js')}}"></script>
+    <script src="{{asset('js/portal/dataTables.responsive.js')}}"></script>
     <script src="{{asset('js/moment.min.js')}}"></script>
     <script src="{{asset('js/plugins/chosen/chosen.jquery.js')}}"></script>
     <script>
