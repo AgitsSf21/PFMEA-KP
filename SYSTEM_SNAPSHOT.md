@@ -1922,6 +1922,13 @@ Untuk mempermudah penguji, dosen pembimbing, dan audiens sidang dalam menguji sk
   - Seluruh field pada blok **DOCUMENT INFORMATION / Planning & Preparation** secara otomatis dikunci menjadi **Read-Only** (dengan latar abu-abu `#f1f5f9` dan status non-interaktif) disertai penanda badge hijau visual `Read-only (Imported from Excel)`.
   - Dropdown/Select dikunci menggunakan teknik CSS `pointer-events: none` (bukan HTML `disabled`), sehingga nilai yang terpilih tetap terkirim secara utuh dalam payload HTTP POST dan tidak memicu kesalahan validasi Laravel.
   - Tersedia tombol interaktif `Buka Kunci Edit` (*toggle edit button*) apabila engineer memerlukan penyesuaian khusus atau perbaikan manual sebelum formulir disubmit.
+- **Dukungan Berkas Berukuran Besar (Hingga 150 MB) & Format Warisan (.xls):**
+  - Batas unggah berkas impor ditingkatkan dari 15 MB menjadi 150 MB (`max:153600`) baik pada validasi backend Laravel maupun client-side JavaScript, mengakomodasi berkas teknis industri otomotif yang memuat diagram CAD resolusi tinggi.
+  - Pembacaan berkas menggunakan `$reader->setReadDataOnly(true)` guna mencegah kegagalan *coordinate parsing* pada format biner Excel 97-2003 (`.xls`).
+- **Pemisahan Cerdas Kolom Gabungan *Responsibility / Target Completion Date*:**
+  - Berkas standar industri (seperti format Juoku D26A) menggabungkan PIC dan tanggal target ke dalam satu sel vertikal (*multi-line*).
+  - Algoritma impor secara cerdas mengekstrak seluruh format tanggal (`YYYY.MM.DD`, `YYYY-MM-DD`, `DD/MM/YYYY`), mengambil tanggal target penyelesaian akhir untuk kolom `target_date`, serta membersihkan teks penanggung jawab (`responsibility`) dari sisa format tanggal dengan pemisah koma bersih bagi multi-PIC (misal: `Designer, Development engineer`).
+  - Baris header berulang (*repeated page headers*) di tengah-tengah tabel multi-halaman Excel secara otomatis disaring (*filtered out*) sehingga hanya data riil yang masuk ke dalam sistem.
 
 ## 11. Notifikasi Email Sistem
 

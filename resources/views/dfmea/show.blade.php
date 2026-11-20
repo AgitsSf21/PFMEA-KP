@@ -859,7 +859,7 @@
                         <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv" required style="border-radius: 6px;">
                         <div class="form-text text-muted mt-1 d-flex align-items-center" style="font-size: 11.5px;">
                             <i class="fa fa-check-circle text-success m-r-xs"></i>
-                            <span>Format didukung: <strong>.xlsx, .xls, .csv</strong> (Maksimal ukuran: <strong>15 MB</strong>)</span>
+                            <span>Format didukung: <strong>.xlsx, .xls, .csv</strong> (Maksimal ukuran: <strong>150 MB</strong>)</span>
                         </div>
                     </div>
                 </div>
@@ -1446,9 +1446,9 @@ function submitDfmeaExcelImport(e) {
     
     if (fileInput && fileInput.files && fileInput.files[0]) {
         const file = fileInput.files[0];
-        const maxSize = 15 * 1024 * 1024; // 15 MB in bytes
+        const maxSize = 150 * 1024 * 1024; // 150 MB in bytes
         if (file.size > maxSize) {
-            alert('Ukuran file Excel melebihi batas maksimal 15 MB (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB). Silakan gunakan file dengan ukuran maksimal 15 MB.');
+            alert('Ukuran file Excel melebihi batas maksimal 150 MB (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB). Silakan gunakan file dengan ukuran maksimal 150 MB.');
             return;
         }
     }
@@ -1494,24 +1494,28 @@ function submitDfmeaExcelImport(e) {
             let targetDateVal = (item.target_date || '').trim();
 
             if (!targetDateVal && respVal) {
-                const dateMatch = respVal.match(/\b(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})\b/) || respVal.match(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})\b/);
-                if (dateMatch) {
-                    if (dateMatch[1].length === 4) {
-                        const yyyy = dateMatch[1];
-                        const mm = String(dateMatch[2]).padStart(2, '0');
-                        const dd = String(dateMatch[3]).padStart(2, '0');
-                        targetDateVal = `${yyyy}-${mm}-${dd}`;
-                        respVal = respVal.replace(dateMatch[0], '');
-                    } else if (dateMatch[3].length === 4) {
-                        const dd = String(dateMatch[1]).padStart(2, '0');
-                        const mm = String(dateMatch[2]).padStart(2, '0');
-                        const yyyy = dateMatch[3];
-                        targetDateVal = `${yyyy}-${mm}-${dd}`;
-                        respVal = respVal.replace(dateMatch[0], '');
+                const dateMatches = respVal.match(/\b(\d{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2}|\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{4})\b/g);
+                if (dateMatches && dateMatches.length > 0) {
+                    const validDates = [];
+                    dateMatches.forEach(dm => {
+                        const rawD = dm.replace(/[\/\.]/g, '-');
+                        const parsedT = Date.parse(rawD);
+                        if (!isNaN(parsedT)) {
+                            const dObj = new Date(parsedT);
+                            const yyyy = dObj.getFullYear();
+                            const mm = String(dObj.getMonth() + 1).padStart(2, '0');
+                            const dd = String(dObj.getDate()).padStart(2, '0');
+                            validDates.push(`${yyyy}-${mm}-${dd}`);
+                        }
+                    });
+                    if (validDates.length > 0) {
+                        validDates.sort();
+                        targetDateVal = validDates[validDates.length - 1];
                     }
+                    respVal = respVal.replace(/\b(\d{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2}|\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{4})\b/g, '');
                 }
             }
-            respVal = respVal.replace(/[\/\-\|]+$/, '').trim();
+            respVal = respVal.split(/[\r\n]+/).map(s => s.replace(/^[ \t\n\r\/\-|、:,;]+|[ \t\n\r\/\-|、:,;]+$/g, '')).filter(Boolean).join(', ');
 
             const tr = document.createElement('tr');
             tr.className = 'dfmea-row new-dynamic-row';
@@ -1774,7 +1778,7 @@ if (formAddDfmeaRev) {
                         <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv" required style="border-radius: 6px;">
                         <div class="form-text text-muted mt-1 d-flex align-items-center" style="font-size: 11.5px;">
                             <i class="bi bi-check-circle text-success me-1"></i>
-                            <span>Format didukung: <strong>.xlsx, .xls, .csv</strong> (Maksimal ukuran: <strong>15 MB</strong>)</span>
+                            <span>Format didukung: <strong>.xlsx, .xls, .csv</strong> (Maksimal ukuran: <strong>150 MB</strong>)</span>
                         </div>
                     </div>
                 </div>

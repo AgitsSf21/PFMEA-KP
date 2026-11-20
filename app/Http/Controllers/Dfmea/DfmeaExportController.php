@@ -29,13 +29,17 @@ class DfmeaExportController extends Controller
         }
 
         $request->validate([
-            'file' => 'required|file|mimes:xlsx,xls,csv,txt|max:15360',
+            'file' => 'required|file|mimes:xlsx,xls,csv,txt|max:153600',
         ]);
 
         try {
             $file = $request->file('file');
-            $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getRealPath());
-            $worksheet = $spreadsheet->getActiveSheet();
+            $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($file->getRealPath());
+            $reader->setReadDataOnly(true);
+            $spreadsheet = $reader->load($file->getRealPath());
+            $worksheet = $spreadsheet->getSheetByName('D-FMEA')
+                ?? $spreadsheet->getSheetByName('DFMEA')
+                ?? $spreadsheet->getActiveSheet();
             $sheet = $worksheet->toArray();
 
             if (empty($sheet) || count($sheet) < 2) {
@@ -230,11 +234,22 @@ class DfmeaExportController extends Controller
 
                 if (empty($itemFunc) && empty($req) && empty($fail)) continue;
 
+                // Abaikan baris header berulang di dalam tabel multi-halaman Excel
+                if (preg_match('/(?:potential\s*failure|不良模式|recommend\s*action|建議措施)/iu', $fail) ||
+                    (preg_match('/(?:part\s*no|件號|function|功能)/iu', $itemFunc) && preg_match('/(?:requirement|要求|potential|不良)/iu', $req . $fail))) {
+                    continue;
+                }
+
                 $cleanItemFunc = strtolower(trim($itemFunc));
                 if (in_array($cleanItemFunc, ['revision', 'revisi', 'rev', 'rev.', 'history', 'catatan', 'note', 'notes'], true) || preg_match('/^rev\.?\s*\d+$/i', $cleanItemFunc)) {
                     if (empty($fail) && empty($req)) {
                         continue;
                     }
+                }
+
+                // Lewati baris kosong tanpa failure mode dan recommended action
+                if (empty($fail) && empty($req) && empty($getVal('recommended_action'))) {
+                    continue;
                 }
 
                 $s = (int)$getVal('severity');
@@ -270,15 +285,23 @@ class DfmeaExportController extends Controller
                     'rpn_val'            => $rpn,
                     'recommended_action' => $getVal('recommended_action'),
                     'responsibility'     => (function() use ($getVal) {
-                        $rawResp = $getVal('responsibility');
-                        if (preg_match('/\b(\d{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2}|\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{4})\b/', $rawResp, $m)) {
-                            $rawResp = preg_replace('/[\/\-\|]?\s*' . preg_quote($m[1], '/') . '/', '', $rawResp);
+                        $rawResp = (string)$getVal('responsibility');
+                        if (empty(trim($rawResp))) return '';
+                        // Hapus seluruh format tanggal (YYYY.MM.DD, YYYY-MM-DD, DD/MM/YYYY, dsb.)
+                        $clean = preg_replace('/\b(\d{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2}|\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{4})\b/', '', $rawResp);
+                        $lines = preg_split('/[\r\n]+/', $clean);
+                        $cleanLines = [];
+                        foreach ($lines as $line) {
+                            $l = trim($line, " \t\n\r\0\x0B/-|、:,;");
+                            if (!empty($l)) {
+                                $cleanLines[] = $l;
+                            }
                         }
-                        return trim($rawResp, " \t\n\r\0\x0B/-|");
+                        return implode(', ', $cleanLines);
                     })(),
                     'target_date'        => (function() use ($getVal) {
-                        $rawDate = $getVal('target_date');
-                        $rawResp = $getVal('responsibility');
+                        $rawDate = (string)$getVal('target_date');
+                        $rawResp = (string)$getVal('responsibility');
                         $extractedDate = '';
 
                         // 1. Cek dari kolom target_date tersendiri
@@ -297,10 +320,17 @@ class DfmeaExportController extends Controller
 
                         // 2. Jika tanggal belum didapat atau tergabung di kolom responsibility
                         if (empty($extractedDate) && !empty($rawResp)) {
-                            if (preg_match('/\b(\d{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2}|\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{4})\b/', $rawResp, $m)) {
-                                $t = strtotime(str_replace(['/', '.'], '-', $m[1]));
-                                if ($t !== false) {
-                                    $extractedDate = date('Y-m-d', $t);
+                            if (preg_match_all('/\b(\d{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2}|\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{4})\b/', $rawResp, $matches)) {
+                                $dates = [];
+                                foreach ($matches[1] as $dStr) {
+                                    $t = strtotime(str_replace(['/', '.'], '-', $dStr));
+                                    if ($t !== false) {
+                                        $dates[] = date('Y-m-d', $t);
+                                    }
+                                }
+                                if (!empty($dates)) {
+                                    sort($dates);
+                                    $extractedDate = end($dates); // Target date penyelesaian akhir
                                 }
                             }
                         }

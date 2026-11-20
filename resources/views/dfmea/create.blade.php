@@ -984,9 +984,9 @@
 
             if (fileInput && fileInput.files && fileInput.files[0]) {
                 const file = fileInput.files[0];
-                const maxSize = 15 * 1024 * 1024; // 15 MB in bytes
+                const maxSize = 150 * 1024 * 1024; // 150 MB in bytes
                 if (file.size > maxSize) {
-                    alert('Ukuran file Excel melebihi batas maksimal 15 MB (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB). Silakan gunakan file dengan ukuran maksimal 15 MB.');
+                    alert('Ukuran file Excel melebihi batas maksimal 150 MB (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB). Silakan gunakan file dengan ukuran maksimal 150 MB.');
                     return;
                 }
             }
@@ -1122,21 +1122,28 @@
                         let resp = item.responsibility || '';
                         let tDate = item.target_date || '';
                         if (!tDate && resp) {
-                            const dateMatch = resp.match(/\b(\d{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2}|\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{4})\b/);
-                            if (dateMatch) {
-                                const rawD = dateMatch[1].replace(/[\/\.]/g, '-');
-                                const parsedT = Date.parse(rawD);
-                                if (!isNaN(parsedT)) {
-                                    const dObj = new Date(parsedT);
-                                    const yyyy = dObj.getFullYear();
-                                    const mm = String(dObj.getMonth() + 1).padStart(2, '0');
-                                    const dd = String(dObj.getDate()).padStart(2, '0');
-                                    tDate = `${yyyy}-${mm}-${dd}`;
-                                    resp = resp.replace(dateMatch[0], '');
+                            const dateMatches = resp.match(/\b(\d{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2}|\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{4})\b/g);
+                            if (dateMatches && dateMatches.length > 0) {
+                                const validDates = [];
+                                dateMatches.forEach(dm => {
+                                    const rawD = dm.replace(/[\/\.]/g, '-');
+                                    const parsedT = Date.parse(rawD);
+                                    if (!isNaN(parsedT)) {
+                                        const dObj = new Date(parsedT);
+                                        const yyyy = dObj.getFullYear();
+                                        const mm = String(dObj.getMonth() + 1).padStart(2, '0');
+                                        const dd = String(dObj.getDate()).padStart(2, '0');
+                                        validDates.push(`${yyyy}-${mm}-${dd}`);
+                                    }
+                                });
+                                if (validDates.length > 0) {
+                                    validDates.sort();
+                                    tDate = validDates[validDates.length - 1];
                                 }
+                                resp = resp.replace(/\b(\d{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2}|\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{4})\b/g, '');
                             }
                         }
-                        resp = resp.replace(/[\/\-\|]+$/, '').trim();
+                        resp = resp.split(/[\r\n]+/).map(s => s.replace(/^[ \t\n\r\/\-|、:,;]+|[ \t\n\r\/\-|、:,;]+$/g, '')).filter(Boolean).join(', ');
 
                         tr.innerHTML = `
                     <td class="text-center align-middle" style="width: 75px; min-width: 75px; position: relative;">

@@ -33,3 +33,4 @@ yarn-error.log
 /public/samples/contoh_dfmea_kebesaran_oversized.xlsx
 /contoh_pfmea_siap_import.xlsx
 /*.xlsx
+/*.xls

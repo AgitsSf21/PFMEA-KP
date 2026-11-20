@@ -29,7 +29,7 @@ class QcpcExportController extends Controller
         }
 
         $request->validate([
-            'file' => 'required|file|mimes:xlsx,xls,csv,txt|max:15360',
+            'file' => 'required|file|mimes:xlsx,xls,csv,txt|max:153600',
         ]);
 
         try {

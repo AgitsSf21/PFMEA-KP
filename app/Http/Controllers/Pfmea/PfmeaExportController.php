@@ -422,13 +422,17 @@ class PfmeaExportController extends Controller
         }
 
         $request->validate([
-            'file' => 'required|file|mimes:xlsx,xls,csv,txt|max:15360',
+            'file' => 'required|file|mimes:xlsx,xls,csv,txt|max:153600',
         ]);
 
         try {
             $file = $request->file('file');
-            $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getRealPath());
-            $worksheet = $spreadsheet->getActiveSheet();
+            $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($file->getRealPath());
+            $reader->setReadDataOnly(true);
+            $spreadsheet = $reader->load($file->getRealPath());
+            $worksheet = $spreadsheet->getSheetByName('P-FMEA')
+                ?? $spreadsheet->getSheetByName('PFMEA')
+                ?? $spreadsheet->getActiveSheet();
             $sheet = $worksheet->toArray();
 
             if (empty($sheet) || count($sheet) < 2) {

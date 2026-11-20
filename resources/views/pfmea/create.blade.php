@@ -612,9 +612,9 @@ function submitPfmeaExcelImportCreate(e) {
     }
 
     const file = fileInput.files[0];
-    const maxSize = 15 * 1024 * 1024; // 15 MB in bytes
+    const maxSize = 150 * 1024 * 1024; // 150 MB in bytes
     if (file.size > maxSize) {
-        alert('Ukuran file Excel melebihi batas maksimal 15 MB (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB). Silakan gunakan file dengan ukuran maksimal 15 MB.');
+        alert('Ukuran file Excel melebihi batas maksimal 150 MB (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB). Silakan gunakan file dengan ukuran maksimal 150 MB.');
         return;
     }
 
@@ -1256,7 +1256,7 @@ function togglePfmeaDocInfoLock() {
                         <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv" required style="border-radius: 6px;">
                         <div class="form-text text-muted mt-1 d-flex align-items-center" style="font-size: 11.5px;">
                             <i class="fa fa-check-circle text-success m-r-xs"></i>
-                            <span>Format didukung: <strong>.xlsx, .xls, .csv</strong> (Maksimal ukuran: <strong>15 MB</strong>)</span>
+                            <span>Format didukung: <strong>.xlsx, .xls, .csv</strong> (Maksimal ukuran: <strong>150 MB</strong>)</span>
                         </div>
                     </div>
                 </div>
