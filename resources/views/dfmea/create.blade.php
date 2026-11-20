@@ -10,8 +10,16 @@
 
         <!-- Header Input -->
         <div class="card mb-4 shadow-sm border-0">
-            <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
-                <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-text me-2"></i>DOCUMENT INFORMATION</h6>
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-0 d-flex justify-content-between align-items-center flex-wrap">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-text me-2"></i>DOCUMENT INFORMATION</h6>
+                    <span id="importLockBadge" class="badge bg-success text-white border ms-2 py-1 px-2 shadow-sm" style="font-size: 11px; display: none; align-items: center; border-radius: 4px;">
+                        <i class="fa fa-lock me-1"></i> Read-only (Imported from Excel)
+                    </span>
+                </div>
+                <button type="button" id="btnToggleDocLock" class="btn btn-xs btn-outline-secondary" onclick="toggleDocInfoLock()" style="font-size: 11px; display: none; padding: 2px 8px; border-radius: 4px;">
+                    <i class="fa fa-unlock me-1"></i> Edit Info
+                </button>
             </div>
 
             <div class="card-body">
@@ -44,7 +52,7 @@
                     <div class="col-md-3">
                         <div class="mb-3">
                             <label class="form-label">Document Number <span class="text-danger">*</span></label>
-                            <input type="text" name="document_number" id="document_number" class="form-control" required value="{{ old('document_number', '') }}">
+                            <input type="text" name="document_number" id="document_number" class="form-control" required value="{{ old('document_number', $defaultDocNumber ?? '') }}">
                         </div>
                     </div>
                     <div class="col-md-3">
@@ -1010,6 +1018,10 @@
                     // Auto-fill Header Form dari metadata kop Excel jika tersedia
                     if (res.header_info) {
                         const h = res.header_info;
+                        if (h.document_number) {
+                            const el = document.getElementById('document_number');
+                            if (el) el.value = h.document_number;
+                        }
                         if (h.customer_name) {
                             const el = document.getElementById('customer_name') || document.querySelector('[name="customer_name"]');
                             if (el) {
@@ -1079,6 +1091,15 @@
                             }
                         }
                     }
+
+                    // Pastikan Document Number terisi (jika tidak ada di Excel, auto-generate via API)
+                    const docNumInput = document.getElementById('document_number');
+                    if (docNumInput && !docNumInput.value.trim()) {
+                        fetchAutoDfmeaDocNumber();
+                    }
+
+                    // Kunci seluruh informasi dokumen menjadi Read-Only setelah import
+                    lockDocumentInformation();
 
                     function escapeHtml(str) {
                         if (!str) return '';
@@ -1235,6 +1256,128 @@
                         btnRefresh.innerHTML = '<i class="fa fa-refresh"></i>';
                     }
                 });
+        }
+
+        // Lock & Unlock Document Information after Import
+        let isDocInfoLocked = false;
+
+        function lockDocumentInformation() {
+            isDocInfoLocked = true;
+
+            // Inputs to make readonly
+            const inputs = [
+                document.getElementById('document_number'),
+                document.getElementById('publish_date'),
+                document.querySelector('input[name="responsible_engineer"]'),
+                document.getElementById('part_number_input')
+            ];
+            inputs.forEach(el => {
+                if (el) {
+                    el.setAttribute('readonly', 'readonly');
+                    el.classList.add('bg-light');
+                    el.style.backgroundColor = '#f1f5f9';
+                    el.style.cursor = 'not-allowed';
+                }
+            });
+
+            // Selects to lock (pointer-events none agar nilai tetap terkirim saat form submit)
+            const selects = [
+                document.getElementById('customer_name'),
+                document.getElementById('model_select'),
+                document.getElementById('part_name_select')
+            ];
+            selects.forEach(el => {
+                if (el) {
+                    el.style.pointerEvents = 'none';
+                    el.style.backgroundColor = '#f1f5f9';
+                    el.style.cursor = 'not-allowed';
+                    el.setAttribute('tabindex', '-1');
+
+                    // Handle Select2 container if present
+                    const s2 = el.nextElementSibling;
+                    if (s2 && s2.classList.contains('select2-container')) {
+                        s2.style.pointerEvents = 'none';
+                        s2.style.cursor = 'not-allowed';
+                        const s2Selection = s2.querySelector('.select2-selection');
+                        if (s2Selection) {
+                            s2Selection.style.backgroundColor = '#f1f5f9';
+                            s2Selection.style.borderColor = '#cbd5e1';
+                        }
+                    }
+                }
+            });
+
+            // Tampilkan badge locked & tombol toggle unlock
+            const badge = document.getElementById('importLockBadge');
+            if (badge) badge.style.display = 'inline-flex';
+
+            const btnToggle = document.getElementById('btnToggleDocLock');
+            if (btnToggle) {
+                btnToggle.style.display = 'inline-block';
+                btnToggle.innerHTML = '<i class="fa fa-unlock me-1"></i> Buka Kunci Edit';
+            }
+        }
+
+        function unlockDocumentInformation() {
+            isDocInfoLocked = false;
+
+            // Restore inputs (kecuali part_number yang auto-fill)
+            const inputs = [
+                document.getElementById('document_number'),
+                document.getElementById('publish_date'),
+                document.querySelector('input[name="responsible_engineer"]')
+            ];
+            inputs.forEach(el => {
+                if (el) {
+                    el.removeAttribute('readonly');
+                    el.classList.remove('bg-light');
+                    el.style.backgroundColor = '';
+                    el.style.cursor = '';
+                }
+            });
+
+            // Restore selects
+            const selects = [
+                document.getElementById('customer_name'),
+                document.getElementById('model_select'),
+                document.getElementById('part_name_select')
+            ];
+            selects.forEach(el => {
+                if (el) {
+                    el.style.pointerEvents = '';
+                    el.style.backgroundColor = '';
+                    el.style.cursor = '';
+                    el.removeAttribute('tabindex');
+
+                    const s2 = el.nextElementSibling;
+                    if (s2 && s2.classList.contains('select2-container')) {
+                        s2.style.pointerEvents = '';
+                        s2.style.cursor = '';
+                        const s2Selection = s2.querySelector('.select2-selection');
+                        if (s2Selection) {
+                            s2Selection.style.backgroundColor = '';
+                            s2Selection.style.borderColor = '';
+                        }
+                    }
+                }
+            });
+
+            // Sembunyikan badge & ganti teks tombol
+            const badge = document.getElementById('importLockBadge');
+            if (badge) badge.style.display = 'none';
+
+            const btnToggle = document.getElementById('btnToggleDocLock');
+            if (btnToggle) {
+                btnToggle.innerHTML = '<i class="fa fa-lock me-1"></i> Kunci Info';
+            }
+        }
+
+        function toggleDocInfoLock() {
+            if (isDocInfoLocked) {
+                unlockDocumentInformation();
+            } else {
+                lockDocumentInformation();
+            }
         }
 
         // document.getElementById('publish_date')?.addEventListener('change', fetchAutoDfmeaDocNumber);

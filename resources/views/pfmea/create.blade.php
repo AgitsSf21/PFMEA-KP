@@ -13,8 +13,16 @@
 
     <!-- Header Input -->
     <div class="card mb-3">
-        <div class="card-header fw-bold">
-            <i class="bi bi-clipboard-check me-2"></i>Planning & Preparation (Step 1)
+        <div class="card-header fw-bold d-flex justify-content-between align-items-center flex-wrap">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <span><i class="bi bi-clipboard-check me-2"></i>Planning & Preparation (Step 1)</span>
+                <span id="pfmeaImportLockBadge" class="badge bg-success text-white border ms-2 py-1 px-2 shadow-sm" style="font-size: 11px; display: none; align-items: center; border-radius: 4px;">
+                    <i class="fa fa-lock me-1"></i> Read-only (Imported from Excel)
+                </span>
+            </div>
+            <button type="button" id="btnTogglePfmeaDocLock" class="btn btn-xs btn-outline-secondary" onclick="togglePfmeaDocInfoLock()" style="font-size: 11px; display: none; padding: 2px 8px; border-radius: 4px;">
+                <i class="fa fa-unlock me-1"></i> Buka Kunci Edit
+            </button>
         </div>
 
         <div class="card-body">
@@ -113,7 +121,7 @@
                     <div class="mb-2">
                         <label class="form-label">PFMEA ID Number <span class="text-danger">*</span></label>
                         <input type="text" name="pfmea_number" id="pfmea_number" class="form-control form-control-sm @error('pfmea_number') is-invalid @enderror"
-                               value="{{ old('pfmea_number', '') }}" required>
+                               value="{{ old('pfmea_number', $defaultDocNumber ?? '') }}" required>
                         @error('pfmea_number')
                             <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
@@ -738,6 +746,19 @@ function submitPfmeaExcelImportCreate(e) {
             }
         }
 
+        // Pastikan PFMEA ID Number terisi (jika tidak ada di Excel, auto-generate via API atau default)
+        const pfmeaDocNumInput = document.getElementById('pfmea_number');
+        if (pfmeaDocNumInput && !pfmeaDocNumInput.value.trim()) {
+            if (typeof fetchAutoPfmeaDocNumber === 'function') {
+                fetchAutoPfmeaDocNumber();
+            } else {
+                pfmeaDocNumInput.value = '{{ $defaultDocNumber ?? "" }}';
+            }
+        }
+
+        // Kunci seluruh informasi dokumen menjadi Read-Only setelah import
+        lockPfmeaDocumentInformation();
+
         const tbody = document.getElementById('fmeaBody');
         tbody.innerHTML = '';
 
@@ -1078,6 +1099,116 @@ function fetchAutoPfmeaDocNumber() {
                 btnRefresh.innerHTML = '<i class="fa fa-refresh"></i>';
             }
         });
+}
+
+// Lock & Unlock Document Information after Import
+let isPfmeaDocInfoLocked = false;
+
+function lockPfmeaDocumentInformation() {
+    isPfmeaDocInfoLocked = true;
+
+    // Inputs to make readonly
+    const inputs = [
+        document.getElementById('pfmea_number'),
+        document.getElementById('pfmea_start'),
+        document.querySelector('input[name="plant_location"]'),
+        document.querySelector('input[name="model_year"]'),
+        document.querySelector('input[name="subject"]'),
+        document.querySelector('input[name="process_responsibility"]')
+    ];
+    inputs.forEach(el => {
+        if (el) {
+            el.setAttribute('readonly', 'readonly');
+            el.classList.add('bg-light');
+            el.style.backgroundColor = '#f1f5f9';
+            el.style.cursor = 'not-allowed';
+        }
+    });
+
+    // Customer select (pointer-events none agar nilai tetap terkirim saat form submit)
+    const customerSelect = document.getElementById('customer_name');
+    if (customerSelect) {
+        customerSelect.style.pointerEvents = 'none';
+        customerSelect.style.backgroundColor = '#f1f5f9';
+        customerSelect.style.cursor = 'not-allowed';
+        customerSelect.setAttribute('tabindex', '-1');
+
+        const s2 = customerSelect.nextElementSibling;
+        if (s2 && s2.classList.contains('select2-container')) {
+            s2.style.pointerEvents = 'none';
+            s2.style.cursor = 'not-allowed';
+            const s2Selection = s2.querySelector('.select2-selection');
+            if (s2Selection) {
+                s2Selection.style.backgroundColor = '#f1f5f9';
+                s2Selection.style.borderColor = '#cbd5e1';
+            }
+        }
+    }
+
+    const badge = document.getElementById('pfmeaImportLockBadge');
+    if (badge) badge.style.display = 'inline-flex';
+
+    const btnToggle = document.getElementById('btnTogglePfmeaDocLock');
+    if (btnToggle) {
+        btnToggle.style.display = 'inline-block';
+        btnToggle.innerHTML = '<i class="fa fa-unlock me-1"></i> Buka Kunci Edit';
+    }
+}
+
+function unlockPfmeaDocumentInformation() {
+    isPfmeaDocInfoLocked = false;
+
+    const inputs = [
+        document.getElementById('pfmea_number'),
+        document.getElementById('pfmea_start'),
+        document.querySelector('input[name="plant_location"]'),
+        document.querySelector('input[name="model_year"]'),
+        document.querySelector('input[name="subject"]'),
+        document.querySelector('input[name="process_responsibility"]')
+    ];
+    inputs.forEach(el => {
+        if (el) {
+            el.removeAttribute('readonly');
+            el.classList.remove('bg-light');
+            el.style.backgroundColor = '';
+            el.style.cursor = '';
+        }
+    });
+
+    const customerSelect = document.getElementById('customer_name');
+    if (customerSelect) {
+        customerSelect.style.pointerEvents = '';
+        customerSelect.style.backgroundColor = '';
+        customerSelect.style.cursor = '';
+        customerSelect.removeAttribute('tabindex');
+
+        const s2 = customerSelect.nextElementSibling;
+        if (s2 && s2.classList.contains('select2-container')) {
+            s2.style.pointerEvents = '';
+            s2.style.cursor = '';
+            const s2Selection = s2.querySelector('.select2-selection');
+            if (s2Selection) {
+                s2Selection.style.backgroundColor = '';
+                s2Selection.style.borderColor = '';
+            }
+        }
+    }
+
+    const badge = document.getElementById('pfmeaImportLockBadge');
+    if (badge) badge.style.display = 'none';
+
+    const btnToggle = document.getElementById('btnTogglePfmeaDocLock');
+    if (btnToggle) {
+        btnToggle.innerHTML = '<i class="fa fa-lock me-1"></i> Kunci Info';
+    }
+}
+
+function togglePfmeaDocInfoLock() {
+    if (isPfmeaDocInfoLocked) {
+        unlockPfmeaDocumentInformation();
+    } else {
+        lockPfmeaDocumentInformation();
+    }
 }
 
 // document.getElementById('pfmea_start')?.addEventListener('change', fetchAutoPfmeaDocNumber);

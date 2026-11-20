@@ -484,6 +484,7 @@ class DfmeaController extends Controller
     public static function extractHeaderMetadata(array $sheet, int $maxRow = 12): array
     {
         $meta = [
+            'document_number'      => '',
             'customer_name'        => '',
             'model'                => '',
             'part_name'            => '',
@@ -500,6 +501,20 @@ class DfmeaController extends Controller
             for ($c = 0; $c < $colsCount; $c++) {
                 $val = trim((string)($row[$c] ?? ''));
                 if (empty($val)) continue;
+
+                // Document Number / FMEA Number: e.g. "FMEA Number: DFMEA-2026-001" or "FMEA No. 編號"
+                if (empty($meta['document_number']) && preg_match('/(?:FMEA\s*(?:Number|No\.?|編號)|Doc(?:ument)?\s*(?:No\.?|Number)|No\.?\s*Dokumen)[\s:：]*(.*)/iu', $val, $m)) {
+                    $found = trim($m[1] ?? '');
+                    if (empty($found) && isset($row[$c + 1])) {
+                        $found = trim((string)$row[$c + 1]);
+                    }
+                    $found = trim(preg_replace('/^(?:FMEA\s*(?:Number|No\.?|編號)|Doc(?:ument)?\s*(?:No\.?|Number)|No\.?\s*Dokumen)[\s:：\-\/]*/iu', '', $found));
+                    $found = preg_split('/(?:\bCustomer\b|客戶|\bModel\b|車型|\bPart\b|品名|品號|\bRev\b|版次|\bDate\b|日期)/iu', $found)[0] ?? $found;
+                    $found = trim($found, " \t\n\r\0\x0B:：-");
+                    if (!empty($found) && strlen($found) <= 40 && !preg_match('/(?:Customer|Model|Part|Date|FMEA)/iu', $found)) {
+                        $meta['document_number'] = $found;
+                    }
+                }
 
                 // Customer: e.g. "Customer 客戶： DMC/ADM"
                 if (empty($meta['customer_name']) && preg_match('/(?:Customer[\s\/\(\)]*客戶|Customer|客戶)[\s:：]*(.*)/iu', $val, $m)) {

@@ -1916,6 +1916,12 @@ Untuk mempermudah penguji, dosen pembimbing, dan audiens sidang dalam menguji sk
 - **Modul PFMEA:** Mengimpor template tahapan proses manufaktur melalui kelas `PfmeaImport`.
 - **Modul Master Data:** Mengimpor data massal Master Customer, Part, dan Jadwal melalui `CustomerImport`, `NppFormEventImport`, dan `NppScheduleAjiImport`.
 - **Aturan Hak Akses:** Dibatasi hanya untuk pembuat dokumen dan administrator.
+- **Auto-Extraction & Auto-Lock Header Informasi Dokumen Saat Impor:**
+  - Saat berkas Excel diunggah pada formulir pembuatan DFMEA, PFMEA, maupun QCPC, sistem secara otomatis mengekstrak informasi kop dokumen (Nomor Dokumen / FMEA Number, Customer, Model/Platform, Part Name, Part Number, Tanggal Rilis, dan PIC/Responsible Engineer).
+  - Apabila Nomor Dokumen tidak tercantum pada berkas Excel, sistem secara otomatis mengisi nomor dokumen standar (*auto-generated document number* berbasis tahun dan urutan berjalan) sehingga form tidak kosong.
+  - Seluruh field pada blok **DOCUMENT INFORMATION / Planning & Preparation** secara otomatis dikunci menjadi **Read-Only** (dengan latar abu-abu `#f1f5f9` dan status non-interaktif) disertai penanda badge hijau visual `Read-only (Imported from Excel)`.
+  - Dropdown/Select dikunci menggunakan teknik CSS `pointer-events: none` (bukan HTML `disabled`), sehingga nilai yang terpilih tetap terkirim secara utuh dalam payload HTTP POST dan tidak memicu kesalahan validasi Laravel.
+  - Tersedia tombol interaktif `Buka Kunci Edit` (*toggle edit button*) apabila engineer memerlukan penyesuaian khusus atau perbaikan manual sebelum formulir disubmit.
 
 ## 11. Notifikasi Email Sistem
 
