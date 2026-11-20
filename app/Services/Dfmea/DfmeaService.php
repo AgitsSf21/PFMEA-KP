@@ -341,8 +341,9 @@ class DfmeaService
             ?? User::where('username', 'ridwan.m')->first()
             ?? User::first();
 
-        // Step 2: Approval Final (Dinamis: approver2 atau Dept Head Product Engineering)
-        $approvalUser = User::where('username', 'approver2')->first()
+        // Step 2: Approval Final (Dinamis: approver6 Dept Head atau fallback approver2)
+        $approvalUser = User::where('username', 'approver6')->first()
+            ?? User::where('username', 'approver2')->first()
             ?? User::where('dept_id', 3)
             ->where('position_id', 2)
             ->first()

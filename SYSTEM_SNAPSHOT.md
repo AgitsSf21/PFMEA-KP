@@ -1745,20 +1745,20 @@ Sistem menggunakan paket `spatie/laravel-permission` dengan konfigurasi otorisas
 ### 7.1.1 Pemetaan Akun dan Peran Khusus Simulasi Sidang Kerja Praktik (KP)
 Untuk memfasilitasi pengujian, demonstrasi interaktif, dan simulasi alur persetujuan saat sidang Kerja Praktik (KP) di lingkungan lokal, sistem menyediakan akun khusus dengan peran terpisah per modul:
 
-| Username | Nama Akun / Peran Manufaktur | NPK | Peran (Roles) | Keterangan & Batas Wewenang |
-| :--- | :--- | :--- | :--- | :--- |
-| `creator_dfmea` | Pembuat DFMEA (Product Design Engineer) | `ENG-DFMEA` | `request_dfmea`, `user` | Berwenang membuat, menyunting, merevisi, dan mengekspor Excel dokumen **DFMEA**. |
-| `creator_pfmea` | Pembuat PFMEA (Process Engineer / PEME) | `ENG-PFMEA` | `request_pfmea`, `user` | Berwenang membuat, menyunting, merevisi, dan mengekspor Excel dokumen **PFMEA**. |
-| `creator_qcpc` | Pembuat QCPC (Quality Assurance Engineer) | `ENG-QCPC` | `request_qcpc`, `user` | Berwenang menyusun, mengedit, merevisi, dan mengekspor Excel lembar kendali **QCPC**. |
-| `creator` | Pembuat Dokumen Universal | `ENG-001` | `request_dfmea`, `request_pfmea`, `request_qcpc`, `user` | Akun pembuat all-in-one yang memiliki akses pembuatan ke ketiga modul. |
-| `reviewer1` | Reviewer 1 (Technical Reviewer) | `REV-001` | `user` | Berperan sebagai peninjau teknis independen sebelum dokumen diajukan ke approver. |
-| `approver1` | Approver 1 (Section Head / Checker) | `APP-001` | `Supervisor`, `user` | Penyetuju Tahap 1 (Section Head PEME untuk PFMEA; Checker untuk DFMEA & QCPC). |
-| `approver2` | Approver 2 (Section Head Produksi / Dept Head) | `APP-002` | `Supervisor`, `user` | Penyetuju Tahap 2 (Produksi untuk PFMEA; Final Approval Dept Head untuk DFMEA & QCPC). |
-| `approver3` | Approver 3 (Section Head PPIC) | `APP-003` | `Supervisor`, `user` | Penyetuju Tahap 3 PFMEA (Kesesuaian kapasitas dan jadwal alur proses PPIC). |
-| `approver4` | Approver 4 (Section Head QA) | `APP-004` | `Supervisor`, `user` | Penyetuju Tahap 4 PFMEA (Kesesuaian kontrol kualitas dan inspeksi mutu QA). |
-| `approver5` | Approver 5 (Dept Head PE) | `APP-005` | `Supervisor`, `user` | Penyetuju Tahap 5 PFMEA (Validasi kelayakan teknologi proses manufaktur). |
-| `approver6` | Approver 6 (Dept Head PEME Final) | `APP-006` | `Supervisor`, `user` | Penyetuju Tahap 6 PFMEA (Pengesahan akhir dokumen sebelum serah terima ke QCPC). |
-| `admin` | System Administrator | `ADMIN-001` | `admin`, `super_admin` | Akses master penuh terhadap data master, manajemen user, dan seluruh dokumen. |
+| Username | Nama Samaran & Jabatan Otomotif | NPK | Email Notifikasi | Peran (Roles) | Keterangan & Batas Wewenang |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `creator_dfmea` | **Budi Santoso** (Design Engineer) | `ENG-DFMEA` | `budi.santoso@ptx.local` | `request_dfmea`, `user` | Berwenang membuat, menyunting, merevisi, dan mengekspor Excel dokumen **DFMEA**. |
+| `creator_pfmea` | **Agil Pratama** (Process Engineer) | `ENG-PFMEA` | `agil.pratama@ptx.local` | `request_pfmea`, `user` | Berwenang membuat, menyunting, merevisi, dan mengekspor Excel dokumen **PFMEA**. |
+| `creator_qcpc` | **Siti Rahmawati** (QA Engineer) | `ENG-QCPC` | `siti.rahmawati@ptx.local` | `request_qcpc`, `user` | Berwenang menyusun, mengedit, merevisi, dan mengekspor Excel lembar kendali **QCPC**. |
+| `creator` | **Agil Pratama** (Dokumen Universal) | `ENG-001` | `agil.pratama@ptx.local` | `request_dfmea`, `request_pfmea`, `request_qcpc`, `user` | Akun pembuat all-in-one yang memiliki akses pembuatan ke ketiga modul. |
+| `reviewer1` | **Hendra Gunawan** (Lead Reviewer) | `REV-001` | `hendra.gunawan@ptx.local` | `user` | Berperan sebagai peninjau teknis independen sebelum dokumen diajukan ke approver. |
+| `approver1` | **Dedy Sukma** (PE Section Head) | `APP-001` | `dedy.sukma@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 1 (Section Head PEME untuk PFMEA; Checker untuk DFMEA). |
+| `approver2` | **Jakaria** (Production Supervisor) | `APP-002` | `jakaria@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 2 PFMEA (Section Head Produksi; validasi kesiapan lini & tooling). |
+| `approver3` | **Riky Sutriadi** (PPIC Supervisor) | `APP-003` | `riky.sutriadi@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 3 PFMEA (Kesesuaian kapasitas dan jadwal alur proses PPIC). |
+| `approver4` | **Teguh Nur Tolib** (QA Supervisor) | `APP-004` | `teguh.nurtolib@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 4 PFMEA & Tahap 1 Checker QCPC (Kontrol kualitas & inspeksi). |
+| `approver5` | **Ridwan Syarif** (PE Supervisor) | `APP-005` | `ridwan.syarif@ptx.local` | `Supervisor`, `user` | Penyetuju Tahap 5 PFMEA (Validasi kelayakan teknologi proses manufaktur). |
+| `approver6` | **Bambang Sutrisno** (Dept Head Final) | `APP-006` | `bambang.sutrisno@ptx.local` | `Supervisor`, `user` | Pengesahan akhir (Step 6 PFMEA; Step 2 Final Approval DFMEA & QCPC). |
+| `admin` | **System Administrator** | `ADMIN-001` | `admin@ptx.local` | `admin`, `super_admin` | Akses master penuh terhadap data master, manajemen user, dan seluruh dokumen. |
 
 > [!NOTE]
 > Seluruh akun simulasi di atas menggunakan kata sandi standar `password` (dengan dukungan fallback `12345678` di lingkungan lokal/testing) dan dapat diakses dengan metode **1-Click Login** langsung dari halaman utama login.

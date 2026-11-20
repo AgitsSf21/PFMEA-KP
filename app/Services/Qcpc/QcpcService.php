@@ -749,8 +749,9 @@ class QcpcService
      */
     public function initApprovals(QcpcHeader $qcpc): void
     {
-        // Step 1: Checker (Dinamis: approver1 atau SPV QA di Dept Quality)
-        $checkerUser = User::where('username', 'approver1')->first()
+        // Step 1: Checker (Dinamis: approver4 untuk Seksi QA, atau approver1)
+        $checkerUser = User::where('username', 'approver4')->first()
+            ?? User::where('username', 'approver1')->first()
             ?? User::where('dept_id', 8)
             ->where('position_id', 3)
             ->where('detail_dept_id', 40) // Seksi QA
@@ -764,8 +765,9 @@ class QcpcService
             ?? User::where('username', 'teguh.n')->first()
             ?? User::first();
 
-        // Step 2: Approval Final (Dinamis: approver2 atau Dept Head Quality)
-        $approverUser = User::where('username', 'approver2')->first()
+        // Step 2: Approval Final (Dinamis: approver6 Dept Head atau approver2)
+        $approverUser = User::where('username', 'approver6')->first()
+            ?? User::where('username', 'approver2')->first()
             ?? User::where('dept_id', 8)
             ->where('position_id', 2)
             ->first()

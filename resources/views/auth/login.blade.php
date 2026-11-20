@@ -224,18 +224,18 @@
                     Pembuat & Reviewer DFMEA:
                 </div>
                 <div class="qa-btn-grid mb-2">
-                    <a href="{{ url('/bypass/creator_dfmea') }}" class="qa-btn-item qa-btn-creator" title="Pembuat Dokumen DFMEA (Design Engineer)">
+                    <a href="{{ url('/bypass/creator_dfmea') }}" class="qa-btn-item qa-btn-creator" title="Budi Santoso (Design Engineer)">
                         <div class="qa-role-title">
                             <i class="fa fa-pencil" style="font-size:10px; width:10px;"></i> Pembuat DFMEA
                         </div>
-                        <div class="qa-role-sub">Design Engineer</div>
+                        <div class="qa-role-sub">Budi Santoso</div>
                     </a>
 
-                    <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Reviewer 1 (Technical Reviewer)">
+                    <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Hendra Gunawan (Technical Reviewer)">
                         <div class="qa-role-title">
                             <i class="fa fa-eye" style="font-size:10px; width:10px;"></i> Reviewer 1
                         </div>
-                        <div class="qa-role-sub">Tech Reviewer</div>
+                        <div class="qa-role-sub">Hendra Gunawan</div>
                     </a>
                 </div>
 
@@ -243,22 +243,22 @@
                     Approval DFMEA (1 - 2):
                 </div>
                 <div class="qa-btn-grid mb-1">
-                    <a href="{{ url('/bypass/approver1') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 1: Checker (SPV RND / PE)">
+                    <a href="{{ url('/bypass/approver1') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 1: Checker (Dedy Sukma - SPV PE)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 1
                         </div>
-                        <div class="qa-role-sub">Checker (PE)</div>
+                        <div class="qa-role-sub">Dedy Sukma (PE)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver2') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 2: Final Approval (Dept Head PE)">
+                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 2: Final Approval (Bambang Sutrisno - Dept Head PE)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 2
                         </div>
-                        <div class="qa-role-sub">Dept Head (PE)</div>
+                        <div class="qa-role-sub">Bambang S. (Dept Head)</div>
                     </a>
                 </div>
                 <div style="font-size:9px; color:#0369a1; background:#f0f9ff; border:1px solid #e0f2fe; border-radius:4px; padding:3px 6px; margin-top:4px; margin-bottom:4px; text-align:center;">
-                    <i class="fa fa-info-circle"></i> DFMEA: Dibuat Design Eng, disetujui Checker & Dept Head
+                    <i class="fa fa-info-circle"></i> DFMEA: Dibuat Budi Santoso, disetujui Dedy Sukma & Bambang Sutrisno
                 </div>
             </div>
 
@@ -268,18 +268,18 @@
                     Pembuat & Reviewer PFMEA:
                 </div>
                 <div class="qa-btn-grid mb-2">
-                    <a href="{{ url('/bypass/creator_pfmea') }}" class="qa-btn-item qa-btn-creator" title="Pembuat Dokumen PFMEA (Process Engineer)">
+                    <a href="{{ url('/bypass/creator_pfmea') }}" class="qa-btn-item qa-btn-creator" title="Agil Pratama (Process Engineer)">
                         <div class="qa-role-title">
                             <i class="fa fa-pencil" style="font-size:10px; width:10px;"></i> Pembuat PFMEA
                         </div>
-                        <div class="qa-role-sub">Process Engineer</div>
+                        <div class="qa-role-sub">Agil Pratama</div>
                     </a>
 
-                    <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Reviewer 1 (Technical Reviewer)">
+                    <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Hendra Gunawan (Technical Reviewer)">
                         <div class="qa-role-title">
                             <i class="fa fa-eye" style="font-size:10px; width:10px;"></i> Reviewer 1
                         </div>
-                        <div class="qa-role-sub">Tech Reviewer</div>
+                        <div class="qa-role-sub">Hendra Gunawan</div>
                     </a>
                 </div>
 
@@ -287,46 +287,46 @@
                     Approval PFMEA (1 - 6):
                 </div>
                 <div class="qa-btn-grid mb-2">
-                    <a href="{{ url('/bypass/approver1') }}" class="qa-btn-item qa-btn-approver" title="Tahap 1: Section Head PEME">
+                    <a href="{{ url('/bypass/approver1') }}" class="qa-btn-item qa-btn-approver" title="Tahap 1: Dedy Sukma (Section Head PEME)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 1
                         </div>
-                        <div class="qa-role-sub">Section Head</div>
+                        <div class="qa-role-sub">Dedy Sukma (PE)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver2') }}" class="qa-btn-item qa-btn-approver" title="Tahap 2: Section Head Produksi">
+                    <a href="{{ url('/bypass/approver2') }}" class="qa-btn-item qa-btn-approver" title="Tahap 2: Jakaria (Section Head Produksi)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 2
                         </div>
-                        <div class="qa-role-sub">Produksi</div>
+                        <div class="qa-role-sub">Jakaria (Produksi)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver3') }}" class="qa-btn-item qa-btn-approver" title="Tahap 3: Section Head PPIC">
+                    <a href="{{ url('/bypass/approver3') }}" class="qa-btn-item qa-btn-approver" title="Tahap 3: Riky Sutriadi (Section Head PPIC)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 3
                         </div>
-                        <div class="qa-role-sub">PPIC Spv</div>
+                        <div class="qa-role-sub">Riky Sutriadi (PPIC)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver4') }}" class="qa-btn-item qa-btn-approver" title="Tahap 4: Section Head QA">
+                    <a href="{{ url('/bypass/approver4') }}" class="qa-btn-item qa-btn-approver" title="Tahap 4: Teguh Nur Tolib (Section Head QA)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 4
                         </div>
-                        <div class="qa-role-sub">QA Spv</div>
+                        <div class="qa-role-sub">Teguh N. (QA)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver5') }}" class="qa-btn-item qa-btn-approver" title="Tahap 5: Dept. Head PE">
+                    <a href="{{ url('/bypass/approver5') }}" class="qa-btn-item qa-btn-approver" title="Tahap 5: Ridwan Syarif (Dept. Head PE)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 5
                         </div>
-                        <div class="qa-role-sub">PE Spv</div>
+                        <div class="qa-role-sub">Ridwan S. (PE Spv)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver" title="Tahap 6: Dept. Head PEME (Final)">
+                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver" title="Tahap 6: Bambang Sutrisno (Dept. Head PEME Final)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 6
                         </div>
-                        <div class="qa-role-sub">Dept Head</div>
+                        <div class="qa-role-sub">Bambang S. (Dept Head)</div>
                     </a>
                 </div>
             </div>
@@ -337,18 +337,18 @@
                     Pembuat & Reviewer QCPC:
                 </div>
                 <div class="qa-btn-grid mb-2">
-                    <a href="{{ url('/bypass/creator_qcpc') }}" class="qa-btn-item qa-btn-creator" title="Pembuat Dokumen QCPC (QA Engineer)">
+                    <a href="{{ url('/bypass/creator_qcpc') }}" class="qa-btn-item qa-btn-creator" title="Siti Rahmawati (QA Engineer)">
                         <div class="qa-role-title">
                             <i class="fa fa-pencil" style="font-size:10px; width:10px;"></i> Pembuat QCPC
                         </div>
-                        <div class="qa-role-sub">QA / QC Engineer</div>
+                        <div class="qa-role-sub">Siti Rahmawati</div>
                     </a>
 
-                    <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Reviewer 1 (Technical Reviewer)">
+                    <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Hendra Gunawan (Technical Reviewer)">
                         <div class="qa-role-title">
                             <i class="fa fa-eye" style="font-size:10px; width:10px;"></i> Reviewer 1
                         </div>
-                        <div class="qa-role-sub">Tech Reviewer</div>
+                        <div class="qa-role-sub">Hendra Gunawan</div>
                     </a>
                 </div>
 
@@ -356,22 +356,22 @@
                     Approval QCPC (1 - 2):
                 </div>
                 <div class="qa-btn-grid mb-1">
-                    <a href="{{ url('/bypass/approver1') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 1: Checker (SPV QA)">
+                    <a href="{{ url('/bypass/approver4') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 1: Checker (Teguh Nur Tolib - SPV QA)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 1
                         </div>
-                        <div class="qa-role-sub">Checker (QA)</div>
+                        <div class="qa-role-sub">Teguh N. (QA)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver2') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 2: Final Approval (Dept Head Quality)">
+                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 2: Final Approval (Bambang Sutrisno - Dept Head Quality)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 2
                         </div>
-                        <div class="qa-role-sub">Dept Head (QA)</div>
+                        <div class="qa-role-sub">Bambang S. (Dept Head)</div>
                     </a>
                 </div>
                 <div style="font-size:9px; color:#15803d; background:#f0fdf4; border:1px solid #dcfce7; border-radius:4px; padding:3px 6px; margin-top:4px; margin-bottom:4px; text-align:center;">
-                    <i class="fa fa-info-circle"></i> QCPC: Dibuat QA Eng, disetujui Checker & Dept Head
+                    <i class="fa fa-info-circle"></i> QCPC: Dibuat Siti Rahmawati, disetujui Teguh Nur Tolib & Bambang Sutrisno
                 </div>
             </div>
 
