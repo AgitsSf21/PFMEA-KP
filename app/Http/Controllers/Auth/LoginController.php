@@ -70,7 +70,8 @@ class LoginController extends Controller
         if (app()->environment('local', 'testing') || env('APP_ENV') == 'local') {
             $quickUsers = [
                 'creator_dfmea', 'creator_pfmea', 'creator_qcpc', 'creator',
-                'reviewer1', 'approver1', 'approver2', 'approver3',
+                'reviewer1', 'approver_dfmea_spv', 'approver_dfmea_dept',
+                'approver1', 'approver2', 'approver3',
                 'approver4', 'approver5', 'approver6', 'admin'
             ];
             if (in_array($credentials['username'], $quickUsers, true)) {

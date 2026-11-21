@@ -243,18 +243,18 @@
                     Approval DFMEA (1 - 2):
                 </div>
                 <div class="qa-btn-grid mb-1">
-                    <a href="{{ url('/bypass/approver1') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 1: Checker (Ahmad Rizki - SPV PE)">
+                    <a href="{{ url('/bypass/approver_dfmea_spv') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 1: Checker (Ahmad Rizki - SPV Product Engineering)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 1
                         </div>
-                        <div class="qa-role-sub">Ahmad Rizki (PE)</div>
+                        <div class="qa-role-sub">Ahmad Rizki (Product Eng)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 2: Final Approval (Agus Wibowo - Dept Head PE)">
+                    <a href="{{ url('/bypass/approver_dfmea_dept') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 2: Final Approval (Agus Wibowo - Dept Head Product Engineering)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 2
                         </div>
-                        <div class="qa-role-sub">Agus W. (Dept Head)</div>
+                        <div class="qa-role-sub">Agus W. (Dept Head PE)</div>
                     </a>
                 </div>
                 <div style="font-size:9px; color:#0369a1; background:#f0f9ff; border:1px solid #e0f2fe; border-radius:4px; padding:3px 6px; margin-top:4px; margin-bottom:4px; text-align:center;">

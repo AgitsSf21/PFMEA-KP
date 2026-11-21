@@ -294,20 +294,82 @@ class SanitizeLocalDemoDataSeeder extends Seeder
         return $updated;
     }
 
+    protected function getOrCreateDfmeaApproverUsers(): array
+    {
+        // 1. Step 1 Checker: Ahmad Rizki (Supervisor Product Engineering)
+        $spv = \App\Models\User::firstOrCreate(
+            ['username' => 'approver_dfmea_spv'],
+            [
+                'name'           => 'Ahmad Rizki',
+                'email'          => 'ahmad.rizki.pe@ptx.local',
+                'password'       => bcrypt('password'),
+                'dept_id'        => 3, // Product Engineering
+                'detail_dept_id' => null,
+                'position_id'    => 3, // Supervisor
+            ]
+        );
+        $spv->update([
+            'name'           => 'Ahmad Rizki',
+            'email'          => 'ahmad.rizki.pe@ptx.local',
+            'dept_id'        => 3,
+            'detail_dept_id' => null,
+            'position_id'    => 3,
+        ]);
+        if (!$spv->hasRole('request_dfmea')) {
+            $spv->assignRole('request_dfmea');
+        }
+        if (!$spv->hasRole('Supervisor')) {
+            $spv->assignRole('Supervisor');
+        }
+
+        // 2. Step 2 Final Approval: Agus Wibowo (Dept Head Product Engineering)
+        $dept = \App\Models\User::firstOrCreate(
+            ['username' => 'approver_dfmea_dept'],
+            [
+                'name'           => 'Agus Wibowo',
+                'email'          => 'agus.wibowo.pe@ptx.local',
+                'password'       => bcrypt('password'),
+                'dept_id'        => 3, // Product Engineering
+                'detail_dept_id' => null,
+                'position_id'    => 2, // Dept Head
+            ]
+        );
+        $dept->update([
+            'name'           => 'Agus Wibowo',
+            'email'          => 'agus.wibowo.pe@ptx.local',
+            'dept_id'        => 3,
+            'detail_dept_id' => null,
+            'position_id'    => 2,
+        ]);
+        if (!$dept->hasRole('request_dfmea')) {
+            $dept->assignRole('request_dfmea');
+        }
+        if (!$dept->hasRole('Department Head')) {
+            $dept->assignRole('Department Head');
+        }
+
+        return [
+            'spv_id'  => $spv->id,
+            'dept_id' => $dept->id,
+        ];
+    }
+
     protected function sanitizeDfmeaApprovals(): int
     {
+        $approvers = $this->getOrCreateDfmeaApproverUsers();
+        $spvId = $approvers['spv_id'];
+        $deptId = $approvers['dept_id'];
+
         $rows = DB::table('dfmea_approvals')->get();
         $updated = 0;
 
         foreach ($rows as $r) {
             $newUserId = $r->user_id;
-            // Map step to neutral simulation approvers
+            // Map step to dedicated DFMEA Product Engineering approvers
             if ($r->step == 1) {
-                $newUserId = 15114; // Ahmad Rizki
-            } elseif ($r->step == 2) {
-                $newUserId = 15115; // Eko Wahyudi
-            } elseif ($r->step >= 3) {
-                $newUserId = 15119; // Agus Wibowo
+                $newUserId = $spvId;
+            } elseif ($r->step >= 2) {
+                $newUserId = $deptId;
             }
 
             DB::table('dfmea_approvals')->where('id', $r->id)->update([

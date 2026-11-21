@@ -326,27 +326,28 @@ class DfmeaService
     {
         DfmeaApproval::where('dfmea_header_id', $dfmea->id)->delete();
 
-        // Step 1: Checker (Dinamis: approver1 atau SPV RND di Dept Product Engineering)
-        $checkUser = User::where('username', 'approver1')->first()
+        // Step 1: Checker (Dinamis: approver_dfmea_spv, approver_dfmea1, atau SPV di Dept Product Engineering)
+        $checkUser = User::where('username', 'approver_dfmea_spv')->first()
+            ?? User::where('username', 'approver_dfmea1')->first()
             ?? User::where('dept_id', 3)
             ->where('position_id', 3)
-            ->where('detail_dept_id', 3) // Seksi RND
             ->first()
+            ?? User::where('username', 'approver1')->first()
             // Fallback: SPV PE manapun (position_id = 3, dept_id = 3)
-            ?? User::where('dept_id', 3)->where('position_id', 3)->first()
-            // Fallback: SPV dari departemen lain jika Dept 3 belum ada SPV
             ?? User::where('position_id', 3)->first()
             // Fallback testing: cari berdasarkan role Supervisor atau username ridwan.m
             ?? User::role('Supervisor')->first()
             ?? User::where('username', 'ridwan.m')->first()
             ?? User::first();
 
-        // Step 2: Approval Final (Dinamis: approver6 Dept Head atau fallback approver2)
-        $approvalUser = User::where('username', 'approver6')->first()
-            ?? User::where('username', 'approver2')->first()
+        // Step 2: Approval Final (Dinamis: approver_dfmea_dept, approver_dfmea2, atau Dept Head di Dept Product Engineering)
+        $approvalUser = User::where('username', 'approver_dfmea_dept')->first()
+            ?? User::where('username', 'approver_dfmea2')->first()
             ?? User::where('dept_id', 3)
             ->where('position_id', 2)
             ->first()
+            ?? User::where('username', 'approver6')->first()
+            ?? User::where('username', 'approver2')->first()
             // Fallback: Dept Head departemen lain jika Dept 3 kosong
             ?? User::where('position_id', 2)->first()
             // Fallback testing: cari berdasarkan role Department Head atau username antony
