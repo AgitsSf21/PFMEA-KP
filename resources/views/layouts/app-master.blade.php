@@ -708,24 +708,8 @@
                     return;
                 }
 
-                // 4. Toast Notifikasi Ukuran File Valid
-                const sizeFormatted = file.size >= 1024 * 1024
-                    ? (file.size / (1024 * 1024)).toFixed(2) + ' MB'
-                    : (file.size / 1024).toFixed(1) + ' KB';
-
-                if (typeof Swal !== 'undefined') {
-                    const Toast = Swal.mixin({
-                        toast: true,
-                        position: 'top-end',
-                        showConfirmButton: false,
-                        timer: 3000,
-                        timerProgressBar: true
-                    });
-                    Toast.fire({
-                        icon: 'success',
-                        title: `File siap: ${file.name} (${sizeFormatted})`
-                    });
-                }
+                // 4. File valid (nama & ukuran file sudah tertera langsung di elemen input)
+                // Toast top-end dinonaktifkan agar tidak mengganggu tangkapan layar modal import
             }
         });
 

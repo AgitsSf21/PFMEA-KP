@@ -844,7 +844,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 p-2 px-3 bg-light rounded border" style="border-color: #e2e8f0 !important;">
                         <div class="d-flex align-items-center">
                             <i class="fa fa-file-excel-o text-success m-r-xs" style="font-size: 15px;"></i>
-                            <span class="text-dark small fw-semibold">Format Resmi PT Juoku:</span>
+                            <span class="text-dark small fw-semibold">Format Resmi PT X:</span>
                         </div>
                         <a href="{{ route('dfmea.template_excel') }}" class="btn btn-sm btn-outline-success d-inline-flex align-items-center font-bold px-3 py-1" style="border-radius: 6px; font-size: 12px;">
                             <i class="fa fa-download m-r-xs"></i> Download Template (.xlsx)
@@ -1642,16 +1642,13 @@ function submitDfmeaExcelImport(e) {
         } catch (e) {}
 
         if (typeof Swal !== 'undefined') {
-            const Toast = Swal.mixin({
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 3000,
-                timerProgressBar: true
-            });
-            Toast.fire({
+            Swal.fire({
                 icon: 'success',
-                title: res.message || 'Data Excel berhasil disinkronkan ke tabel!'
+                title: 'Berhasil!',
+                text: res.message || 'Data Excel berhasil disinkronkan ke tabel!',
+                confirmButtonColor: '#1ab394',
+                timer: 2500,
+                timerProgressBar: true
             });
         } else {
             alert(res.message);
@@ -1763,7 +1760,7 @@ if (formAddDfmeaRev) {
                     <div class="d-flex justify-content-between align-items-center mb-3 p-2 px-3 bg-light rounded border" style="border-color: #e2e8f0 !important;">
                         <div class="d-flex align-items-center">
                             <i class="bi bi-file-earmark-excel text-success me-2" style="font-size: 15px;"></i>
-                            <span class="text-dark small fw-semibold">Format Resmi PT Juoku:</span>
+                            <span class="text-dark small fw-semibold">Format Resmi PT X:</span>
                         </div>
                         <a href="{{ route('dfmea.template_excel') }}" class="btn btn-sm btn-outline-success d-inline-flex align-items-center font-bold px-3 py-1" style="border-radius: 6px; font-size: 12px;">
                             <i class="bi bi-download me-1"></i> Download Template (.xlsx)

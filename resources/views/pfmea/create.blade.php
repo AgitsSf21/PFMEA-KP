@@ -842,10 +842,11 @@ function submitPfmeaExcelImportCreate(e) {
         if (typeof Swal !== 'undefined') {
             Swal.fire({
                 icon: 'success',
-                title: 'Import Berhasil!',
+                title: 'Berhasil!',
                 text: data.message || 'Data Excel berhasil disinkronkan ke formulir & tabel PFMEA!',
-                timer: 2000,
-                showConfirmButton: false
+                confirmButtonColor: '#1ab394',
+                timer: 2500,
+                timerProgressBar: true
             });
         } else {
             alert(data.message || 'Berhasil mengimpor data Excel ke tabel!');
