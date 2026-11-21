@@ -80,9 +80,9 @@ class SanitizeLocalDemoDataSeeder extends Seeder
         echo "============================================================\n";
         echo "Database Aktif: {$dbName} (Host: {$dbHost})\n";
 
-        // Verification safety check: HANYA IZINKAN DATABASE LAPORAN KP (pfmea_kp)
-        if (!in_array($dbHost, ['127.0.0.1', 'localhost'], true) || $dbName !== 'pfmea_kp') {
-            throw new RuntimeException("ABORT KEAMANAN: Script seeder data samaran ini HANYA BOLEH dijalankan pada database khusus laporan (pfmea_kp @ 127.0.0.1). Database utama 'pfmea' DILINDUNGI dan DILARANG diubah! Terdeteksi koneksi: {$dbName} @ {$dbHost}");
+        // Verification safety check: HANYA IZINKAN DATABASE LAPORAN KP (fmea_kp)
+        if (!in_array($dbHost, ['127.0.0.1', 'localhost'], true) || $dbName !== 'fmea_kp') {
+            throw new RuntimeException("ABORT KEAMANAN: Script seeder data samaran ini HANYA BOLEH dijalankan pada database khusus laporan (fmea_kp @ 127.0.0.1). Database utama 'fmea' DILINDUNGI dan DILARANG diubah! Terdeteksi koneksi: {$dbName} @ {$dbHost}");
         }
 
         DB::beginTransaction();
