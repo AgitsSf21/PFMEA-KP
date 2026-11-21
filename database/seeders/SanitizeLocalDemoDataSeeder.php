@@ -296,23 +296,23 @@ class SanitizeLocalDemoDataSeeder extends Seeder
 
     protected function getOrCreateDfmeaApproverUsers(): array
     {
-        // 1. Step 1 Checker: Ahmad Rizki (Supervisor Product Engineering)
+        // 1. Step 1 Checker: Ahmad Rizki (Supervisor R&D)
         $spv = \App\Models\User::firstOrCreate(
             ['username' => 'approver_dfmea_spv'],
             [
                 'name'           => 'Ahmad Rizki',
-                'email'          => 'ahmad.rizki.pe@ptx.local',
+                'email'          => 'ahmad.rizki.rnd@ptx.local',
                 'password'       => bcrypt('password'),
                 'dept_id'        => 3, // Product Engineering
-                'detail_dept_id' => null,
+                'detail_dept_id' => 3, // Seksi RND (Research And Development)
                 'position_id'    => 3, // Supervisor
             ]
         );
         $spv->update([
             'name'           => 'Ahmad Rizki',
-            'email'          => 'ahmad.rizki.pe@ptx.local',
+            'email'          => 'ahmad.rizki.rnd@ptx.local',
             'dept_id'        => 3,
-            'detail_dept_id' => null,
+            'detail_dept_id' => 3,
             'position_id'    => 3,
         ]);
         if (!$spv->hasRole('request_dfmea')) {
@@ -322,23 +322,23 @@ class SanitizeLocalDemoDataSeeder extends Seeder
             $spv->assignRole('Supervisor');
         }
 
-        // 2. Step 2 Final Approval: Agus Wibowo (Dept Head Product Engineering)
+        // 2. Step 2 Final Approval: Agus Wibowo (Dept Head R&D)
         $dept = \App\Models\User::firstOrCreate(
             ['username' => 'approver_dfmea_dept'],
             [
                 'name'           => 'Agus Wibowo',
-                'email'          => 'agus.wibowo.pe@ptx.local',
+                'email'          => 'agus.wibowo.rnd@ptx.local',
                 'password'       => bcrypt('password'),
                 'dept_id'        => 3, // Product Engineering
-                'detail_dept_id' => null,
+                'detail_dept_id' => 3, // Seksi RND (Research And Development)
                 'position_id'    => 2, // Dept Head
             ]
         );
         $dept->update([
             'name'           => 'Agus Wibowo',
-            'email'          => 'agus.wibowo.pe@ptx.local',
+            'email'          => 'agus.wibowo.rnd@ptx.local',
             'dept_id'        => 3,
-            'detail_dept_id' => null,
+            'detail_dept_id' => 3,
             'position_id'    => 2,
         ]);
         if (!$dept->hasRole('request_dfmea')) {

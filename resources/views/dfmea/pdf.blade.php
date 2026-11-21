@@ -423,15 +423,15 @@
                 <div class="sign-name">{{ $step1Name }}</div>
                 @if($step1Status === 'approved')
                     <div class="sign-status sign-status--approved"><span class="sign-icon">&#10003;</span> CHECKED</div>
-                    <div class="sign-role">Supervisor Product Engineering</div>
+                    <div class="sign-role">Supervisor R&D</div>
                     <div class="sign-date">{{ $step1Date }}</div>
                 @elseif($step1Status === 'rejected')
                     <div class="sign-status sign-status--rejected"><span class="sign-icon">&#10007;</span> REJECTED</div>
-                    <div class="sign-role">Supervisor Product Engineering</div>
+                    <div class="sign-role">Supervisor R&D</div>
                     <div class="sign-date">{{ $step1Date }}</div>
                 @else
                     <div class="sign-status sign-status--pending">PENDING</div>
-                    <div class="sign-role">Supervisor Product Engineering</div>
+                    <div class="sign-role">Supervisor R&D</div>
                     <div class="sign-date">-</div>
                 @endif
             </td>
@@ -440,15 +440,15 @@
                 <div class="sign-name">{{ $step2Name }}</div>
                 @if($step2Status === 'approved')
                     <div class="sign-status sign-status--approved"><span class="sign-icon">&#10003;</span> APPROVED</div>
-                    <div class="sign-role">Dept Head Product Engineering</div>
+                    <div class="sign-role">Dept Head R&D</div>
                     <div class="sign-date">{{ $step2Date }}</div>
                 @elseif($step2Status === 'rejected')
                     <div class="sign-status sign-status--rejected"><span class="sign-icon">&#10007;</span> REJECTED</div>
-                    <div class="sign-role">Dept Head Product Engineering</div>
+                    <div class="sign-role">Dept Head R&D</div>
                     <div class="sign-date">{{ $step2Date }}</div>
                 @else
                     <div class="sign-status sign-status--pending">PENDING</div>
-                    <div class="sign-role">Dept Head Product Engineering</div>
+                    <div class="sign-role">Dept Head R&D</div>
                     <div class="sign-date">-</div>
                 @endif
             </td>

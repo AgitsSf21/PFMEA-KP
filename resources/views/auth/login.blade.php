@@ -243,18 +243,18 @@
                     Approval DFMEA (1 - 2):
                 </div>
                 <div class="qa-btn-grid mb-1">
-                    <a href="{{ url('/bypass/approver_dfmea_spv') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 1: Checker (Ahmad Rizki - SPV Product Engineering)">
+                    <a href="{{ url('/bypass/approver_dfmea_spv') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 1: Checker (Ahmad Rizki - SPV R&D)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 1
                         </div>
-                        <div class="qa-role-sub">Ahmad Rizki (Product Eng)</div>
+                        <div class="qa-role-sub">Ahmad Rizki (R&D)</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver_dfmea_dept') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 2: Final Approval (Agus Wibowo - Dept Head Product Engineering)">
+                    <a href="{{ url('/bypass/approver_dfmea_dept') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 2: Final Approval (Agus Wibowo - Dept Head R&D)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 2
                         </div>
-                        <div class="qa-role-sub">Agus W. (Dept Head PE)</div>
+                        <div class="qa-role-sub">Agus W. (Dept Head R&D)</div>
                     </a>
                 </div>
                 <div style="font-size:9px; color:#0369a1; background:#f0f9ff; border:1px solid #e0f2fe; border-radius:4px; padding:3px 6px; margin-top:4px; margin-bottom:4px; text-align:center;">
