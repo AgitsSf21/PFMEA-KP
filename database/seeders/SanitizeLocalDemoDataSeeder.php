@@ -81,8 +81,8 @@ class SanitizeLocalDemoDataSeeder extends Seeder
         echo "Database Aktif: {$dbName} (Host: {$dbHost})\n";
 
         // Verification safety check
-        if (!in_array($dbHost, ['127.0.0.1', 'localhost'], true) || $dbName !== 'pfmea') {
-            throw new RuntimeException("ABORT: Script hanya diizinkan berjalan pada database lokal/demo (pfmea @ 127.0.0.1/localhost). Terdeteksi: {$dbName} @ {$dbHost}");
+        if (!in_array($dbHost, ['127.0.0.1', 'localhost'], true) || !in_array($dbName, ['pfmea', 'pfmea_kp', 'pfmea_demo'], true)) {
+            throw new RuntimeException("ABORT: Script hanya diizinkan berjalan pada database lokal/demo (pfmea/pfmea_kp @ 127.0.0.1/localhost). Terdeteksi: {$dbName} @ {$dbHost}");
         }
 
         DB::beginTransaction();
