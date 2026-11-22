@@ -1155,20 +1155,20 @@ function submitQcpcExcelImportCreate(e) {
                 const el = document.querySelector('input[name="publish_date"]');
                 if (el) el.value = h.publish_date;
                 const revDateEl = document.querySelector('input[name="revision_date"]');
-                if (revDateEl) revDateEl.value = h.publish_date;
+                if (revDateEl) revDateEl.value = h.revision_date || h.publish_date;
             }
             // Selalu pastikan hasil import berstatus New Release murni (No Rev)
             const revSelect = document.querySelector('select[name="revision"]');
             if (revSelect) {
-                $(revSelect).val('No Rev').trigger('change');
+                $(revSelect).val(h.revision || 'No Rev').trigger('change');
             }
             const revCatSelect = document.querySelector('select[name="revision_category"]');
             if (revCatSelect) {
-                $(revCatSelect).val('new').trigger('change');
+                $(revCatSelect).val(h.revision_category || 'new').trigger('change');
             }
             const revDescText = document.querySelector('textarea[name="revision_description"]');
             if (revDescText) {
-                revDescText.value = 'Dokumen rilis awal (Original Release)';
+                revDescText.value = h.revision_description || 'Dokumen rilis awal (Original Release)';
             }
         }
 

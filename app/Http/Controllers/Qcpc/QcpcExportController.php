@@ -733,18 +733,23 @@ class QcpcExportController extends Controller
     private static function extractQcpcHeaderMetadata(array $sheet, int $headerRowIndex = -1): array
     {
         $headerInfo = [
-            'document_number' => '',
-            'part_number'     => '',
-            'part_name'       => '',
-            'model'           => '',
-            'line'            => '',
-            'customer_name'   => '',
-            'revision'        => 'No Rev',
-            'publish_date'    => '',
+            'document_number'      => '',
+            'part_number'          => '',
+            'part_name'            => '',
+            'model'                => '',
+            'line'                 => '',
+            'customer_name'        => '',
+            'revision'             => 'No Rev',
+            'publish_date'         => '',
+            'company_name'         => 'PT X',
+            'plant_location'       => 'Kawasan Industri Mitra Karawang',
+            'revision_category'    => 'new',
+            'revision_description' => 'Dokumen rilis awal (Original Release)',
+            'revision_date'        => '',
         ];
 
-        // Scan hanya baris sebelum tabel data jika terdeteksi
-        $maxScanRows = ($headerRowIndex > 0) ? min($headerRowIndex, count($sheet)) : min(count($sheet), 20);
+        // Scan hanya baris sebelum tabel data jika terdeteksi (jika tabel mulai dari baris 0 misal CSV, tidak ada baris KOP)
+        $maxScanRows = ($headerRowIndex > 0) ? min($headerRowIndex, count($sheet)) : (($headerRowIndex === 0) ? 0 : min(count($sheet), 20));
         for ($r = 0; $r < $maxScanRows; $r++) {
             $row = $sheet[$r] ?? [];
             if (!is_array($row)) continue;
@@ -757,8 +762,9 @@ class QcpcExportController extends Controller
 
                 // Document Number
                 if (
-                    ((str_contains($lower, 'no') || str_contains($lower, 'nomor') || str_contains($lower, 'number')) && (str_contains($lower, 'dokumen') || str_contains($lower, 'document') || str_contains($lower, 'doc'))) ||
-                    $lower === 'doc no' || $lower === 'doc. no' || $lower === 'doc no.' || $lower === 'nomor' || $lower === 'no.'
+                    empty($headerInfo['document_number']) &&
+                    (((str_contains($lower, 'no') || str_contains($lower, 'nomor') || str_contains($lower, 'number')) && (str_contains($lower, 'dokumen') || str_contains($lower, 'document') || str_contains($lower, 'doc'))) ||
+                    $lower === 'doc no' || $lower === 'doc. no' || $lower === 'doc no.' || $lower === 'nomor' || $lower === 'no.')
                 ) {
                     for ($next = $cIdx + 1; $next <= min($cIdx + 8, count($row) - 1); $next++) {
                         $val = trim((string)($row[$next] ?? ''));
@@ -777,8 +783,10 @@ class QcpcExportController extends Controller
 
                 // Part Number
                 if (
+                    empty($headerInfo['part_number']) &&
+                    strlen($lower) < 30 &&
                     (str_starts_with($lower, 'nomor part') || str_starts_with($lower, 'part no') || str_starts_with($lower, 'part number') || str_starts_with($lower, 'no part') || $lower === 'nomor part' || $lower === 'part no' || $lower === 'part number') &&
-                    !str_contains($lower, 'supporting')
+                    !str_contains($lower, 'supporting') && !str_contains($lower, 'label') && !str_contains($lower, 'box')
                 ) {
                     for ($next = $cIdx + 1; $next <= min($cIdx + 8, count($row) - 1); $next++) {
                         $val = trim((string)($row[$next] ?? ''));
@@ -796,7 +804,7 @@ class QcpcExportController extends Controller
                 }
 
                 // Part Name
-                if (str_starts_with($lower, 'nama part') || str_starts_with($lower, 'part name') || $lower === 'nama part' || $lower === 'part name') {
+                if (empty($headerInfo['part_name']) && (str_starts_with($lower, 'nama part') || str_starts_with($lower, 'part name') || $lower === 'nama part' || $lower === 'part name')) {
                     for ($next = $cIdx + 1; $next <= min($cIdx + 8, count($row) - 1); $next++) {
                         $val = trim((string)($row[$next] ?? ''));
                         $cleanVal = ltrim($val, ": \t\n\r\0\x0B");
@@ -813,11 +821,11 @@ class QcpcExportController extends Controller
                 }
 
                 // Model / Platform
-                if ($lower === 'model' || str_starts_with($lower, 'model ') || str_contains($lower, 'model:') || str_contains($lower, 'platform')) {
+                if (empty($headerInfo['model']) && ($lower === 'model' || str_starts_with($lower, 'model:') || str_starts_with($lower, 'model ') || str_starts_with($lower, 'model / platform') || str_starts_with($lower, 'model/platform') || $lower === 'platform' || str_starts_with($lower, 'platform:'))) {
                     for ($next = $cIdx + 1; $next <= min($cIdx + 8, count($row) - 1); $next++) {
                         $val = trim((string)($row[$next] ?? ''));
                         $cleanVal = ltrim($val, ": \t\n\r\0\x0B");
-                        if (!empty($cleanVal) && strlen($cleanVal) > 1) {
+                        if (!empty($cleanVal) && strlen($cleanVal) > 1 && !str_contains(strtolower($cleanVal), 'doc') && !str_contains(strtolower($cleanVal), 'part') && !str_contains(strtolower($cleanVal), 'customer')) {
                             $headerInfo['model'] = $cleanVal;
                             break;
                         }
@@ -830,21 +838,23 @@ class QcpcExportController extends Controller
                 }
 
                 // Line
-                if (preg_match('/(manual line\s*\d+|auto line\s*\d+|line\s*\d+)/i', $text, $lineMatches)) {
-                    $headerInfo['line'] = strtoupper($lineMatches[1]);
-                } elseif ($lower === 'line' || str_starts_with($lower, 'line:') || str_contains($lower, 'line / area')) {
-                    for ($next = $cIdx + 1; $next <= min($cIdx + 8, count($row) - 1); $next++) {
-                        $val = trim((string)($row[$next] ?? ''));
-                        $cleanVal = ltrim($val, ": \t\n\r\0\x0B");
-                        if (!empty($cleanVal) && strlen($cleanVal) > 1) {
-                            $headerInfo['line'] = $cleanVal;
-                            break;
+                if (empty($headerInfo['line'])) {
+                    if (preg_match('/(manual line\s*\d+|auto line\s*\d+|line\s*\d+)/i', $text, $lineMatches)) {
+                        $headerInfo['line'] = strtoupper($lineMatches[1]);
+                    } elseif ($lower === 'line' || str_starts_with($lower, 'line:') || str_contains($lower, 'line / area')) {
+                        for ($next = $cIdx + 1; $next <= min($cIdx + 8, count($row) - 1); $next++) {
+                            $val = trim((string)($row[$next] ?? ''));
+                            $cleanVal = ltrim($val, ": \t\n\r\0\x0B");
+                            if (!empty($cleanVal) && strlen($cleanVal) > 1) {
+                                $headerInfo['line'] = $cleanVal;
+                                break;
+                            }
                         }
                     }
                 }
 
                 // Customer Name
-                if (str_starts_with($lower, 'customer') || str_starts_with($lower, 'pelanggan') || $lower === 'customer' || $lower === 'pelanggan') {
+                if (empty($headerInfo['customer_name']) && (str_starts_with($lower, 'customer') || str_starts_with($lower, 'pelanggan') || $lower === 'customer' || $lower === 'pelanggan')) {
                     for ($next = $cIdx + 1; $next <= min($cIdx + 8, count($row) - 1); $next++) {
                         $val = trim((string)($row[$next] ?? ''));
                         $cleanVal = ltrim($val, ": \t\n\r\0\x0B");
@@ -877,12 +887,49 @@ class QcpcExportController extends Controller
                 }
 
                 // Revision
-                if (str_contains($lower, 'rev') || str_contains($lower, 'revisi')) {
+                if ((str_contains($lower, 'rev') || str_contains($lower, 'revisi')) && !str_contains($lower, 'category') && !str_contains($lower, 'kategori') && !str_contains($lower, 'description') && !str_contains($lower, 'uraian') && !str_contains($lower, 'catatan')) {
                     for ($next = $cIdx + 1; $next <= min($cIdx + 6, count($row) - 1); $next++) {
                         $val = trim((string)($row[$next] ?? ''));
                         $cleanVal = ltrim($val, ": \t\n\r\0\x0B");
                         if (!empty($cleanVal) && strlen($cleanVal) <= 15) {
                             $headerInfo['revision'] = $cleanVal;
+                            break;
+                        }
+                    }
+                }
+
+                // Revision Category
+                if ((str_contains($lower, 'kategori revisi') || str_contains($lower, 'revision category') || $lower === 'kategori' || $lower === 'category') && empty($headerInfo['revision_category'])) {
+                    for ($next = $cIdx + 1; $next <= min($cIdx + 6, count($row) - 1); $next++) {
+                        $val = trim((string)($row[$next] ?? ''));
+                        $cleanVal = ltrim($val, ": \t\n\r\0\x0B");
+                        if (!empty($cleanVal) && strlen($cleanVal) > 1) {
+                            $headerInfo['revision_category'] = $cleanVal;
+                            break;
+                        }
+                    }
+                }
+
+                // Revision Description
+                if ((str_contains($lower, 'catatan revisi') || str_contains($lower, 'uraian revisi') || str_contains($lower, 'revision description') || str_contains($lower, 'deskripsi rilis')) && empty($headerInfo['revision_description'])) {
+                    for ($next = $cIdx + 1; $next <= min($cIdx + 6, count($row) - 1); $next++) {
+                        $val = trim((string)($row[$next] ?? ''));
+                        $cleanVal = ltrim($val, ": \t\n\r\0\x0B");
+                        if (!empty($cleanVal) && strlen($cleanVal) > 2) {
+                            $headerInfo['revision_description'] = $cleanVal;
+                            break;
+                        }
+                    }
+                }
+
+                // Revision Date
+                if ((str_contains($lower, 'tanggal revisi') || str_contains($lower, 'revision date')) && empty($headerInfo['revision_date'])) {
+                    for ($next = $cIdx + 1; $next <= min($cIdx + 6, count($row) - 1); $next++) {
+                        $val = trim((string)($row[$next] ?? ''));
+                        $cleanVal = ltrim($val, ": \t\n\r\0\x0B");
+                        if (!empty($cleanVal)) {
+                            $parsedDate = PfmeaController::parseFlexibleDate($cleanVal);
+                            $headerInfo['revision_date'] = $parsedDate ?: $cleanVal;
                             break;
                         }
                     }
@@ -1021,7 +1068,7 @@ class QcpcExportController extends Controller
 
         // 2. SUBTITLE (Row 2)
         $sheet->mergeCells('A2:Q2');
-        $sheet->setCellValue('A2', 'PT ASTRA JUOKU INDONESIA - QUALITY CONTROL SHEET');
+        $sheet->setCellValue('A2', 'PT X - QUALITY CONTROL SHEET');
         $sheet->getStyle('A2')->getFont()->setBold(true)->setSize(9)->setColor(new \PhpOffice\PhpSpreadsheet\Style\Color('FF64748B'));
         $sheet->getStyle('A2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
         $sheet->getRowDimension(2)->setRowHeight(18);

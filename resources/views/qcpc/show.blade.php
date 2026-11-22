@@ -2024,7 +2024,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             <i class="fa fa-file-excel-o text-success mr-2 me-2" style="font-size: 15px;"></i>
                             <span class="text-dark small fw-semibold">Format Resmi PT X:</span>
                         </div>
-                        <a href="{{ route('qcpc.template_excel') }}" class="btn btn-sm btn-outline-success d-inline-flex align-items-center font-bold px-3 py-1" style="border-radius: 6px; font-size: 12px;">
+                        <a href="{{ route('qcpc.template_excel') }}?v={{ time() }}" class="btn btn-sm btn-outline-success d-inline-flex align-items-center font-bold px-3 py-1" style="border-radius: 6px; font-size: 12px;">
                             <i class="fa fa-download mr-1 me-1"></i> Download Template (.xlsx)
                         </a>
                     </div>
