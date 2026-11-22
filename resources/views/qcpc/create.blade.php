@@ -473,8 +473,16 @@ function toggleSelectAllQcpc(masterCb) {
 }
 
 function updateBatchDeleteBtnQcpc() {
-    const tbody = document.getElementById('qcpcBody');
     const batchBtn = document.getElementById('btnBatchDeleteQcpc');
+    if (isQcpcDocInfoLocked) {
+        if (batchBtn) {
+            batchBtn.classList.remove('d-inline-flex', 'd-flex');
+            batchBtn.classList.add('d-none');
+            batchBtn.style.setProperty('display', 'none', 'important');
+        }
+        return;
+    }
+    const tbody = document.getElementById('qcpcBody');
     const masterCb = document.getElementById('checkAllQcpc');
     const countSpan = document.getElementById('countSelectedQcpc');
     if (!tbody || !batchBtn) return;
@@ -543,9 +551,22 @@ function batchDeleteQcpcRows() {
 }
 
 function addRow() {
+    if (isQcpcDocInfoLocked) {
+        if (typeof showNotification === 'function') {
+            showNotification('Tabel hasil import Excel bersifat read-only. Penambahan baris manual dinonaktifkan.', 'warning');
+        }
+        return;
+    }
     const tbody = document.getElementById('qcpcBody');
     if (tbody.rows.length === 0) {
         createDefaultEmptyRow();
+        return;
+    }
+    const firstRow = tbody.rows[0];
+    if (firstRow && (firstRow.querySelector('.cell-text') || firstRow.querySelector('textarea.d-none'))) {
+        if (typeof showNotification === 'function') {
+            showNotification('Tabel hasil import Excel bersifat read-only. Penambahan baris manual dinonaktifkan.', 'warning');
+        }
         return;
     }
     const row = tbody.rows[0].cloneNode(true);
@@ -566,6 +587,12 @@ function addRow() {
 }
 
 function removeRow(btn) {
+    if (isQcpcDocInfoLocked) {
+        if (typeof showNotification === 'function') {
+            showNotification('Tabel hasil import Excel bersifat read-only. Penghapusan baris dinonaktifkan.', 'warning');
+        }
+        return;
+    }
     const tbody = document.getElementById('qcpcBody');
     if (tbody.rows.length <= 1) {
         alert('Setidaknya harus ada 1 baris dalam tabel QCPC.');
@@ -1236,9 +1263,17 @@ function submitQcpcExcelImportCreate(e) {
         // Kunci seluruh informasi dokumen dan sembunyikan kontrol manipulasi baris saat import
         lockQcpcDocumentInformation();
         const btnAddRow = document.getElementById('btnAddRowQcpc');
-        if (btnAddRow) btnAddRow.style.display = 'none';
+        if (btnAddRow) {
+            btnAddRow.classList.remove('d-inline-flex', 'd-flex');
+            btnAddRow.classList.add('d-none');
+            btnAddRow.style.setProperty('display', 'none', 'important');
+        }
         const btnBatchDel = document.getElementById('btnBatchDeleteQcpc');
-        if (btnBatchDel) btnBatchDel.style.display = 'none';
+        if (btnBatchDel) {
+            btnBatchDel.classList.remove('d-inline-flex', 'd-flex');
+            btnBatchDel.classList.add('d-none');
+            btnBatchDel.style.setProperty('display', 'none', 'important');
+        }
         const checkAll = document.getElementById('checkAllQcpc');
         if (checkAll) {
             const parentTh = checkAll.closest('th');

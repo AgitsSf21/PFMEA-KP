@@ -214,7 +214,7 @@
                 <button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center" data-toggle="modal" data-target="#importPfmeaExcelModal" data-bs-toggle="modal" data-bs-target="#importPfmeaExcelModal" style="border-radius: 6px;">
                     <i class="fa fa-file-excel-o m-r-xs"></i> Import Excel
                 </button>
-                <button type="button" id="btnAddRowPfmea" class="btn btn-primary btn-sm d-inline-flex align-items-center" onclick="addRow()" style="border-radius: 6px;">
+                <button type="button" id="btnAddRowPfmea" class="btn btn-primary btn-sm" onclick="addRow()" style="display: inline-flex; align-items: center; border-radius: 6px;">
                     <i class="fa fa-plus m-r-xs"></i> Add Row
                 </button>
             </div>
@@ -910,9 +910,17 @@ function submitPfmeaExcelImportCreate(e) {
         // Kunci seluruh informasi dokumen dan sembunyikan kontrol manipulasi baris saat import
         lockPfmeaDocumentInformation();
         const btnAddRow = document.getElementById('btnAddRowPfmea');
-        if (btnAddRow) btnAddRow.style.display = 'none';
+        if (btnAddRow) {
+            btnAddRow.classList.remove('d-inline-flex', 'd-flex');
+            btnAddRow.classList.add('d-none');
+            btnAddRow.style.setProperty('display', 'none', 'important');
+        }
         const btnBatchDel = document.getElementById('btnBatchDeletePfmea');
-        if (btnBatchDel) btnBatchDel.style.display = 'none';
+        if (btnBatchDel) {
+            btnBatchDel.classList.remove('d-inline-flex', 'd-flex');
+            btnBatchDel.classList.add('d-none');
+            btnBatchDel.style.setProperty('display', 'none', 'important');
+        }
         const checkAll = document.getElementById('checkAllPfmea');
         if (checkAll) {
             const parentTh = checkAll.closest('th');
@@ -999,11 +1007,19 @@ function toggleSelectAllPfmea(masterCheckbox) {
 
 // Update batch delete button visibility and count
 function updateBatchDeleteBtnPfmea() {
+    const btn = document.getElementById('btnBatchDeletePfmea');
+    if (isPfmeaDocInfoLocked) {
+        if (btn) {
+            btn.classList.remove('d-inline-flex', 'd-flex');
+            btn.classList.add('d-none');
+            btn.style.setProperty('display', 'none', 'important');
+        }
+        return;
+    }
     const tbody = document.getElementById('fmeaBody');
     if (!tbody) return;
     const checked = tbody.querySelectorAll('.pfmea-row-checkbox:checked');
     const total = tbody.querySelectorAll('.pfmea-row-checkbox');
-    const btn = document.getElementById('btnBatchDeletePfmea');
     const countSpan = document.getElementById('selectedCountPfmea');
     const masterCb = document.getElementById('checkAllPfmea');
 
@@ -1087,8 +1103,24 @@ function reindexPfmeaRows() {
 
 // ADD & REMOVE ROW TABLE FMEA
 function addRow() {
+    if (isPfmeaDocInfoLocked) {
+        if (typeof showNotification === 'function') {
+            showNotification('Tabel hasil import Excel bersifat read-only. Penambahan baris manual dinonaktifkan.', 'warning');
+        }
+        return;
+    }
     const tbody = document.getElementById('fmeaBody');
     if (!tbody || tbody.rows.length === 0) return;
+
+    // Proteksi: jangan klon baris import read-only
+    const firstRow = tbody.rows[0];
+    if (firstRow && (firstRow.querySelector('.cell-text') || firstRow.querySelector('textarea.d-none'))) {
+        if (typeof showNotification === 'function') {
+            showNotification('Tabel hasil import Excel bersifat read-only. Penambahan baris manual dinonaktifkan.', 'warning');
+        }
+        return;
+    }
+
     const row = tbody.rows[0].cloneNode(true);
 
     // Clear all inputs
@@ -1108,6 +1140,12 @@ function addRow() {
 
 // Remove row function
 function removeRow(btn) {
+    if (isPfmeaDocInfoLocked) {
+        if (typeof showNotification === 'function') {
+            showNotification('Tabel hasil import Excel bersifat read-only. Penghapusan baris dinonaktifkan.', 'warning');
+        }
+        return;
+    }
     const tbody = document.getElementById('fmeaBody');
     if (!tbody) return;
 

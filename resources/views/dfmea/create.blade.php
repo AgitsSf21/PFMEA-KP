@@ -215,7 +215,7 @@
                         data-bs-target="#importDfmeaExcelModal">
                         <i class="bi bi-file-earmark-excel me-1"></i> Import Excel
                     </button>
-                    <button type="button" id="btnAddRowDfmea" class="btn btn-sm btn-primary d-flex align-items-center" onclick="addRow()"><i
+                    <button type="button" id="btnAddRowDfmea" class="btn btn-sm btn-primary" onclick="addRow()" style="display: inline-flex; align-items: center;"><i
                             class="bi bi-plus-circle me-1"></i> Add Row</button>
                 </div>
             </div>
@@ -786,11 +786,19 @@
 
         // Update batch delete button visibility and count
         function updateBatchDeleteBtnDfmea() {
+            const btn = document.getElementById('btnBatchDeleteDfmea');
+            if (isDocInfoLocked) {
+                if (btn) {
+                    btn.classList.remove('d-inline-flex', 'd-flex');
+                    btn.classList.add('d-none');
+                    btn.style.setProperty('display', 'none', 'important');
+                }
+                return;
+            }
             const tbody = document.getElementById('dfmeaBody');
             if (!tbody) return;
             const checked = tbody.querySelectorAll('.dfmea-row-checkbox:checked');
             const total = tbody.querySelectorAll('.dfmea-row-checkbox');
-            const btn = document.getElementById('btnBatchDeleteDfmea');
             const countSpan = document.getElementById('selectedCountDfmea');
             const masterCb = document.getElementById('checkAllDfmea');
 
@@ -873,7 +881,21 @@
         }
 
         function addRow() {
+            if (isDocInfoLocked) {
+                if (typeof showNotification === 'function') {
+                    showNotification('Tabel hasil import Excel bersifat read-only. Penambahan baris manual dinonaktifkan.', 'warning');
+                }
+                return;
+            }
             const tbody = document.getElementById('dfmeaBody');
+            if (!tbody || tbody.rows.length === 0) return;
+            const firstRow = tbody.rows[0];
+            if (firstRow && (firstRow.querySelector('.cell-text') || firstRow.querySelector('textarea.d-none'))) {
+                if (typeof showNotification === 'function') {
+                    showNotification('Tabel hasil import Excel bersifat read-only. Penambahan baris manual dinonaktifkan.', 'warning');
+                }
+                return;
+            }
             const row = tbody.rows[0].cloneNode(true);
             row.querySelectorAll('input').forEach(el => {
                 if (el.type === 'checkbox') {
@@ -893,6 +915,12 @@
         }
 
         function removeRow(btn) {
+            if (isDocInfoLocked) {
+                if (typeof showNotification === 'function') {
+                    showNotification('Tabel hasil import Excel bersifat read-only. Penghapusan baris dinonaktifkan.', 'warning');
+                }
+                return;
+            }
             const tbody = document.getElementById('dfmeaBody');
             if (tbody.rows.length > 1) {
                 btn.closest('tr').remove();
@@ -1282,9 +1310,17 @@
                     // Kunci seluruh informasi dokumen dan sembunyikan kontrol baris saat import
                     lockDocumentInformation();
                     const btnAddRow = document.getElementById('btnAddRowDfmea');
-                    if (btnAddRow) btnAddRow.style.display = 'none';
+                    if (btnAddRow) {
+                        btnAddRow.classList.remove('d-inline-flex', 'd-flex');
+                        btnAddRow.classList.add('d-none');
+                        btnAddRow.style.setProperty('display', 'none', 'important');
+                    }
                     const btnBatchDel = document.getElementById('btnBatchDeleteDfmea');
-                    if (btnBatchDel) btnBatchDel.style.display = 'none';
+                    if (btnBatchDel) {
+                        btnBatchDel.classList.remove('d-inline-flex', 'd-flex');
+                        btnBatchDel.classList.add('d-none');
+                        btnBatchDel.style.setProperty('display', 'none', 'important');
+                    }
                     const checkAll = document.getElementById('checkAllDfmea');
                     if (checkAll) {
                         const parentTh = checkAll.closest('th');
