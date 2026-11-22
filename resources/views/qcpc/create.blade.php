@@ -1234,7 +1234,16 @@ function submitQcpcExcelImportCreate(e) {
         const btnBatchDel = document.getElementById('btnBatchDeleteQcpc');
         if (btnBatchDel) btnBatchDel.style.display = 'none';
         const checkAll = document.getElementById('checkAllQcpc');
-        if (checkAll) checkAll.style.display = 'none';
+        if (checkAll) {
+            const parentTh = checkAll.closest('th');
+            if (parentTh) {
+                parentTh.innerHTML = '<span class="fw-bold text-muted" style="font-size: 11px;">No</span>';
+                parentTh.style.width = '55px';
+                parentTh.style.minWidth = '55px';
+            } else {
+                checkAll.remove();
+            }
+        }
 
         // Close modal safely across jQuery and Bootstrap versions
         const modalEl = document.getElementById('importQcpcExcelModal');
