@@ -812,13 +812,36 @@
             </div>
 
                 @if($canEditRow)
-                    <div class="mt-3 d-flex align-items-center justify-content-end" style="gap: 8px;">
-                        <button type="button" class="btn btn-sm text-white fw-semibold" style="background-color: #0d9488; border-color: #0d9488;" onclick="addDynamicQcpcRow()">
-                            <i class="fa fa-plus me-1"></i> Add Row
-                        </button>
-                        <button type="button" id="btnBottomRemoveRowQcpcShow" class="btn btn-sm btn-outline-danger" onclick="handleRemoveRowQcpcShow()">
-                            <i class="fa fa-trash me-1"></i> Remove Row
-                        </button>
+                    <div class="mt-3 pt-1 d-flex align-items-center justify-content-between flex-wrap" style="gap: 10px;">
+                        <div class="d-flex align-items-center" style="gap: 10px;">
+                            <a href="{{ route('qcpc.index') }}" 
+                               class="btn btn-secondary fw-semibold d-inline-flex align-items-center justify-content-center" 
+                               style="background-color: #475569; border-color: #475569; color: #ffffff; padding: 7px 20px; font-size: 13px; min-width: 76px; height: 35px; border-radius: 6px; box-sizing: border-box; text-decoration: none;">
+                                Back
+                            </a>
+                            <button type="button" 
+                                    onclick="submitQcpcShowTable();" 
+                                    class="btn btn-primary fw-semibold shadow-sm d-inline-flex align-items-center justify-content-center" 
+                                    style="background-color: #0284c7; border-color: #0284c7; color: #ffffff; padding: 7px 20px; font-size: 13px; min-width: 76px; height: 35px; border-radius: 6px; box-sizing: border-box;">
+                                Save
+                            </button>
+                        </div>
+                        <div class="d-flex align-items-center" style="gap: 8px;">
+                            <button type="button" class="btn btn-sm text-white fw-semibold" style="background-color: #0d9488; border-color: #0d9488;" onclick="addDynamicQcpcRow()">
+                                <i class="fa fa-plus me-1"></i> Add Row
+                            </button>
+                            <button type="button" id="btnBottomRemoveRowQcpcShow" class="btn btn-sm btn-outline-danger" onclick="handleRemoveRowQcpcShow()">
+                                <i class="fa fa-trash me-1"></i> Remove Row
+                            </button>
+                        </div>
+                    </div>
+                @else
+                    <div class="mt-3 pt-1 d-flex align-items-center" style="gap: 10px;">
+                        <a href="{{ route('qcpc.index') }}" 
+                           class="btn btn-secondary fw-semibold d-inline-flex align-items-center justify-content-center" 
+                           style="background-color: #475569; border-color: #475569; color: #ffffff; padding: 7px 20px; font-size: 13px; min-width: 76px; height: 35px; border-radius: 6px; box-sizing: border-box; text-decoration: none;">
+                            Back
+                        </a>
                     </div>
                 @endif
         </div>

@@ -268,18 +268,20 @@
                 </table>
             </div>
 
-        </div>
-    </div>
-
-    <!-- ACTION BUTTONS -->
-    <div class="card mb-4 shadow-sm border-0">
-        <div class="card-body bg-light rounded d-flex justify-content-between align-items-center">
-            <a href="{{ route('qcpc.index') }}" class="btn btn-secondary px-4">
-                <i class="fa fa-arrow-left mr-1 me-1"></i> Back
-            </a>
-            <button type="submit" id="btnSaveQcpc" class="btn btn-success btn-lg px-5 shadow-sm">
-                <i class="fa fa-save mr-1 me-1"></i> Save Data
-            </button>
+            <!-- ACTION BUTTONS -->
+            <div class="mt-3 pt-1 d-flex align-items-center" style="gap: 10px;">
+                <a href="{{ route('qcpc.index') }}" 
+                   class="btn btn-secondary fw-semibold d-inline-flex align-items-center justify-content-center" 
+                   style="background-color: #475569; border-color: #475569; color: #ffffff; padding: 7px 20px; font-size: 13px; min-width: 76px; height: 35px; border-radius: 6px; box-sizing: border-box; text-decoration: none;">
+                    Back
+                </a>
+                <button type="submit" 
+                        id="btnSaveQcpc" 
+                        class="btn btn-primary fw-semibold shadow-sm d-inline-flex align-items-center justify-content-center" 
+                        style="background-color: #0284c7; border-color: #0284c7; color: #ffffff; padding: 7px 20px; font-size: 13px; min-width: 76px; height: 35px; border-radius: 6px; box-sizing: border-box;">
+                    Save
+                </button>
+            </div>
         </div>
     </div>
 </form>
