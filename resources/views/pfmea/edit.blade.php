@@ -45,7 +45,7 @@
 
                     <div class="mb-3">
                         <label class="form-label">Plant Location <span class="text-danger">*</span></label>
-                        <input type="text" name="plant_location" class="form-control" value="{{ old('plant_location', $doc->plant_location) }}" required>
+                        <input type="text" name="plant_location" class="form-control bg-light" value="{{ old('plant_location', $doc->plant_location ?: 'Kawasan Industri Mitra Karawang') }}" readonly required>
                     </div>
 
                     <div class="mb-3">

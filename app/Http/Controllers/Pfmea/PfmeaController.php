@@ -406,6 +406,8 @@ class PfmeaController extends Controller
                 'header'  => [
                     'id'                   => $dfmea->id,
                     'document_number'      => $dfmea->document_number,
+                    'company_name'         => 'PT X',
+                    'plant_location'       => 'Kawasan Industri Mitra Karawang',
                     'customer_name'        => $dfmea->customer_name,
                     'model_year'           => $dfmea->model,
                     'subject'              => $subject,

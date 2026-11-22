@@ -21,6 +21,21 @@ class StorePfmeaRequest extends FormRequest
                 $this->merge($payload);
             }
         }
+
+        $merges = [];
+        if (empty($this->company_name)) {
+            $merges['company_name'] = 'PT X';
+        }
+        if (empty($this->plant_location)) {
+            $merges['plant_location'] = 'Kawasan Industri Mitra Karawang';
+        }
+        if (empty($this->subject)) {
+            $processItem = is_array($this->process_item) ? ($this->process_item[0] ?? '') : '';
+            $merges['subject'] = !empty($processItem) ? trim((string)$processItem) . ' Process' : 'Process Analysis';
+        }
+        if (!empty($merges)) {
+            $this->merge($merges);
+        }
     }
 
     public function rules(): array

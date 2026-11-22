@@ -492,6 +492,7 @@ class PfmeaExportController extends Controller
             // Ekstraksi metadata kop sebelum baris header tabel
             $headerInfo = PfmeaController::extractHeaderMetadata($sheet, $headerRowIndex > 0 ? $headerRowIndex : 12);
             $headerInfo['company_name'] = 'PT X';
+            $headerInfo['plant_location'] = 'Kawasan Industri Mitra Karawang';
             if (empty($headerInfo['customer_name']) && !empty($sheet[5][3])) {
                 $headerInfo['customer_name'] = trim((string)$sheet[5][3]);
             }
@@ -776,6 +777,18 @@ class PfmeaExportController extends Controller
                     'success' => false,
                     'message' => 'Tidak ada baris data PFMEA yang valid ditemukan dalam file Excel ini.'
                 ], 422);
+            }
+
+            // Pastikan Plant Location selalu Kawasan Industri Mitra Karawang
+            $headerInfo['plant_location'] = 'Kawasan Industri Mitra Karawang';
+
+            // Pastikan Subject terisi otomatis jika tidak ada di kop Excel
+            if (empty($headerInfo['subject']) || trim((string)$headerInfo['subject']) === '') {
+                if (!empty($parsedData[0]['process_item'])) {
+                    $headerInfo['subject'] = trim((string)$parsedData[0]['process_item']) . ' Process';
+                } else {
+                    $headerInfo['subject'] = 'Process Analysis';
+                }
             }
 
             return response()->json([

@@ -52,8 +52,8 @@
 
                     <div class="mb-2">
                         <label class="form-label">Plant Location <span class="text-danger">*</span></label>
-                        <input type="text" name="plant_location" class="form-control form-control-sm @error('plant_location') is-invalid @enderror"
-                               value="{{ old('plant_location') }}" placeholder="Enter plant location" required>
+                        <input type="text" name="plant_location" id="plant_location" class="form-control form-control-sm bg-light @error('plant_location') is-invalid @enderror"
+                               value="{{ old('plant_location', 'Kawasan Industri Mitra Karawang') }}" readonly required>
                         @error('plant_location')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -686,9 +686,10 @@ function submitPfmeaExcelImportCreate(e) {
                 const el = document.querySelector('input[name="company_name"]');
                 if (el) el.value = 'PT X';
             }
-            if (h.plant_location) {
-                const el = document.querySelector('input[name="plant_location"]');
-                if (el) el.value = h.plant_location;
+            const plantEl = document.querySelector('input[name="plant_location"]');
+            if (plantEl) {
+                plantEl.value = 'Kawasan Industri Mitra Karawang';
+                plantEl.readOnly = true;
             }
             if (h.customer_name) {
                 const el = document.getElementById('customer_name') || document.querySelector('[name="customer_name"]');
@@ -707,9 +708,15 @@ function submitPfmeaExcelImportCreate(e) {
                 const el = document.querySelector('input[name="model_year"]');
                 if (el) el.value = h.model_year;
             }
-            if (h.subject) {
-                const el = document.querySelector('input[name="subject"]');
-                if (el) el.value = h.subject;
+            const subjectEl = document.querySelector('input[name="subject"]');
+            if (subjectEl) {
+                if (h.subject && h.subject.trim()) {
+                    subjectEl.value = h.subject.trim();
+                } else if (data.data && data.data.length > 0 && data.data[0].process_item && data.data[0].process_item.trim()) {
+                    subjectEl.value = data.data[0].process_item.trim() + ' Process';
+                } else if (!subjectEl.value.trim()) {
+                    subjectEl.value = 'Process Analysis';
+                }
             }
             if (h.pfmea_start) {
                 const el = document.querySelector('input[name="pfmea_start"]');
