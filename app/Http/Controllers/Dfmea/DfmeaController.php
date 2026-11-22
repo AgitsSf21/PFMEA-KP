@@ -583,6 +583,13 @@ class DfmeaController extends Controller
                     $found = preg_split('/(?:\bDate\b|日期|\bCustomer\b|客戶|\bModel\b|車型|\bPart\b|品名|品號)/iu', $found)[0] ?? $found;
                     $found = trim($found, " \t\n\r\0\x0B:：-");
                     if (!empty($found) && strlen($found) <= 15) {
+                        // Normalisasi ke format standar sistem: No Rev, Rev. 01, Rev. 02, dll.
+                        $lowerFound = strtolower($found);
+                        if (in_array($lowerFound, ['a', 'initial', 'new', 'rilis awal', 'original release', 'none', '-', '0', '00', 'no rev', 'no_rev'], true)) {
+                            $found = 'No Rev';
+                        } elseif (preg_match('/^(?:rev\.?\s*|r\s*)?0*([1-9]\d*)$/i', $found, $rm)) {
+                            $found = 'Rev. ' . str_pad($rm[1], 2, '0', STR_PAD_LEFT);
+                        }
                         $meta['revision'] = $found;
                     }
                 }
