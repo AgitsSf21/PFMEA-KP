@@ -392,19 +392,28 @@
     </div>
 </div>
 
-@push('scripts')
 <script>
     function switchModTab(mod, btn) {
-        var tabs = document.querySelectorAll('.btn-tab-mod');
-        for (var i = 0; i < tabs.length; i++) {
-            tabs[i].classList.remove('active');
-        }
-        btn.classList.add('active');
+        try {
+            var tabs = document.querySelectorAll('.btn-tab-mod');
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            if (btn) {
+                btn.classList.add('active');
+            }
 
-        document.getElementById('tab-pfmea').style.display = (mod === 'pfmea') ? 'block' : 'none';
-        document.getElementById('tab-dfmea').style.display = (mod === 'dfmea') ? 'block' : 'none';
-        document.getElementById('tab-qcpc').style.display = (mod === 'qcpc') ? 'block' : 'none';
+            var tabDfmea = document.getElementById('tab-dfmea');
+            var tabPfmea = document.getElementById('tab-pfmea');
+            var tabQcpc = document.getElementById('tab-qcpc');
+
+            if (tabDfmea) tabDfmea.style.display = (mod === 'dfmea') ? 'block' : 'none';
+            if (tabPfmea) tabPfmea.style.display = (mod === 'pfmea') ? 'block' : 'none';
+            if (tabQcpc) tabQcpc.style.display = (mod === 'qcpc') ? 'block' : 'none';
+        } catch (err) {
+            console.error('Error switching module tab:', err);
+        }
     }
+    window.switchModTab = switchModTab;
 </script>
-@endpush
 @endsection

@@ -36,16 +36,11 @@
     {{-- <link href="signin.css" rel="stylesheet"> --}}
 </head>
 <body class="text-center gray-bg">
-    
-  
+    @yield('content')
 
-        @yield('content')
-        
-   
-    
-
+    <script src="{{asset('js/jquery-3.1.1.min.js')}}"></script>
+    <script src="{{asset('js/popper.min.js')}}"></script>
+    <script src="{{asset('js/bootstrap.js')}}"></script>
+    @stack('scripts')
 </body>
 </html>
-<script src="{{asset('js/jquery-3.1.1.min.js')}}"></script>
-<script src="{{asset('js/popper.min.js')}}"></script>
-<script src="{{asset('js/bootstrap.js')}}"></script>
