@@ -40,6 +40,20 @@ class QcpcExportController extends Controller
             $shapesMap = self::extractQcpcShapesFromXlsx($filePath);
 
             $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($filePath);
+            if ($reader instanceof \PhpOffice\PhpSpreadsheet\Reader\Csv) {
+                $sampleContent = file_get_contents($filePath, false, null, 0, 4096) ?: '';
+                $commaCount = substr_count($sampleContent, ',');
+                $semicolonCount = substr_count($sampleContent, ';');
+                $tabCount = substr_count($sampleContent, "\t");
+                if ($semicolonCount > $commaCount && $semicolonCount > $tabCount) {
+                    $reader->setDelimiter(';');
+                } elseif ($tabCount > $commaCount && $tabCount > $semicolonCount) {
+                    $reader->setDelimiter("\t");
+                } else {
+                    $reader->setDelimiter(',');
+                }
+                $reader->setEnclosure('"');
+            }
             $reader->setReadDataOnly(true);
             $spreadsheet = $reader->load($filePath);
             
@@ -327,9 +341,19 @@ class QcpcExportController extends Controller
                     }
                     $pFlow = $currentProcessFlow ?: '○ Operasi';
 
+                    // Helper to validate & clean Rank (QCPC Rank is strictly A, B, or C)
+                    $cleanRankVal = function ($val) {
+                        $v = strtoupper(trim((string)$val));
+                        if (in_array($v, ['A', 'B', 'C'])) return $v;
+                        if (preg_match('/^[A-C]$/i', $v)) return strtoupper($v);
+                        if (strlen($v) <= 2 && !empty($v)) return $v;
+                        return '';
+                    };
+
                     // When a new process block begins, reset lower-level cached states
                     if ($isNewProcess) {
-                        $currentProcessRank = $getVal('rank');
+                        $rawRank = $getVal('rank');
+                        $currentProcessRank = $cleanRankVal($rawRank) ?: 'A';
                         $currentFacility = $getVal('facility');
                         $currentEquip = $getVal('equipment');
                         $currentBestCondition = $getVal('best_condition');
@@ -345,7 +369,8 @@ class QcpcExportController extends Controller
                     } else {
                         // Forward-fill or update if new value exists
                         $rawRank = $getVal('rank');
-                        if (!empty($rawRank)) $currentProcessRank = $rawRank;
+                        $cleanedRank = $cleanRankVal($rawRank);
+                        if (!empty($cleanedRank)) $currentProcessRank = $cleanedRank;
 
                         $rawFac = $getVal('facility');
                         if (!empty($rawFac)) $currentFacility = $rawFac;
