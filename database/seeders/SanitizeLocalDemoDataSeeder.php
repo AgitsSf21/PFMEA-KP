@@ -315,8 +315,8 @@ class SanitizeLocalDemoDataSeeder extends Seeder
             'detail_dept_id' => 3,
             'position_id'    => 3,
         ]);
-        if (!$spv->hasRole('request_dfmea')) {
-            $spv->assignRole('request_dfmea');
+        if ($spv->hasRole('request_dfmea')) {
+            $spv->removeRole('request_dfmea');
         }
         if (!$spv->hasRole('Supervisor')) {
             $spv->assignRole('Supervisor');
@@ -341,8 +341,8 @@ class SanitizeLocalDemoDataSeeder extends Seeder
             'detail_dept_id' => 3,
             'position_id'    => 2,
         ]);
-        if (!$dept->hasRole('request_dfmea')) {
-            $dept->assignRole('request_dfmea');
+        if ($dept->hasRole('request_dfmea')) {
+            $dept->removeRole('request_dfmea');
         }
         if (!$dept->hasRole('Department Head')) {
             $dept->assignRole('Department Head');
