@@ -811,28 +811,16 @@
                 </table>
             </div>
 
-                <div class="mt-3 d-flex align-items-center justify-content-between flex-wrap" style="gap: 10px;">
-                    <div class="d-flex align-items-center" style="gap: 8px;">
-                        <a href="{{ route('qcpc.index') }}" class="btn btn-secondary px-3 py-1 fw-semibold" style="background-color: #475569; border-color: #475569; font-size: 13px;">
-                            Back
-                        </a>
-                        @if($canEditRow)
-                            <button type="button" onclick="submitQcpcShowTable();" class="btn btn-primary px-3 py-1 fw-semibold shadow-sm" style="background-color: #0284c7; border-color: #0284c7; font-size: 13px;">
-                                Save
-                            </button>
-                        @endif
+                @if($canEditRow)
+                    <div class="mt-3 d-flex align-items-center justify-content-end" style="gap: 8px;">
+                        <button type="button" class="btn btn-sm text-white fw-semibold" style="background-color: #0d9488; border-color: #0d9488;" onclick="addDynamicQcpcRow()">
+                            <i class="fa fa-plus me-1"></i> Add Row
+                        </button>
+                        <button type="button" id="btnBottomRemoveRowQcpcShow" class="btn btn-sm btn-outline-danger" onclick="handleRemoveRowQcpcShow()">
+                            <i class="fa fa-trash me-1"></i> Remove Row
+                        </button>
                     </div>
-                    @if($canEditRow)
-                        <div class="d-flex align-items-center" style="gap: 8px;">
-                            <button type="button" class="btn btn-sm text-white fw-semibold" style="background-color: #0d9488; border-color: #0d9488;" onclick="addDynamicQcpcRow()">
-                                <i class="fa fa-plus me-1"></i> Add Row
-                            </button>
-                            <button type="button" id="btnBottomRemoveRowQcpcShow" class="btn btn-sm btn-outline-danger" onclick="handleRemoveRowQcpcShow()">
-                                <i class="fa fa-trash me-1"></i> Remove Row
-                            </button>
-                        </div>
-                    @endif
-                </div>
+                @endif
         </div>
     </div>
 </form>

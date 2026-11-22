@@ -342,13 +342,15 @@
     </div>
 
     <!-- ACTION BUTTONS -->
-    <div class="text-end mb-4">
-        <a href="{{ route('pfmea.index') }}" class="btn btn-secondary me-2">
-            <i class="bi bi-arrow-left me-1"></i> Back
-        </a>
-        <button type="submit" class="btn btn-success" id="btnUpdatePfmea">
-            <i class="bi bi-save me-1"></i> Update All Data
-        </button>
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-body bg-light rounded d-flex justify-content-between align-items-center">
+            <a href="{{ route('pfmea.index') }}" class="btn btn-secondary px-4">
+                <i class="fa fa-arrow-left mr-1 me-1"></i> Back
+            </a>
+            <button type="submit" class="btn btn-success btn-lg px-5 shadow-sm" id="btnUpdatePfmea">
+                <i class="fa fa-save mr-1 me-1"></i> Update All Data
+            </button>
+        </div>
     </div>
 </form>
 

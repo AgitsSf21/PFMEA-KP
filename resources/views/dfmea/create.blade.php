@@ -336,10 +336,10 @@
         <div class="card mb-4 shadow-sm border-0">
             <div class="card-body bg-light rounded d-flex justify-content-between align-items-center">
                 <a href="{{ route('dfmea.index') }}" class="btn btn-secondary px-4">
-                    <i class="bi bi-arrow-left me-1"></i> Back
+                    <i class="fa fa-arrow-left mr-1 me-1"></i> Back
                 </a>
                 <button type="submit" id="btnSaveDfmea" class="btn btn-success btn-lg px-5 shadow-sm">
-                    <i class="bi bi-save me-1"></i> Save Data
+                    <i class="fa fa-save mr-1 me-1"></i> Save Data
                 </button>
             </div>
         </div>

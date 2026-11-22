@@ -268,14 +268,18 @@
                 </table>
             </div>
 
-            <div class="mt-3 d-flex align-items-center" style="gap: 8px;">
-                <a href="{{ route('qcpc.index') }}" class="btn btn-secondary px-3 py-1 fw-semibold" style="background-color: #475569; border-color: #475569; font-size: 13px;">
-                    Back
-                </a>
-                <button type="submit" id="btnSaveQcpc" class="btn btn-primary px-3 py-1 fw-semibold shadow-sm" style="background-color: #0284c7; border-color: #0284c7; font-size: 13px;">
-                    Save
-                </button>
-            </div>
+        </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-body bg-light rounded d-flex justify-content-between align-items-center">
+            <a href="{{ route('qcpc.index') }}" class="btn btn-secondary px-4">
+                <i class="fa fa-arrow-left mr-1 me-1"></i> Back
+            </a>
+            <button type="submit" id="btnSaveQcpc" class="btn btn-success btn-lg px-5 shadow-sm">
+                <i class="fa fa-save mr-1 me-1"></i> Save Data
+            </button>
         </div>
     </div>
 </form>
