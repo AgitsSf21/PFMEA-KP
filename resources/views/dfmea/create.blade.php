@@ -1081,18 +1081,18 @@
                             const el = document.getElementById('part_number_input') || document.querySelector('input[name="part_number"]');
                             if (el) el.value = h.part_number;
                         }
-                        if (h.revision) {
-                            const el = document.querySelector('[name="revision"]');
-                            if (el) {
-                                if (typeof $ !== 'undefined' && $(el).hasClass('select2-hidden-accessible')) {
-                                    if (!$(el).find("option[value='" + h.revision + "']").length) {
-                                        $(el).append(new Option(h.revision, h.revision, true, true));
-                                    }
-                                    $(el).val(h.revision).trigger('change');
-                                } else {
-                                    el.value = h.revision;
-                                }
-                            }
+                        // Selalu pastikan hasil import berstatus New Release murni (No Rev)
+                        const revSelect = document.querySelector('[name="revision"]');
+                        if (revSelect) {
+                            $(revSelect).val('No Rev').trigger('change');
+                        }
+                        const revCatSelect = document.querySelector('[name="revision_category"]');
+                        if (revCatSelect) {
+                            $(revCatSelect).val('new').trigger('change');
+                        }
+                        const revDescText = document.querySelector('[name="revision_description"]');
+                        if (revDescText) {
+                            revDescText.value = 'Dokumen rilis awal (Original Release)';
                         }
                         if (h.publish_date) {
                             const el = document.querySelector('input[name="publish_date"]');
@@ -1289,7 +1289,9 @@
                 document.getElementById('document_number'),
                 document.getElementById('publish_date'),
                 document.querySelector('input[name="responsible_engineer"]'),
-                document.getElementById('part_number_input')
+                document.getElementById('part_number_input'),
+                document.querySelector('input[name="revision_date"]'),
+                document.querySelector('textarea[name="revision_description"]')
             ];
             inputs.forEach(el => {
                 if (el) {
@@ -1304,7 +1306,9 @@
             const selects = [
                 document.getElementById('customer_name'),
                 document.getElementById('model_select'),
-                document.getElementById('part_name_select')
+                document.getElementById('part_name_select'),
+                document.getElementById('select_revision_dfmea'),
+                document.querySelector('select[name="revision_category"]')
             ];
             selects.forEach(el => {
                 if (el) {
@@ -1327,6 +1331,14 @@
                 }
             });
 
+            // Kunci seluruh input dan textarea di tabel baris detail DFMEA
+            const tableInputs = document.querySelectorAll('#dfmeaBody input:not([type="checkbox"]), #dfmeaBody textarea, #dfmeaBody select');
+            tableInputs.forEach(el => {
+                el.setAttribute('readonly', 'readonly');
+                el.classList.add('bg-light');
+                el.style.backgroundColor = '#f8fafc';
+            });
+
             // Tampilkan badge locked & tombol toggle unlock
             const badge = document.getElementById('importLockBadge');
             if (badge) badge.style.display = 'inline-flex';
@@ -1345,7 +1357,9 @@
             const inputs = [
                 document.getElementById('document_number'),
                 document.getElementById('publish_date'),
-                document.querySelector('input[name="responsible_engineer"]')
+                document.querySelector('input[name="responsible_engineer"]'),
+                document.querySelector('input[name="revision_date"]'),
+                document.querySelector('textarea[name="revision_description"]')
             ];
             inputs.forEach(el => {
                 if (el) {
@@ -1360,7 +1374,9 @@
             const selects = [
                 document.getElementById('customer_name'),
                 document.getElementById('model_select'),
-                document.getElementById('part_name_select')
+                document.getElementById('part_name_select'),
+                document.getElementById('select_revision_dfmea'),
+                document.querySelector('select[name="revision_category"]')
             ];
             selects.forEach(el => {
                 if (el) {
@@ -1379,6 +1395,16 @@
                             s2Selection.style.borderColor = '';
                         }
                     }
+                }
+            });
+
+            // Buka kunci input tabel baris detail
+            const tableInputs = document.querySelectorAll('#dfmeaBody input:not([type="checkbox"]), #dfmeaBody textarea, #dfmeaBody select');
+            tableInputs.forEach(el => {
+                if (!el.classList.contains('so-result') && !el.classList.contains('rpn-result') && !el.classList.contains('so-after-result') && !el.classList.contains('rpn-after-result')) {
+                    el.removeAttribute('readonly');
+                    el.classList.remove('bg-light');
+                    el.style.backgroundColor = '';
                 }
             });
 

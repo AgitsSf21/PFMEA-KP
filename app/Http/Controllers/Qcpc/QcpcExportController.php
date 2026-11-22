@@ -428,11 +428,17 @@ class QcpcExportController extends Controller
                 ], 422);
             }
 
+            $finalHeaderInfo = $headerInfo ?: self::extractQcpcHeaderMetadata([]);
+            // Dokumen baru hasil impor Excel selalu berstatus New Release murni (No Rev)
+            $finalHeaderInfo['revision'] = 'No Rev';
+            $finalHeaderInfo['revision_category'] = 'new';
+            $finalHeaderInfo['revision_description'] = 'Dokumen rilis awal (Original Release)';
+
             return response()->json([
                 'success'     => true,
                 'message'     => 'Berhasil membaca ' . count($parsedData) . ' baris data dari file Excel.',
                 'data'        => $parsedData,
-                'header_info' => $headerInfo ?: self::extractQcpcHeaderMetadata([])
+                'header_info' => $finalHeaderInfo
             ]);
         } catch (\Exception $e) {
             Log::error('QCPC Excel Import Error: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);

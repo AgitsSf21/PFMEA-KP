@@ -97,6 +97,11 @@ class DfmeaExportController extends Controller
             // Ekstraksi metadata kop sebelum baris header tabel
             $headerInfo = DfmeaController::extractHeaderMetadata($sheet, $headerRowIndex > 0 ? $headerRowIndex : 12);
 
+            // Dokumen baru hasil impor Excel selalu berstatus New Release murni (tanpa riwayat revisi warisan)
+            $headerInfo['revision'] = 'No Rev';
+            $headerInfo['revision_category'] = 'new';
+            $headerInfo['revision_description'] = 'Dokumen rilis awal (Original Release)';
+
             // Scan baris header untuk memetakan nama kolom ke index
             if ($headerRowIndex !== -1) {
                 $headerRowsToScan = [$sheet[$headerRowIndex]];
@@ -269,7 +274,7 @@ class DfmeaExportController extends Controller
                 $rpnAfter = ($sAfter > 0 && $oAfter > 0 && $dAfter > 0) ? ($sAfter * $oAfter * $dAfter) : '';
 
                 $parsedData[] = [
-                    'revision'           => $getVal('revision'),
+                    'revision'           => 'No Rev',
                     'item_function'      => $itemFunc,
                     'requirement'        => $req,
                     'failure_mode'       => $fail,

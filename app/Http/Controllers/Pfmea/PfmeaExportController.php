@@ -491,19 +491,17 @@ class PfmeaExportController extends Controller
 
             // Ekstraksi metadata kop sebelum baris header tabel
             $headerInfo = PfmeaController::extractHeaderMetadata($sheet, $headerRowIndex > 0 ? $headerRowIndex : 12);
-            if (empty($headerInfo['company_name']) && !empty($sheet[3][3])) {
-                $rawComp = trim((string)$sheet[3][3]);
-                $headerInfo['company_name'] = str_contains(strtoupper($rawComp), 'JUOKU') ? 'PT Astra Juoku Indonesia' : $rawComp;
-            }
+            $headerInfo['company_name'] = 'PT X';
             if (empty($headerInfo['customer_name']) && !empty($sheet[5][3])) {
                 $headerInfo['customer_name'] = trim((string)$sheet[5][3]);
             }
             if (empty($headerInfo['pfmea_number']) && !empty($sheet[4][26])) {
                 $headerInfo['pfmea_number'] = trim((string)$sheet[4][26]);
             }
-            if (empty($headerInfo['revision'])) {
-                $headerInfo['revision'] = !empty($sheet[5][26]) ? trim((string)$sheet[5][26]) : 'No Rev';
-            }
+            // Dokumen baru hasil impor Excel selalu berstatus New Release murni (No Rev)
+            $headerInfo['revision'] = 'No Rev';
+            $headerInfo['revision_category'] = 'new';
+            $headerInfo['revision_description'] = 'Dokumen rilis awal (Original Release)';
             if (empty($headerInfo['pfmea_start']) && !empty($sheet[4][13])) {
                 $headerInfo['pfmea_start'] = PfmeaController::parseFlexibleDate((string)$sheet[4][13]);
             }
@@ -781,10 +779,11 @@ class PfmeaExportController extends Controller
             }
 
             return response()->json([
-                'success' => true,
-                'message' => 'Berhasil membaca ' . count($parsedData) . ' baris data PFMEA dari file Excel.',
-                'header'  => $headerInfo,
-                'data'    => $parsedData
+                'success'     => true,
+                'message'     => 'Berhasil membaca ' . count($parsedData) . ' baris data PFMEA dari file Excel.',
+                'header'      => $headerInfo,
+                'header_info' => $headerInfo,
+                'data'        => $parsedData
             ]);
         } catch (\Exception $e) {
             return response()->json([

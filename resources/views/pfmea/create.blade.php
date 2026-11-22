@@ -707,42 +707,18 @@ function submitPfmeaExcelImportCreate(e) {
                 const el = document.querySelector('input[name="pfmea_revision"]');
                 if (el) el.value = h.pfmea_revision;
             }
-            if (h.revision) {
-                const el = document.querySelector('[name="revision"]');
-                if (el) {
-                    if (el.tagName === 'SELECT') {
-                        const rawVal = h.revision.trim();
-                        let matched = false;
-                        for (let opt of el.options) {
-                            if (opt.value.toLowerCase() === rawVal.toLowerCase() ||
-                                opt.value.toLowerCase().replace(/[^a-z0-9]/g, '') === rawVal.toLowerCase().replace(/[^a-z0-9]/g, '')) {
-                                el.value = opt.value;
-                                matched = true;
-                                break;
-                            }
-                        }
-                        if (!matched) {
-                            const num = parseInt(rawVal.replace(/\D/g, ''), 10);
-                            if (!isNaN(num)) {
-                                if (num === 0) {
-                                    el.value = 'No Rev';
-                                } else {
-                                    const target = 'Rev. ' + String(num).padStart(2, '0');
-                                    for (let opt of el.options) {
-                                        if (opt.value === target) {
-                                            el.value = target;
-                                            break;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        el.value = h.revision;
-                    }
-                    el.removeAttribute('readonly');
-                    el.classList.remove('bg-light');
-                }
+            // Selalu pastikan hasil import berstatus New Release murni (No Rev)
+            const el = document.querySelector('[name="revision"]');
+            if (el) {
+                $(el).val('No Rev').trigger('change');
+            }
+            const revCatEl = document.querySelector('[name="revision_category"]');
+            if (revCatEl) {
+                $(revCatEl).val('new').trigger('change');
+            }
+            const revDescEl = document.querySelector('[name="revision_description"]');
+            if (revDescEl) {
+                revDescEl.value = 'Dokumen rilis awal (Original Release)';
             }
         }
 
@@ -1115,7 +1091,9 @@ function lockPfmeaDocumentInformation() {
         document.querySelector('input[name="plant_location"]'),
         document.querySelector('input[name="model_year"]'),
         document.querySelector('input[name="subject"]'),
-        document.querySelector('input[name="process_responsibility"]')
+        document.querySelector('input[name="process_responsibility"]'),
+        document.querySelector('input[name="pfmea_revision"]'),
+        document.querySelector('textarea[name="revision_description"]')
     ];
     inputs.forEach(el => {
         if (el) {
@@ -1126,25 +1104,39 @@ function lockPfmeaDocumentInformation() {
         }
     });
 
-    // Customer select (pointer-events none agar nilai tetap terkirim saat form submit)
-    const customerSelect = document.getElementById('customer_name');
-    if (customerSelect) {
-        customerSelect.style.pointerEvents = 'none';
-        customerSelect.style.backgroundColor = '#f1f5f9';
-        customerSelect.style.cursor = 'not-allowed';
-        customerSelect.setAttribute('tabindex', '-1');
+    // Selects to lock (pointer-events none agar nilai tetap terkirim saat form submit)
+    const selects = [
+        document.getElementById('customer_name'),
+        document.getElementById('select_revision_pfmea'),
+        document.querySelector('select[name="revision_category"]')
+    ];
+    selects.forEach(el => {
+        if (el) {
+            el.style.pointerEvents = 'none';
+            el.style.backgroundColor = '#f1f5f9';
+            el.style.cursor = 'not-allowed';
+            el.setAttribute('tabindex', '-1');
 
-        const s2 = customerSelect.nextElementSibling;
-        if (s2 && s2.classList.contains('select2-container')) {
-            s2.style.pointerEvents = 'none';
-            s2.style.cursor = 'not-allowed';
-            const s2Selection = s2.querySelector('.select2-selection');
-            if (s2Selection) {
-                s2Selection.style.backgroundColor = '#f1f5f9';
-                s2Selection.style.borderColor = '#cbd5e1';
+            const s2 = el.nextElementSibling;
+            if (s2 && s2.classList.contains('select2-container')) {
+                s2.style.pointerEvents = 'none';
+                s2.style.cursor = 'not-allowed';
+                const s2Selection = s2.querySelector('.select2-selection');
+                if (s2Selection) {
+                    s2Selection.style.backgroundColor = '#f1f5f9';
+                    s2Selection.style.borderColor = '#cbd5e1';
+                }
             }
         }
-    }
+    });
+
+    // Kunci seluruh input dan textarea di tabel baris proses PFMEA
+    const tableInputs = document.querySelectorAll('#pfmea-table-body input:not([type="checkbox"]), #pfmea-table-body textarea, #pfmea-table-body select');
+    tableInputs.forEach(el => {
+        el.setAttribute('readonly', 'readonly');
+        el.classList.add('bg-light');
+        el.style.backgroundColor = '#f8fafc';
+    });
 
     const badge = document.getElementById('pfmeaImportLockBadge');
     if (badge) badge.style.display = 'inline-flex';
@@ -1165,7 +1157,9 @@ function unlockPfmeaDocumentInformation() {
         document.querySelector('input[name="plant_location"]'),
         document.querySelector('input[name="model_year"]'),
         document.querySelector('input[name="subject"]'),
-        document.querySelector('input[name="process_responsibility"]')
+        document.querySelector('input[name="process_responsibility"]'),
+        document.querySelector('input[name="pfmea_revision"]'),
+        document.querySelector('textarea[name="revision_description"]')
     ];
     inputs.forEach(el => {
         if (el) {
@@ -1176,24 +1170,40 @@ function unlockPfmeaDocumentInformation() {
         }
     });
 
-    const customerSelect = document.getElementById('customer_name');
-    if (customerSelect) {
-        customerSelect.style.pointerEvents = '';
-        customerSelect.style.backgroundColor = '';
-        customerSelect.style.cursor = '';
-        customerSelect.removeAttribute('tabindex');
+    const selects = [
+        document.getElementById('customer_name'),
+        document.getElementById('select_revision_pfmea'),
+        document.querySelector('select[name="revision_category"]')
+    ];
+    selects.forEach(el => {
+        if (el) {
+            el.style.pointerEvents = '';
+            el.style.backgroundColor = '';
+            el.style.cursor = '';
+            el.removeAttribute('tabindex');
 
-        const s2 = customerSelect.nextElementSibling;
-        if (s2 && s2.classList.contains('select2-container')) {
-            s2.style.pointerEvents = '';
-            s2.style.cursor = '';
-            const s2Selection = s2.querySelector('.select2-selection');
-            if (s2Selection) {
-                s2Selection.style.backgroundColor = '';
-                s2Selection.style.borderColor = '';
+            const s2 = el.nextElementSibling;
+            if (s2 && s2.classList.contains('select2-container')) {
+                s2.style.pointerEvents = '';
+                s2.style.cursor = '';
+                const s2Selection = s2.querySelector('.select2-selection');
+                if (s2Selection) {
+                    s2Selection.style.backgroundColor = '';
+                    s2Selection.style.borderColor = '';
+                }
             }
         }
-    }
+    });
+
+    // Buka kunci input tabel baris proses PFMEA
+    const tableInputs = document.querySelectorAll('#pfmea-table-body input:not([type="checkbox"]), #pfmea-table-body textarea, #pfmea-table-body select');
+    tableInputs.forEach(el => {
+        if (!el.classList.contains('so-result') && !el.classList.contains('rpn-result') && !el.classList.contains('so-after-result') && !el.classList.contains('rpn-after-result')) {
+            el.removeAttribute('readonly');
+            el.classList.remove('bg-light');
+            el.style.backgroundColor = '';
+        }
+    });
 
     const badge = document.getElementById('pfmeaImportLockBadge');
     if (badge) badge.style.display = 'none';

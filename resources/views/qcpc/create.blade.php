@@ -1074,20 +1074,18 @@ function submitQcpcExcelImportCreate(e) {
                 const revDateEl = document.querySelector('input[name="revision_date"]');
                 if (revDateEl) revDateEl.value = h.publish_date;
             }
-            if (h.revision) {
-                const revSelect = document.querySelector('select[name="revision"]');
-                if (revSelect) {
-                    for (let opt of revSelect.options) {
-                        if (opt.value.toLowerCase() === h.revision.toLowerCase() || 
-                            opt.text.toLowerCase().includes(h.revision.toLowerCase())) {
-                            revSelect.value = opt.value;
-                            if (typeof $ !== 'undefined' && $(revSelect).data('select2')) {
-                                $(revSelect).trigger('change');
-                            }
-                            break;
-                        }
-                    }
-                }
+            // Selalu pastikan hasil import berstatus New Release murni (No Rev)
+            const revSelect = document.querySelector('select[name="revision"]');
+            if (revSelect) {
+                $(revSelect).val('No Rev').trigger('change');
+            }
+            const revCatSelect = document.querySelector('select[name="revision_category"]');
+            if (revCatSelect) {
+                $(revCatSelect).val('new').trigger('change');
+            }
+            const revDescText = document.querySelector('textarea[name="revision_description"]');
+            if (revDescText) {
+                revDescText.value = 'Dokumen rilis awal (Original Release)';
             }
         }
 
@@ -1232,7 +1230,9 @@ function lockQcpcDocumentInformation() {
         document.getElementById('document_number'),
         document.getElementById('publish_date'),
         document.querySelector('input[name="responsible_engineer"]'),
-        document.getElementById('part_number_input')
+        document.getElementById('part_number_input'),
+        document.querySelector('input[name="revision_date"]'),
+        document.querySelector('textarea[name="revision_description"]')
     ];
     inputs.forEach(el => {
         if (el) {
@@ -1247,7 +1247,9 @@ function lockQcpcDocumentInformation() {
     const selects = [
         document.getElementById('customer_name'),
         document.getElementById('model_select'),
-        document.getElementById('part_name_select')
+        document.getElementById('part_name_select'),
+        document.getElementById('select_revision_qcpc'),
+        document.querySelector('select[name="revision_category"]')
     ];
     selects.forEach(el => {
         if (el) {
@@ -1269,6 +1271,14 @@ function lockQcpcDocumentInformation() {
         }
     });
 
+    // Kunci seluruh input dan textarea di tabel baris parameter QCPC
+    const tableInputs = document.querySelectorAll('#qcpcTableBody input:not([type="checkbox"]), #qcpcTableBody textarea, #qcpcTableBody select');
+    tableInputs.forEach(el => {
+        el.setAttribute('readonly', 'readonly');
+        el.classList.add('bg-light');
+        el.style.backgroundColor = '#f8fafc';
+    });
+
     const badge = document.getElementById('qcpcImportLockBadge');
     if (badge) badge.style.display = 'inline-flex';
 
@@ -1285,7 +1295,9 @@ function unlockQcpcDocumentInformation() {
     const inputs = [
         document.getElementById('document_number'),
         document.getElementById('publish_date'),
-        document.querySelector('input[name="responsible_engineer"]')
+        document.querySelector('input[name="responsible_engineer"]'),
+        document.querySelector('input[name="revision_date"]'),
+        document.querySelector('textarea[name="revision_description"]')
     ];
     inputs.forEach(el => {
         if (el) {
@@ -1299,7 +1311,9 @@ function unlockQcpcDocumentInformation() {
     const selects = [
         document.getElementById('customer_name'),
         document.getElementById('model_select'),
-        document.getElementById('part_name_select')
+        document.getElementById('part_name_select'),
+        document.getElementById('select_revision_qcpc'),
+        document.querySelector('select[name="revision_category"]')
     ];
     selects.forEach(el => {
         if (el) {
@@ -1319,6 +1333,14 @@ function unlockQcpcDocumentInformation() {
                 }
             }
         }
+    });
+
+    // Buka kunci input tabel baris parameter QCPC
+    const tableInputs = document.querySelectorAll('#qcpcTableBody input:not([type="checkbox"]), #qcpcTableBody textarea, #qcpcTableBody select');
+    tableInputs.forEach(el => {
+        el.removeAttribute('readonly');
+        el.classList.remove('bg-light');
+        el.style.backgroundColor = '';
     });
 
     const badge = document.getElementById('qcpcImportLockBadge');
