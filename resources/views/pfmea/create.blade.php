@@ -130,7 +130,7 @@
                     <div class="mb-2">
                         <label class="form-label">Process Responsibility <span class="text-danger">*</span></label>
                         <input type="text" name="process_responsibility" class="form-control form-control-sm @error('process_responsibility') is-invalid @enderror"
-                               value="{{ old('process_responsibility', 'Hadiid Putra Lokananta') }}" placeholder="Enter responsibility" required>
+                               value="{{ old('process_responsibility', 'Fajar Pratama') }}" placeholder="Enter responsibility" required>
                         @error('process_responsibility')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

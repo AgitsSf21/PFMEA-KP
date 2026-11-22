@@ -44,10 +44,10 @@ class PfmeaService
             $revCategory = $dto->headerData['revision_category'] ?? 'new';
 
             $creatorId = ($user && $user->id !== 1) ? $user->id : (function () use ($user) {
-                $hadid = User::where('username', 'hadiid.p')
-                    ->orWhere('email', 'hadiid.lokananta@astra-juoku.com')
+                $creator = User::where('username', 'creator_pfmea')
+                    ->orWhere('username', 'hadiid.p')
                     ->first();
-                return $hadid ? $hadid->id : ($user?->id ?? (auth()->id() ?? 1));
+                return $creator ? $creator->id : ($user?->id ?? (auth()->id() ?? 1));
             })();
 
             $headerPayload = array_merge($dto->headerData, [
@@ -56,7 +56,7 @@ class PfmeaService
                 'revision_description'   => $dto->headerData['revision_description'] ?? $defaultPfmeaDesc,
                 'revision_category'      => $revCategory,
                 'cross_functional'       => $dto->headerData['cross_functional'] ?? 'PCE, QA, NPD, Produksi, PPIC',
-                'process_responsibility' => $dto->headerData['process_responsibility'] ?? 'Hadiid Putra Lokananta',
+                'process_responsibility' => $dto->headerData['process_responsibility'] ?? 'Fajar Pratama',
                 'status'                 => 'Waiting',
                 'created_by'             => $creatorId,
             ]);
@@ -70,7 +70,7 @@ class PfmeaService
                 'revision'          => $revision,
                 'description'       => $dto->headerData['revision_description'] ?? $defaultPfmeaDesc,
                 'revision_category' => $revCategory,
-                'engineer'          => $dto->headerData['process_responsibility'] ?? 'Hadiid Putra Lokananta',
+                'engineer'          => $dto->headerData['process_responsibility'] ?? 'Fajar Pratama',
                 'revision_date'     => $dto->headerData['pfmea_revision'] ?? ($dto->headerData['pfmea_start'] ?? date('Y-m-d')),
                 'is_processed'      => $isNoRev,
             ]);

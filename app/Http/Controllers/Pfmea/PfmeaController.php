@@ -67,8 +67,10 @@ class PfmeaController extends Controller
             return true;
         }
 
-        // Pembuat resmi dokumen PFMEA: Mas Hadid (hadiid.p)
-        return $user->username === 'hadiid.p' || str_contains(strtolower($user->name ?? ''), 'hadiid');
+        // Pembuat resmi dokumen PFMEA: Creator PFMEA (Fajar Pratama) / Mas Hadid
+        return in_array($user->username, ['creator_pfmea', 'hadiid.p'], true) ||
+            str_contains(strtolower($user->name ?? ''), 'fajar') ||
+            str_contains(strtolower($user->name ?? ''), 'hadiid');
     }
 
     /**
@@ -127,6 +129,7 @@ class PfmeaController extends Controller
         }
 
         $authorizedNames = [
+            'fajar pratama',
             'hadiid putra lokananta',
             'dedy sukma saputra',
             'jakaria',
@@ -179,8 +182,10 @@ class PfmeaController extends Controller
             return true;
         }
 
-        // Pembuat resmi Mas Hadid
-        if ($user->username === 'hadiid.p' || str_contains(strtolower($user->name ?? ''), 'hadiid')) {
+        // Pembuat resmi Fajar Pratama / Mas Hadid
+        if (in_array($user->username, ['creator_pfmea', 'hadiid.p'], true) ||
+            str_contains(strtolower($user->name ?? ''), 'fajar') ||
+            str_contains(strtolower($user->name ?? ''), 'hadiid')) {
             return true;
         }
 
@@ -224,8 +229,10 @@ class PfmeaController extends Controller
             return true;
         }
 
-        // Pembuat resmi Mas Hadid
-        if ($user->username === 'hadiid.p' || str_contains(strtolower($user->name ?? ''), 'hadiid')) {
+        // Pembuat resmi Fajar Pratama / Mas Hadid
+        if (in_array($user->username, ['creator_pfmea', 'hadiid.p'], true) ||
+            str_contains(strtolower($user->name ?? ''), 'fajar') ||
+            str_contains(strtolower($user->name ?? ''), 'hadiid')) {
             return true;
         }
 
@@ -500,7 +507,8 @@ class PfmeaController extends Controller
         $canEditRow = false;
         if ($authUser && $canEdit) {
             $isAuthorizedRole = (
-                $authUser->username === 'hadiid.p' ||
+                in_array($authUser->username, ['creator_pfmea', 'hadiid.p'], true) ||
+                str_contains(strtolower($authUser->name ?? ''), 'fajar') ||
                 str_contains(strtolower($authUser->name ?? ''), 'hadiid') ||
                 $doc->created_by == $authUser->id ||
                 in_array($authUser->username, ['ajisatu', 'admin'], true) ||

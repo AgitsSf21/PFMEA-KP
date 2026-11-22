@@ -440,7 +440,7 @@
         <tbody>
             <tr>
                 <td style="text-align: center;">
-                    <div style="font-weight: bold; color: #0f172a; font-size: 5.5pt; text-align: center;">{{ $doc->process_responsibility ?? ($doc->creator->name ?? 'Hadiid Putra Lokananta') }}</div>
+                    <div style="font-weight: bold; color: #0f172a; font-size: 5.5pt; text-align: center;">{{ $doc->process_responsibility ?? ($doc->creator->name ?? 'Fajar Pratama') }}</div>
                     <div style="color: #64748b; font-size: 4.8pt; text-align: center;">Production Engineering</div>
                     <div style="margin-top: 2px; color: #166534; font-weight: bold; font-size: 5pt; text-align: center;"><span class="sign-icon">&#10003;</span> SUBMITTED</div>
                     <div style="font-size: 4.5pt; color: #94a3b8; text-align: center;">{{ $doc->created_at ? $doc->created_at->format('d M Y H:i') : '-' }}</div>

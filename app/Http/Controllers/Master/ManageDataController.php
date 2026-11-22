@@ -29,9 +29,9 @@ class ManageDataController extends Controller
 
             if (!self::canUserAccessManageData(auth()->user())) {
                 if ($request->expectsJson() || $request->ajax()) {
-                    return response()->json(['message' => 'Akses Ditolak: Menu Manage Data hanya dapat diakses oleh Mila, Hadiid, atau Administrator.'], 403);
+                    return response()->json(['message' => 'Akses Ditolak: Menu Manage Data hanya dapat diakses oleh Administrator.'], 403);
                 }
-                return redirect()->route('home.dashboard')->with('error', 'Akses Ditolak: Menu Manage Data hanya dapat diakses oleh Mila, Hadiid, atau Administrator.');
+                return redirect()->route('home.dashboard')->with('error', 'Akses Ditolak: Menu Manage Data hanya dapat diakses oleh Administrator.');
             }
 
             return $next($request);
@@ -69,12 +69,13 @@ class ManageDataController extends Controller
             return true;
         }
 
-        // Khusus Mila & Mas Hadiid
+        // Khusus Mila & PIC PFMEA
         $username = strtolower($user->username ?? '');
         $name = strtolower($user->name ?? '');
 
-        if (in_array($username, ['mila.r', 'hadiid.p'], true) ||
+        if (in_array($username, ['mila.r', 'creator_pfmea', 'hadiid.p'], true) ||
             str_contains($name, 'mila') ||
+            str_contains($name, 'fajar') ||
             str_contains($name, 'hadiid')) {
             return true;
         }

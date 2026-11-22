@@ -91,9 +91,9 @@ class DocumentChangeNotificationService
         $extraUserIds = [];
 
         // Pemetaan PIC & Checker untuk masing-masing modul
-        $dfmeaCheckerUsernames = ['ridwan.m', 'antony'];
-        $pfmeaPicUsernames     = ['hadiid.p', 'dedy.s', 'irfina.f'];
-        $qcpcPicUsernames      = ['ghradika.a', 'm.andika', 'teguh.n', 'agung.b'];
+        $dfmeaCheckerUsernames = ['creator_dfmea', 'approver_dfmea_spv', 'approver_dfmea_dept', 'ridwan.m', 'antony'];
+        $pfmeaPicUsernames     = ['creator_pfmea', 'approver1', 'hadiid.p', 'dedy.s', 'irfina.f'];
+        $qcpcPicUsernames      = ['creator_qcpc', 'ghradika.a', 'm.andika', 'teguh.n', 'agung.b'];
 
         if ($portalType === 'DFMEA') {
             // DFMEA Berubah -> Kirim ke Tim PFMEA + Tim QCPC + Tim DFMEA

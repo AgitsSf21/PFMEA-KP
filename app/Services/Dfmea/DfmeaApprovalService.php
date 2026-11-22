@@ -90,16 +90,10 @@ class DfmeaApprovalService
                 }
 
                 // Notifikasi email ke pembuat dokumen di portal selanjutnya (PFMEA)
-                // Di production/dev: dikirimkan khusus ke Mas Hadiid Putra Lokananta (hadiid.p)
-                if (app()->environment('testing')) {
-                    $pfmeaRecipient = User::role('request_pfmea')->latest('id')->first()
-                        ?? User::where('username', 'hadiid.p')->first();
-                } else {
-                    $pfmeaRecipient = User::where('username', 'hadiid.p')
-                        ->orWhere('email', 'hadiid.lokananta@astra-juoku.com')
-                        ->first()
-                        ?? User::role('request_pfmea')->where('email', 'not like', '%@example.%')->first();
-                }
+                // Disimulasikan ke user creator_pfmea (Fajar Pratama) / role request_pfmea
+                $pfmeaRecipient = User::where('username', 'creator_pfmea')->first()
+                    ?? User::role('request_pfmea')->latest('id')->first()
+                    ?? User::where('username', 'hadiid.p')->first();
 
                 if ($pfmeaRecipient && $pfmeaRecipient->email) {
                     $this->executeSafely(function () use ($dfmea, $pfmeaRecipient): void {

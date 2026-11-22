@@ -152,7 +152,7 @@
         in_array($authUser->username, ['ajisatu', 'admin'], true) ||
         $doc->created_by == $authUser->id ||
         $authUser->hasRole('request_pfmea') ||
-        (empty($doc->created_by) && ($authUser->username === 'hadiid.p' || str_contains(strtolower($authUser->name ?? ''), 'hadiid')))
+        (empty($doc->created_by) && (in_array($authUser->username, ['creator_pfmea', 'hadiid.p'], true) || str_contains(strtolower($authUser->name ?? ''), 'fajar') || str_contains(strtolower($authUser->name ?? ''), 'hadiid')))
     );
     $isUnderRevision = $doc->isUnderRevision();
     $isCreator = $authUser && ($doc->created_by == $authUser->id);

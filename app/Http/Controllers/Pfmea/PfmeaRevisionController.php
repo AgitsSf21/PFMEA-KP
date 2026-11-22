@@ -34,7 +34,7 @@ class PfmeaRevisionController extends Controller
 
         return $header->created_by == $user->id ||
             $user->hasRole('request_pfmea') ||
-            (empty($header->created_by) && ($user->username === 'hadiid.p' || str_contains(strtolower($user->name ?? ''), 'hadiid')));
+            (empty($header->created_by) && (in_array($user->username, ['creator_pfmea', 'hadiid.p'], true) || str_contains(strtolower($user->name ?? ''), 'fajar') || str_contains(strtolower($user->name ?? ''), 'hadiid')));
     }
 
     /**

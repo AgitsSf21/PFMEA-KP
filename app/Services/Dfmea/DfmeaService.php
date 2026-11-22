@@ -418,16 +418,15 @@ class DfmeaService
             return;
         }
 
-        $hadid = User::where('username', 'hadiid.p')
-            ->orWhere('email', 'hadiid.lokananta@astra-juoku.com')
-            ->orWhere('name', 'like', '%Hadiid%')
-            ->first();
-        $creatorId   = $hadid ? $hadid->id : (auth()->id() ?? 1);
-        $processResp = $hadid ? $hadid->name : ($dfmea->responsible_engineer ?: (auth()->user()?->name ?? 'Hadiid Putra Lokananta'));
+        $pfmeaCreator = User::where('username', 'creator_pfmea')->first()
+            ?? User::role('request_pfmea')->latest('id')->first()
+            ?? User::where('username', 'hadiid.p')->first();
+        $creatorId   = $pfmeaCreator ? $pfmeaCreator->id : (auth()->id() ?? 1);
+        $processResp = $pfmeaCreator ? $pfmeaCreator->name : ($dfmea->responsible_engineer ?: (auth()->user()?->name ?? 'Fajar Pratama'));
 
         $pfmeaHeader = PfmeaHeader::create([
             'dfmea_header_id'        => $dfmea->id,
-            'company_name'           => 'PT Astra Juoku Indonesia',
+            'company_name'           => 'PT X',
             'plant_location'         => 'Karawang Plant',
             'customer_name'          => $dfmea->customer_name ?: '-',
             'model_year'             => $dfmea->model ?: '-',
