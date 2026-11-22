@@ -93,6 +93,7 @@ class QcpcController extends Controller
             'model', 'line', 'revision', 'approval_status', 'created_by'
         ])->with([
             'revisionHistories:id,qcpc_header_id,revision,is_processed,description,engineer,revision_date,revision_category',
+            'approvals:id,qcpc_header_id,user_id,status,step',
         ])->orderBy('id', 'asc')->get();
 
         $masterCustomers = MasterCustomer::active()->orderBy('name')->get();

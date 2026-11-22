@@ -125,18 +125,22 @@
 
     @php
         $authUser = auth()->user();
+        $isAdmin = !empty($authUser) && ($authUser->hasRole('admin') || $authUser->hasRole('Admin') || in_array($authUser->username, ['ajisatu', 'admin'], true));
+        $isApproverOfDoc = false;
+        if (!empty($authUser) && !empty($doc->approvals)) {
+            $isApproverOfDoc = $doc->approvals->contains(fn($a) => (int)$a->user_id === (int)$authUser->id);
+        }
+
         $isDfmeaAuthorized = $authUser && \App\Http\Controllers\Dfmea\DfmeaController::canUserManageDfmea($authUser);
-        $canManageRevision = $authUser && (
-            $authUser->hasRole('admin') ||
-            $authUser->hasRole('Admin') ||
-            in_array($authUser->username, ['ajisatu', 'admin'], true) ||
+        $canManageRevision = (!$isApproverOfDoc || $isAdmin) && $authUser && (
+            $isAdmin ||
             $doc->created_by == $authUser->id ||
             $authUser->hasRole('request_dfmea') ||
             (empty($doc->created_by) && in_array($authUser->username, ['ridwan.m', 'yohanes.y', 'andreas.a', 'andaru.d', 'hafizh.s'], true))
         );
         $isUnderRevision = $doc->isUnderRevision();
         $isCreator = $authUser && ($doc->created_by == $authUser->id);
-        $isPortalCreator = $canManageRevision || \App\Http\Controllers\Dfmea\DfmeaController::canUserExportExcel($authUser, $doc) || $isCreator;
+        $isPortalCreator = (!$isApproverOfDoc || $isAdmin) && ($canManageRevision || \App\Http\Controllers\Dfmea\DfmeaController::canUserExportExcel($authUser, $doc) || $isCreator);
         $isFullApproved = ($doc->approval_status === 'approved') || (bool)($doc->is_completed ?? false);
     @endphp
 

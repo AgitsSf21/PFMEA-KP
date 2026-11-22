@@ -131,6 +131,21 @@ class QcpcService
             return true;
         }
 
+        // Segregation of Duties (SOD): Approver dokumen dilarang download format Excel mentah
+        if ($doc) {
+            $isApproverOfDoc = false;
+            if ($doc->relationLoaded('approvals')) {
+                $isApproverOfDoc = $doc->approvals->contains(fn($a) => (int)$a->user_id === (int)$user->id);
+            } else {
+                $isApproverOfDoc = \App\Models\QcpcApproval::where('qcpc_header_id', $doc->id)
+                    ->where('user_id', $user->id)
+                    ->exists();
+            }
+            if ($isApproverOfDoc) {
+                return false;
+            }
+        }
+
         // Role pembuat QCPC
         if ($user->hasRole('request_qcpc') || $user->hasRole('request_pfmea')) {
             return true;
@@ -169,6 +184,21 @@ class QcpcService
         // Admin selalu diizinkan
         if ($user->hasRole('admin') || $user->hasRole('Admin') || in_array($user->username, ['ajisatu', 'admin'], true)) {
             return true;
+        }
+
+        // Segregation of Duties (SOD): Approver dokumen dilarang mengedit / menghapus dokumen
+        if ($doc) {
+            $isApproverOfDoc = false;
+            if ($doc->relationLoaded('approvals')) {
+                $isApproverOfDoc = $doc->approvals->contains(fn($a) => (int)$a->user_id === (int)$user->id);
+            } else {
+                $isApproverOfDoc = \App\Models\QcpcApproval::where('qcpc_header_id', $doc->id)
+                    ->where('user_id', $user->id)
+                    ->exists();
+            }
+            if ($isApproverOfDoc) {
+                return false;
+            }
         }
 
         // Role pembuat QCPC

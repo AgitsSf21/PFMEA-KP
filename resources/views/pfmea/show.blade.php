@@ -145,18 +145,22 @@
 
 @php
     $authUser = auth()->user();
+    $isAdmin = !empty($authUser) && ($authUser->hasRole('admin') || $authUser->hasRole('Admin') || in_array($authUser->username, ['ajisatu', 'admin'], true));
+    $isApproverOfDoc = false;
+    if (!empty($authUser) && !empty($doc->pfmeaApprovals)) {
+        $isApproverOfDoc = $doc->pfmeaApprovals->contains(fn($a) => (int)$a->user_id === (int)$authUser->id);
+    }
+
     $canManage = $canManage ?? \App\Http\Controllers\Pfmea\PfmeaController::canUserManagePfmea($authUser, false, $doc);
-    $canManageRevision = $authUser && (
-        $authUser->hasRole('admin') ||
-        $authUser->hasRole('Admin') ||
-        in_array($authUser->username, ['ajisatu', 'admin'], true) ||
+    $canManageRevision = (!$isApproverOfDoc || $isAdmin) && $authUser && (
+        $isAdmin ||
         $doc->created_by == $authUser->id ||
         $authUser->hasRole('request_pfmea') ||
         (empty($doc->created_by) && (in_array($authUser->username, ['creator_pfmea', 'hadiid.p'], true) || str_contains(strtolower($authUser->name ?? ''), 'fajar') || str_contains(strtolower($authUser->name ?? ''), 'hadiid')))
     );
     $isUnderRevision = $doc->isUnderRevision();
     $isCreator = $authUser && ($doc->created_by == $authUser->id);
-    $isPortalCreator = $canManageRevision || \App\Http\Controllers\Pfmea\PfmeaController::canUserExportExcel($authUser, $doc) || $isCreator;
+    $isPortalCreator = (!$isApproverOfDoc || $isAdmin) && ($canManageRevision || \App\Http\Controllers\Pfmea\PfmeaController::canUserExportExcel($authUser, $doc) || $isCreator);
     $isFullApproved = ($doc->approval_status === 'approved') || (bool)($doc->is_completed ?? false);
 @endphp
 

@@ -232,10 +232,17 @@
                             <tbody style="font-size: 13px;">
                                 @forelse($documents as $index => $doc)
                                     @php
+                                        $authUser = auth()->user();
+                                        $isAdmin = !empty($authUser) && ($authUser->hasRole('admin') || $authUser->hasRole('Admin') || in_array($authUser->username, ['ajisatu', 'admin'], true));
+                                        $isApproverOfDoc = false;
+                                        if (!empty($currentUserId) && !empty($doc->approvals)) {
+                                            $isApproverOfDoc = $doc->approvals->contains(fn($a) => (int)$a->user_id === (int)$currentUserId);
+                                        }
+
                                         $isCreator = (bool)($currentUserId && $doc->created_by == $currentUserId);
-                                        $isPortalCreator = ($canCreate ?? false) || ($canExportExcelGeneral ?? false) || $isCreator;
-                                        $canEditDoc = ($canEditGeneral ?? false) || $isCreator;
-                                        $canExportExcelDoc = ($canExportExcelGeneral ?? false) || $isCreator;
+                                        $isPortalCreator = (($canCreate ?? false) || ($canExportExcelGeneral ?? false) || $isCreator) && (!$isApproverOfDoc || $isAdmin);
+                                        $canEditDoc = (($canEditGeneral ?? false) || $isCreator) && (!$isApproverOfDoc || $isAdmin);
+                                        $canExportExcelDoc = (($canExportExcelGeneral ?? false) || $isCreator) && (!$isApproverOfDoc || $isAdmin);
                                         $isFullApproved = ($doc->approval_status === 'approved') || (bool)($doc->is_completed ?? false);
 
                                         $appStatus = $doc->approval_status ?? 'pending';
