@@ -20,9 +20,6 @@
                     <i class="fa fa-lock me-1"></i> Read-only (Imported from Excel)
                 </span>
             </div>
-            <button type="button" id="btnTogglePfmeaDocLock" class="btn btn-xs btn-outline-secondary" onclick="togglePfmeaDocInfoLock()" style="font-size: 11px; display: none; padding: 2px 8px; border-radius: 4px;">
-                <i class="fa fa-unlock me-1"></i> Buka Kunci Edit
-            </button>
         </div>
 
         <div class="card-body">
@@ -1140,86 +1137,6 @@ function lockPfmeaDocumentInformation() {
 
     const badge = document.getElementById('pfmeaImportLockBadge');
     if (badge) badge.style.display = 'inline-flex';
-
-    const btnToggle = document.getElementById('btnTogglePfmeaDocLock');
-    if (btnToggle) {
-        btnToggle.style.display = 'inline-block';
-        btnToggle.innerHTML = '<i class="fa fa-unlock me-1"></i> Buka Kunci Edit';
-    }
-}
-
-function unlockPfmeaDocumentInformation() {
-    isPfmeaDocInfoLocked = false;
-
-    const inputs = [
-        document.getElementById('pfmea_number'),
-        document.getElementById('pfmea_start'),
-        document.querySelector('input[name="plant_location"]'),
-        document.querySelector('input[name="model_year"]'),
-        document.querySelector('input[name="subject"]'),
-        document.querySelector('input[name="process_responsibility"]'),
-        document.querySelector('input[name="pfmea_revision"]'),
-        document.querySelector('textarea[name="revision_description"]')
-    ];
-    inputs.forEach(el => {
-        if (el) {
-            el.removeAttribute('readonly');
-            el.classList.remove('bg-light');
-            el.style.backgroundColor = '';
-            el.style.cursor = '';
-        }
-    });
-
-    const selects = [
-        document.getElementById('customer_name'),
-        document.getElementById('select_revision_pfmea'),
-        document.querySelector('select[name="revision_category"]')
-    ];
-    selects.forEach(el => {
-        if (el) {
-            el.style.pointerEvents = '';
-            el.style.backgroundColor = '';
-            el.style.cursor = '';
-            el.removeAttribute('tabindex');
-
-            const s2 = el.nextElementSibling;
-            if (s2 && s2.classList.contains('select2-container')) {
-                s2.style.pointerEvents = '';
-                s2.style.cursor = '';
-                const s2Selection = s2.querySelector('.select2-selection');
-                if (s2Selection) {
-                    s2Selection.style.backgroundColor = '';
-                    s2Selection.style.borderColor = '';
-                }
-            }
-        }
-    });
-
-    // Buka kunci input tabel baris proses PFMEA
-    const tableInputs = document.querySelectorAll('#pfmea-table-body input:not([type="checkbox"]), #pfmea-table-body textarea, #pfmea-table-body select');
-    tableInputs.forEach(el => {
-        if (!el.classList.contains('so-result') && !el.classList.contains('rpn-result') && !el.classList.contains('so-after-result') && !el.classList.contains('rpn-after-result')) {
-            el.removeAttribute('readonly');
-            el.classList.remove('bg-light');
-            el.style.backgroundColor = '';
-        }
-    });
-
-    const badge = document.getElementById('pfmeaImportLockBadge');
-    if (badge) badge.style.display = 'none';
-
-    const btnToggle = document.getElementById('btnTogglePfmeaDocLock');
-    if (btnToggle) {
-        btnToggle.innerHTML = '<i class="fa fa-lock me-1"></i> Kunci Info';
-    }
-}
-
-function togglePfmeaDocInfoLock() {
-    if (isPfmeaDocInfoLocked) {
-        unlockPfmeaDocumentInformation();
-    } else {
-        lockPfmeaDocumentInformation();
-    }
 }
 
 // document.getElementById('pfmea_start')?.addEventListener('change', fetchAutoPfmeaDocNumber);

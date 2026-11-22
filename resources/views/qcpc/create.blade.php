@@ -17,9 +17,6 @@
                     <i class="fa fa-lock me-1"></i> Read-only (Imported from Excel)
                 </span>
             </div>
-            <button type="button" id="btnToggleQcpcDocLock" class="btn btn-xs btn-outline-secondary" onclick="toggleQcpcDocInfoLock()" style="font-size: 11px; display: none; padding: 2px 8px; border-radius: 4px;">
-                <i class="fa fa-unlock me-1"></i> Edit Info
-            </button>
         </div>
 
         <div class="card-body">
@@ -1281,83 +1278,6 @@ function lockQcpcDocumentInformation() {
 
     const badge = document.getElementById('qcpcImportLockBadge');
     if (badge) badge.style.display = 'inline-flex';
-
-    const btnToggle = document.getElementById('btnToggleQcpcDocLock');
-    if (btnToggle) {
-        btnToggle.style.display = 'inline-block';
-        btnToggle.innerHTML = '<i class="fa fa-unlock me-1"></i> Buka Kunci Edit';
-    }
-}
-
-function unlockQcpcDocumentInformation() {
-    isQcpcDocInfoLocked = false;
-
-    const inputs = [
-        document.getElementById('document_number'),
-        document.getElementById('publish_date'),
-        document.querySelector('input[name="responsible_engineer"]'),
-        document.querySelector('input[name="revision_date"]'),
-        document.querySelector('textarea[name="revision_description"]')
-    ];
-    inputs.forEach(el => {
-        if (el) {
-            el.removeAttribute('readonly');
-            el.classList.remove('bg-light');
-            el.style.backgroundColor = '';
-            el.style.cursor = '';
-        }
-    });
-
-    const selects = [
-        document.getElementById('customer_name'),
-        document.getElementById('model_select'),
-        document.getElementById('part_name_select'),
-        document.getElementById('select_revision_qcpc'),
-        document.querySelector('select[name="revision_category"]')
-    ];
-    selects.forEach(el => {
-        if (el) {
-            el.style.pointerEvents = '';
-            el.style.backgroundColor = '';
-            el.style.cursor = '';
-            el.removeAttribute('tabindex');
-
-            const s2 = el.nextElementSibling;
-            if (s2 && s2.classList.contains('select2-container')) {
-                s2.style.pointerEvents = '';
-                s2.style.cursor = '';
-                const s2Selection = s2.querySelector('.select2-selection');
-                if (s2Selection) {
-                    s2Selection.style.backgroundColor = '';
-                    s2Selection.style.borderColor = '';
-                }
-            }
-        }
-    });
-
-    // Buka kunci input tabel baris parameter QCPC
-    const tableInputs = document.querySelectorAll('#qcpcTableBody input:not([type="checkbox"]), #qcpcTableBody textarea, #qcpcTableBody select');
-    tableInputs.forEach(el => {
-        el.removeAttribute('readonly');
-        el.classList.remove('bg-light');
-        el.style.backgroundColor = '';
-    });
-
-    const badge = document.getElementById('qcpcImportLockBadge');
-    if (badge) badge.style.display = 'none';
-
-    const btnToggle = document.getElementById('btnToggleQcpcDocLock');
-    if (btnToggle) {
-        btnToggle.innerHTML = '<i class="fa fa-lock me-1"></i> Kunci Info';
-    }
-}
-
-function toggleQcpcDocInfoLock() {
-    if (isQcpcDocInfoLocked) {
-        unlockQcpcDocumentInformation();
-    } else {
-        lockQcpcDocumentInformation();
-    }
 }
 
 // document.getElementById('publish_date')?.addEventListener('change', function() {

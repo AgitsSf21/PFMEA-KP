@@ -17,9 +17,6 @@
                         <i class="fa fa-lock me-1"></i> Read-only (Imported from Excel)
                     </span>
                 </div>
-                <button type="button" id="btnToggleDocLock" class="btn btn-xs btn-outline-secondary" onclick="toggleDocInfoLock()" style="font-size: 11px; display: none; padding: 2px 8px; border-radius: 4px;">
-                    <i class="fa fa-unlock me-1"></i> Edit Info
-                </button>
             </div>
 
             <div class="card-body">
@@ -1339,91 +1336,9 @@
                 el.style.backgroundColor = '#f8fafc';
             });
 
-            // Tampilkan badge locked & tombol toggle unlock
+            // Tampilkan badge locked
             const badge = document.getElementById('importLockBadge');
             if (badge) badge.style.display = 'inline-flex';
-
-            const btnToggle = document.getElementById('btnToggleDocLock');
-            if (btnToggle) {
-                btnToggle.style.display = 'inline-block';
-                btnToggle.innerHTML = '<i class="fa fa-unlock me-1"></i> Buka Kunci Edit';
-            }
-        }
-
-        function unlockDocumentInformation() {
-            isDocInfoLocked = false;
-
-            // Restore inputs (kecuali part_number yang auto-fill)
-            const inputs = [
-                document.getElementById('document_number'),
-                document.getElementById('publish_date'),
-                document.querySelector('input[name="responsible_engineer"]'),
-                document.querySelector('input[name="revision_date"]'),
-                document.querySelector('textarea[name="revision_description"]')
-            ];
-            inputs.forEach(el => {
-                if (el) {
-                    el.removeAttribute('readonly');
-                    el.classList.remove('bg-light');
-                    el.style.backgroundColor = '';
-                    el.style.cursor = '';
-                }
-            });
-
-            // Restore selects
-            const selects = [
-                document.getElementById('customer_name'),
-                document.getElementById('model_select'),
-                document.getElementById('part_name_select'),
-                document.getElementById('select_revision_dfmea'),
-                document.querySelector('select[name="revision_category"]')
-            ];
-            selects.forEach(el => {
-                if (el) {
-                    el.style.pointerEvents = '';
-                    el.style.backgroundColor = '';
-                    el.style.cursor = '';
-                    el.removeAttribute('tabindex');
-
-                    const s2 = el.nextElementSibling;
-                    if (s2 && s2.classList.contains('select2-container')) {
-                        s2.style.pointerEvents = '';
-                        s2.style.cursor = '';
-                        const s2Selection = s2.querySelector('.select2-selection');
-                        if (s2Selection) {
-                            s2Selection.style.backgroundColor = '';
-                            s2Selection.style.borderColor = '';
-                        }
-                    }
-                }
-            });
-
-            // Buka kunci input tabel baris detail
-            const tableInputs = document.querySelectorAll('#dfmeaBody input:not([type="checkbox"]), #dfmeaBody textarea, #dfmeaBody select');
-            tableInputs.forEach(el => {
-                if (!el.classList.contains('so-result') && !el.classList.contains('rpn-result') && !el.classList.contains('so-after-result') && !el.classList.contains('rpn-after-result')) {
-                    el.removeAttribute('readonly');
-                    el.classList.remove('bg-light');
-                    el.style.backgroundColor = '';
-                }
-            });
-
-            // Sembunyikan badge & ganti teks tombol
-            const badge = document.getElementById('importLockBadge');
-            if (badge) badge.style.display = 'none';
-
-            const btnToggle = document.getElementById('btnToggleDocLock');
-            if (btnToggle) {
-                btnToggle.innerHTML = '<i class="fa fa-lock me-1"></i> Kunci Info';
-            }
-        }
-
-        function toggleDocInfoLock() {
-            if (isDocInfoLocked) {
-                unlockDocumentInformation();
-            } else {
-                lockDocumentInformation();
-            }
         }
 
         // document.getElementById('publish_date')?.addEventListener('change', fetchAutoDfmeaDocNumber);
