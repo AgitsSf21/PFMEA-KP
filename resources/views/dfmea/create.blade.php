@@ -128,7 +128,10 @@
                             <label class="form-label">Part Number <span class="text-danger">*</span> <small
                                     class="text-muted">(Auto-fill)</small></label>
                             <input type="text" name="part_number" id="part_number_input" class="form-control bg-light"
-                                required readonly value="{{ old('part_number') }}"
+                                required readonly tabindex="-1"
+                                style="background-color: #f1f5f9 !important; cursor: not-allowed;"
+                                onfocus="this.blur()"
+                                value="{{ old('part_number') }}"
                                 placeholder="Otomatis terisi dari Part Name..." autocomplete="off">
                         </div>
                     </div>
@@ -421,6 +424,19 @@
 
 @push('stylesheets')
     <style>
+        #part_number_input[readonly] {
+            background-color: #f1f5f9 !important;
+            cursor: not-allowed !important;
+            user-select: none;
+            border-color: #cbd5e1 !important;
+        }
+        #part_number_input[readonly]:focus {
+            outline: none !important;
+            box-shadow: none !important;
+            border-color: #cbd5e1 !important;
+            background-color: #f1f5f9 !important;
+        }
+
         .form-label {
             font-weight: 500;
             margin-bottom: 0.5rem;

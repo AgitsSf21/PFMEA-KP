@@ -332,12 +332,14 @@
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="form-label">Part Number *</label>
+                                        <label class="form-label">Part Number * <small class="text-muted">(Auto-fill)</small></label>
                                         <input type="text" name="part_number" id="part_number_input"
                                                class="form-control bg-light"
                                                placeholder="Auto-filled from Part Name"
                                                value="{{ old('part_number') }}"
-                                               readonly>
+                                               required readonly tabindex="-1"
+                                               style="background-color: #f1f5f9 !important; cursor: not-allowed;"
+                                               onfocus="this.blur()">
                                         <small class="text-muted">Automatically filled after selecting Part Name</small>
                                     </div>
 
