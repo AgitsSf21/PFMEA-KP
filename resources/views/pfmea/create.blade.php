@@ -352,19 +352,27 @@
 
 @push('stylesheets')
 <style>
+.form-control[readonly],
+input[readonly],
+textarea[readonly],
 .fmea-table input[readonly],
 .fmea-table textarea[readonly] {
     background-color: #f8fafc !important;
     cursor: default !important;
     user-select: all;
+    caret-color: transparent !important;
     border-color: #cbd5e1 !important;
 }
+.form-control[readonly]:focus,
+input[readonly]:focus,
+textarea[readonly]:focus,
 .fmea-table input[readonly]:focus,
 .fmea-table textarea[readonly]:focus {
     outline: none !important;
     box-shadow: none !important;
     border-color: #cbd5e1 !important;
     background-color: #f8fafc !important;
+    caret-color: transparent !important;
 }
 .auto-wrap {
     resize: vertical;
@@ -1216,9 +1224,12 @@ function lockPfmeaDocumentInformation() {
     inputs.forEach(el => {
         if (el) {
             el.setAttribute('readonly', 'readonly');
+            el.setAttribute('tabindex', '-1');
             el.classList.add('bg-light');
-            el.style.backgroundColor = '#f1f5f9';
-            el.style.cursor = 'not-allowed';
+            el.style.backgroundColor = '#f8fafc';
+            el.style.cursor = 'default';
+            el.style.caretColor = 'transparent';
+            el.style.pointerEvents = 'none';
         }
     });
 

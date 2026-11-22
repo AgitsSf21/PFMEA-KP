@@ -283,14 +283,21 @@
 
 @push('stylesheets')
 <style>
+.form-control[readonly],
+input[readonly],
+textarea[readonly],
 #part_number_input[readonly],
 .qcpc-table input[readonly],
 .qcpc-table textarea[readonly] {
     background-color: #f8fafc !important;
     cursor: default !important;
     user-select: all;
+    caret-color: transparent !important;
     border-color: #cbd5e1 !important;
 }
+.form-control[readonly]:focus,
+input[readonly]:focus,
+textarea[readonly]:focus,
 #part_number_input[readonly]:focus,
 .qcpc-table input[readonly]:focus,
 .qcpc-table textarea[readonly]:focus {
@@ -298,6 +305,7 @@
     box-shadow: none !important;
     border-color: #cbd5e1 !important;
     background-color: #f8fafc !important;
+    caret-color: transparent !important;
 }
 
 .cell-text {
@@ -1333,9 +1341,12 @@ function lockQcpcDocumentInformation() {
     inputs.forEach(el => {
         if (el) {
             el.setAttribute('readonly', 'readonly');
+            el.setAttribute('tabindex', '-1');
             el.classList.add('bg-light');
-            el.style.backgroundColor = '#f1f5f9';
-            el.style.cursor = 'not-allowed';
+            el.style.backgroundColor = '#f8fafc';
+            el.style.cursor = 'default';
+            el.style.caretColor = 'transparent';
+            el.style.pointerEvents = 'none';
         }
     });
 
