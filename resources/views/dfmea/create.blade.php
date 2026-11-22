@@ -421,17 +421,21 @@
 
 @push('stylesheets')
     <style>
-        #part_number_input[readonly] {
-            background-color: #f1f5f9 !important;
-            cursor: not-allowed !important;
-            user-select: none;
+        #part_number_input[readonly],
+        .dfmea-table input[readonly],
+        .dfmea-table textarea[readonly] {
+            background-color: #f8fafc !important;
+            cursor: default !important;
+            user-select: all;
             border-color: #cbd5e1 !important;
         }
-        #part_number_input[readonly]:focus {
+        #part_number_input[readonly]:focus,
+        .dfmea-table input[readonly]:focus,
+        .dfmea-table textarea[readonly]:focus {
             outline: none !important;
             box-shadow: none !important;
             border-color: #cbd5e1 !important;
-            background-color: #f1f5f9 !important;
+            background-color: #f8fafc !important;
         }
 
         .form-label {
@@ -1111,9 +1115,6 @@
                         fetchAutoDfmeaDocNumber();
                     }
 
-                    // Kunci seluruh informasi dokumen menjadi Read-Only setelah import
-                    lockDocumentInformation();
-
                     function escapeHtml(str) {
                         if (!str) return '';
                         return String(str)
@@ -1165,27 +1166,27 @@
                             <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">1</span>
                         </div>
                     </td>
-                    <td><textarea name="item_function[]" class="form-control form-control-sm col-text-long" rows="2" style="resize: vertical; min-height: 38px;">${escapeHtml(item.item_function || '')}</textarea></td>
-                    <td><textarea name="requirement[]" class="form-control form-control-sm col-text-long" rows="2" style="resize: vertical; min-height: 38px;">${escapeHtml(item.requirement || '')}</textarea></td>
-                    <td><textarea name="failure_mode[]" class="form-control form-control-sm col-text-long" rows="2" style="resize: vertical; min-height: 38px;">${escapeHtml(item.failure_mode || '')}</textarea></td>
-                    <td><textarea name="potential_effect[]" class="form-control form-control-sm col-text-long" rows="2" style="resize: vertical; min-height: 38px;">${escapeHtml(item.potential_effect || '')}</textarea></td>
-                    <td><input type="number" name="severity[]" value="${item.severity || ''}" class="form-control form-control-sm rpn-input severity-input col-score" min="1" max="10"></td>
-                    <td><input type="text" name="classification[]" value="${escapeHtml(item.classification || '')}" class="form-control form-control-sm col-score"></td>
-                    <td><textarea name="potential_cause[]" class="form-control form-control-sm col-text-long" rows="2" style="resize: vertical; min-height: 38px;">${escapeHtml(item.potential_cause || '')}</textarea></td>
-                    <td><input type="number" name="occurrence[]" value="${item.occurrence || ''}" class="form-control form-control-sm rpn-input occurrence-input col-score" min="1" max="10"></td>
-                    <td><textarea name="current_prevention[]" class="form-control form-control-sm col-text-long" rows="2" style="resize: vertical; min-height: 38px;">${escapeHtml(item.current_prevention || '')}</textarea></td>
-                    <td><textarea name="current_detection[]" class="form-control form-control-sm col-text-long" rows="2" style="resize: vertical; min-height: 38px;">${escapeHtml(item.current_detection || '')}</textarea></td>
-                    <td><input type="number" name="detection[]" value="${item.detection || ''}" class="form-control form-control-sm rpn-input detection-input col-score" min="1" max="10"></td>
-                    <td><input type="text" class="form-control form-control-sm so-result text-center fw-bold col-so" value="${item.so_val || '-'}" readonly></td>
-                    <td><input type="number" name="rpn[]" value="${item.rpn_val || ''}" class="form-control form-control-sm rpn-result col-so" readonly></td>
-                    <td><textarea name="recommended_action[]" class="form-control form-control-sm col-text-xl" rows="2" style="resize: vertical; min-height: 38px;">${escapeHtml(item.recommended_action || '')}</textarea></td>
-                    <td><input type="text" name="responsibility[]" value="${escapeHtml(resp)}" class="form-control form-control-sm col-text-md"></td>
-                    <td><input type="date" name="target_date[]" value="${tDate}" class="form-control form-control-sm col-date"></td>
-                    <td><textarea name="action_taken[]" class="form-control form-control-sm col-text-xl" rows="2" style="resize: vertical; min-height: 38px;">${escapeHtml(item.action_taken || '')}</textarea></td>
-                    <td><input type="number" name="occurrence_after[]" value="${item.occurrence_after || ''}" class="form-control form-control-sm rpn-after-input occurrence-after-input col-score" min="1" max="10"></td>
-                    <td><input type="number" name="detection_after[]" value="${item.detection_after || ''}" class="form-control form-control-sm rpn-after-input detection-after-input col-score" min="1" max="10"></td>
-                    <td><input type="text" class="form-control form-control-sm so-after-result text-center fw-bold col-so" value="${item.so_after_val || '-'}" readonly></td>
-                    <td><input type="number" name="rpn_after[]" value="${item.rpn_after_val || ''}" class="form-control form-control-sm rpn-after-result col-so" readonly></td>
+                    <td><textarea name="item_function[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.item_function || '')}</textarea></td>
+                    <td><textarea name="requirement[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.requirement || '')}</textarea></td>
+                    <td><textarea name="failure_mode[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.failure_mode || '')}</textarea></td>
+                    <td><textarea name="potential_effect[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.potential_effect || '')}</textarea></td>
+                    <td><input type="number" name="severity[]" value="${item.severity || ''}" class="form-control form-control-sm rpn-input severity-input col-score bg-light" min="1" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                    <td><input type="text" name="classification[]" value="${escapeHtml(item.classification || '')}" class="form-control form-control-sm col-score bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                    <td><textarea name="potential_cause[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.potential_cause || '')}</textarea></td>
+                    <td><input type="number" name="occurrence[]" value="${item.occurrence || ''}" class="form-control form-control-sm rpn-input occurrence-input col-score bg-light" min="1" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                    <td><textarea name="current_prevention[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.current_prevention || '')}</textarea></td>
+                    <td><textarea name="current_detection[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.current_detection || '')}</textarea></td>
+                    <td><input type="number" name="detection[]" value="${item.detection || ''}" class="form-control form-control-sm rpn-input detection-input col-score bg-light" min="1" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                    <td><input type="text" class="form-control form-control-sm so-result text-center fw-bold col-so bg-light" value="${item.so_val || '-'}" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                    <td><input type="number" name="rpn[]" value="${item.rpn_val || ''}" class="form-control form-control-sm rpn-result col-so bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                    <td><textarea name="recommended_action[]" class="form-control form-control-sm col-text-xl bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.recommended_action || '')}</textarea></td>
+                    <td><input type="text" name="responsibility[]" value="${escapeHtml(resp)}" class="form-control form-control-sm col-text-md bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                    <td><input type="date" name="target_date[]" value="${tDate}" class="form-control form-control-sm col-date bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                    <td><textarea name="action_taken[]" class="form-control form-control-sm col-text-xl bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.action_taken || '')}</textarea></td>
+                    <td><input type="number" name="occurrence_after[]" value="${item.occurrence_after || ''}" class="form-control form-control-sm rpn-after-input occurrence-after-input col-score bg-light" min="1" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                    <td><input type="number" name="detection_after[]" value="${item.detection_after || ''}" class="form-control form-control-sm rpn-after-input detection-after-input col-score bg-light" min="1" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                    <td><input type="text" class="form-control form-control-sm so-after-result text-center fw-bold col-so bg-light" value="${item.so_after_val || '-'}" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                    <td><input type="number" name="rpn_after[]" value="${item.rpn_after_val || ''}" class="form-control form-control-sm rpn-after-result col-so bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
                 `;
 
                         if (!tbody.contains(tr)) {
@@ -1195,6 +1196,9 @@
 
                     reindexDfmeaRows();
                     updateBatchDeleteBtnDfmea();
+
+                    // Kunci seluruh informasi dokumen dan tabel menjadi Read-Only setelah baris terisi
+                    lockDocumentInformation();
 
                     // Close modal safely across jQuery and Bootstrap
                     const modalEl = document.getElementById('importDfmeaExcelModal');

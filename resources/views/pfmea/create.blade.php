@@ -352,6 +352,20 @@
 
 @push('stylesheets')
 <style>
+.fmea-table input[readonly],
+.fmea-table textarea[readonly] {
+    background-color: #f8fafc !important;
+    cursor: default !important;
+    user-select: all;
+    border-color: #cbd5e1 !important;
+}
+.fmea-table input[readonly]:focus,
+.fmea-table textarea[readonly]:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+    background-color: #f8fafc !important;
+}
 .auto-wrap {
     resize: vertical;
     white-space: normal;
@@ -729,9 +743,6 @@ function submitPfmeaExcelImportCreate(e) {
             }
         }
 
-        // Kunci seluruh informasi dokumen menjadi Read-Only setelah import
-        lockPfmeaDocumentInformation();
-
         const tbody = document.getElementById('fmeaBody');
         tbody.innerHTML = '';
 
@@ -745,42 +756,45 @@ function submitPfmeaExcelImportCreate(e) {
                         <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">${idx + 1}</span>
                     </div>
                 </td>
-                <td class="text-wrap"><textarea name="process_item[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.process_item || '')}</textarea></td>
-                <td><textarea name="process_step[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.process_step || '')}</textarea></td>
-                <td><textarea name="process_work[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.process_work || '')}</textarea></td>
-                <td><textarea name="function_of_process[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.function_of_process || '')}</textarea></td>
-                <td><textarea name="function_of_product[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.function_of_product || '')}</textarea></td>
-                <td><textarea name="function_of_work[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.function_of_work || '')}</textarea></td>
-                <td><textarea name="failure_mode[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.failure_mode || '')}</textarea></td>
-                <td><textarea name="failure_effect[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.failure_effect || '')}</textarea></td>
-                <td><input type="number" name="severity[]" value="${row.severity || ''}" class="form-control form-control-sm" min="0" max="10"></td>
-                <td><textarea name="failure_cause[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.failure_cause || '')}</textarea></td>
-                <td><textarea name="current_prevention[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.current_prevention || '')}</textarea></td>
-                <td><input type="number" name="occurrence[]" value="${row.occurrence || ''}" class="form-control form-control-sm" min="0" max="10"></td>
-                <td><input type="text" name="current_detection[]" value="${escapeHtml(row.current_detection || '')}" class="form-control form-control-sm"></td>
-                <td><input type="number" name="detection[]" value="${row.detection || ''}" class="form-control form-control-sm" min="0" max="10"></td>
-                <td><input type="text" name="pfmea_ap[]" value="${escapeHtml(row.pfmea_ap || '')}" class="form-control form-control-sm" maxlength="1"></td>
-                <td><input type="text" name="special_characteristics[]" value="${escapeHtml(row.special_characteristics || '')}" class="form-control form-control-sm" maxlength="1"></td>
-                <td><input type="text" name="pfmea_rank[]" value="${escapeHtml(row.pfmea_rank || '')}" class="form-control form-control-sm" maxlength="1"></td>
-                <td><textarea name="prevention_action[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.prevention_action || '')}</textarea></td>
-                <td><textarea name="detection_action[]" class="form-control form-control-sm auto-wrap" rows="1">${escapeHtml(row.detection_action || '')}</textarea></td>
-                <td><input type="text" name="responsible_person[]" value="${escapeHtml(row.responsible_person || '')}" class="form-control form-control-sm"></td>
-                <td><input type="date" name="target_completion[]" value="${row.target_completion || ''}" class="form-control form-control-sm"></td>
-                <td><input type="text" name="status[]" value="${escapeHtml(row.status || '')}" class="form-control form-control-sm"></td>
-                <td><input type="text" name="action_taken[]" value="${escapeHtml(row.action_taken || '')}" class="form-control form-control-sm"></td>
-                <td><input type="date" name="completion_date[]" value="${row.completion_date || ''}" class="form-control form-control-sm"></td>
-                <td><input type="number" name="new_severity[]" value="${row.new_severity || ''}" class="form-control form-control-sm" min="0" max="10"></td>
-                <td><input type="number" name="new_occurrence[]" value="${row.new_occurrence || ''}" class="form-control form-control-sm" min="0" max="10"></td>
-                <td><input type="number" name="new_detection[]" value="${row.new_detection || ''}" class="form-control form-control-sm" min="0" max="10"></td>
-                <td><input type="text" name="sp_product[]" value="${escapeHtml(row.sp_product || '')}" class="form-control form-control-sm" maxlength="1"></td>
-                <td><input type="text" name="pfmea_ap_optimization[]" value="${escapeHtml(row.pfmea_ap_optimization || '')}" class="form-control form-control-sm" maxlength="1"></td>
-                <td><input type="text" name="remark[]" value="${escapeHtml(row.remark || '')}" class="form-control form-control-sm"></td>
+                <td class="text-wrap"><textarea name="process_item[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.process_item || '')}</textarea></td>
+                <td><textarea name="process_step[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.process_step || '')}</textarea></td>
+                <td><textarea name="process_work[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.process_work || '')}</textarea></td>
+                <td><textarea name="function_of_process[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.function_of_process || '')}</textarea></td>
+                <td><textarea name="function_of_product[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.function_of_product || '')}</textarea></td>
+                <td><textarea name="function_of_work[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.function_of_work || '')}</textarea></td>
+                <td><textarea name="failure_mode[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.failure_mode || '')}</textarea></td>
+                <td><textarea name="failure_effect[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.failure_effect || '')}</textarea></td>
+                <td><input type="number" name="severity[]" value="${row.severity || ''}" class="form-control form-control-sm bg-light" min="0" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><textarea name="failure_cause[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.failure_cause || '')}</textarea></td>
+                <td><textarea name="current_prevention[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.current_prevention || '')}</textarea></td>
+                <td><input type="number" name="occurrence[]" value="${row.occurrence || ''}" class="form-control form-control-sm bg-light" min="0" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="text" name="current_detection[]" value="${escapeHtml(row.current_detection || '')}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="number" name="detection[]" value="${row.detection || ''}" class="form-control form-control-sm bg-light" min="0" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="text" name="pfmea_ap[]" value="${escapeHtml(row.pfmea_ap || '')}" class="form-control form-control-sm bg-light" maxlength="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="text" name="special_characteristics[]" value="${escapeHtml(row.special_characteristics || '')}" class="form-control form-control-sm bg-light" maxlength="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="text" name="pfmea_rank[]" value="${escapeHtml(row.pfmea_rank || '')}" class="form-control form-control-sm bg-light" maxlength="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><textarea name="prevention_action[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.prevention_action || '')}</textarea></td>
+                <td><textarea name="detection_action[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.detection_action || '')}</textarea></td>
+                <td><input type="text" name="responsible_person[]" value="${escapeHtml(row.responsible_person || '')}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="date" name="target_completion[]" value="${row.target_completion || ''}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="text" name="status[]" value="${escapeHtml(row.status || '')}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="text" name="action_taken[]" value="${escapeHtml(row.action_taken || '')}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="date" name="completion_date[]" value="${row.completion_date || ''}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="number" name="new_severity[]" value="${row.new_severity || ''}" class="form-control form-control-sm bg-light" min="0" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="number" name="new_occurrence[]" value="${row.new_occurrence || ''}" class="form-control form-control-sm bg-light" min="0" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="number" name="new_detection[]" value="${row.new_detection || ''}" class="form-control form-control-sm bg-light" min="0" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="text" name="sp_product[]" value="${escapeHtml(row.sp_product || '')}" class="form-control form-control-sm bg-light" maxlength="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="text" name="pfmea_ap_optimization[]" value="${escapeHtml(row.pfmea_ap_optimization || '')}" class="form-control form-control-sm bg-light" maxlength="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td><input type="text" name="remark[]" value="${escapeHtml(row.remark || '')}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
             `;
             tbody.appendChild(tr);
         });
 
         reindexPfmeaRows();
         updateBatchDeleteBtnPfmea();
+
+        // Kunci seluruh informasi dokumen dan tabel menjadi Read-Only setelah baris terisi
+        lockPfmeaDocumentInformation();
 
         // Close modal safely across jQuery and Bootstrap versions
         const modalEl = document.getElementById('importPfmeaExcelModal');
@@ -1128,7 +1142,7 @@ function lockPfmeaDocumentInformation() {
     });
 
     // Kunci seluruh input dan textarea di tabel baris proses PFMEA
-    const tableInputs = document.querySelectorAll('#pfmea-table-body input:not([type="checkbox"]), #pfmea-table-body textarea, #pfmea-table-body select');
+    const tableInputs = document.querySelectorAll('#fmeaBody input:not([type="checkbox"]), #fmeaBody textarea, #fmeaBody select');
     tableInputs.forEach(el => {
         el.setAttribute('readonly', 'readonly');
         el.classList.add('bg-light');

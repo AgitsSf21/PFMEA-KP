@@ -283,17 +283,21 @@
 
 @push('stylesheets')
 <style>
-#part_number_input[readonly] {
-    background-color: #f1f5f9 !important;
-    cursor: not-allowed !important;
-    user-select: none;
+#part_number_input[readonly],
+.qcpc-table input[readonly],
+.qcpc-table textarea[readonly] {
+    background-color: #f8fafc !important;
+    cursor: default !important;
+    user-select: all;
     border-color: #cbd5e1 !important;
 }
-#part_number_input[readonly]:focus {
+#part_number_input[readonly]:focus,
+.qcpc-table input[readonly]:focus,
+.qcpc-table textarea[readonly]:focus {
     outline: none !important;
     box-shadow: none !important;
     border-color: #cbd5e1 !important;
-    background-color: #f1f5f9 !important;
+    background-color: #f8fafc !important;
 }
 
 .form-label {
@@ -796,7 +800,7 @@ $(document).ready(function() {
     }
 });
 
-function renderQcpcFlowSelect(nameAttr, currentValue) {
+function renderQcpcFlowSelect(nameAttr, currentValue, isLocked = false) {
     const val = (currentValue || '').trim();
     const isLine = val.includes('Garis') || val.includes('│') || val.includes('Lanjutan') || val.includes('putus') || val.includes('dash');
     const isInspeksi = val.includes('Inspeksi') || val.includes('◇');
@@ -804,8 +808,10 @@ function renderQcpcFlowSelect(nameAttr, currentValue) {
     const isTransportasi = val.includes('Transportasi') || val.includes('⇨');
     const isOperasi = !isLine && (val.includes('Operasi') || val.includes('○') || (!isInspeksi && !isPenyimpanan && !isTransportasi));
 
+    const lockedAttrs = isLocked ? 'tabindex="-1" onfocus="this.blur()" style="min-width: 125px; height: 100%; pointer-events: none; background-color: #f8fafc;"' : 'style="min-width: 125px; height: 100%;"';
+
     return `
-        <select name="${nameAttr}" class="form-select form-select-sm text-center fw-bold" style="min-width: 125px; height: 100%;">
+        <select name="${nameAttr}" class="form-select form-select-sm text-center fw-bold ${isLocked ? 'bg-light' : ''}" ${lockedAttrs}>
             <option value="○ Operasi" ${isOperasi ? 'selected' : ''}>○ Operasi</option>
             <option value="◇ Inspeksi" ${isInspeksi ? 'selected' : ''}>◇ Inspeksi</option>
             <option value="▽ Penyimpanan" ${isPenyimpanan ? 'selected' : ''}>▽ Penyimpanan</option>
@@ -1092,9 +1098,6 @@ function submitQcpcExcelImportCreate(e) {
             fetchAutoQcpcDocNumber();
         }
 
-        // Kunci seluruh informasi dokumen menjadi Read-Only setelah import
-        lockQcpcDocumentInformation();
-
         data.data.forEach((row) => {
             const tr = document.createElement('tr');
             tr.className = 'qcpc-row';
@@ -1105,29 +1108,32 @@ function submitQcpcExcelImportCreate(e) {
                         <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">1</span>
                     </div>
                 </td>
-                <td>${renderQcpcFlowSelect('process_flow[]', row.process_flow)}</td>
-                <td><textarea name="process_name[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.process_name || '')}</textarea></td>
-                <td><textarea name="rank[]" class="form-control form-control-sm cell-textarea text-center fw-bold" rows="2" style="max-width: 65px; resize: both;">${escapeHtml(row.rank || '')}</textarea></td>
-                <td><textarea name="best_condition[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.best_condition || '')}</textarea></td>
-                <td><textarea name="source[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.source || '')}</textarea></td>
-                <td><textarea name="failure_mode[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.failure_mode || '')}</textarea></td>
-                <td><textarea name="facility[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.facility || '')}</textarea></td>
-                <td><textarea name="equipment[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.equipment || '')}</textarea></td>
-                <td><textarea name="parameter_check[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.parameter_check || '')}</textarea></td>
-                <td><textarea name="standard[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.standard || '')}</textarea></td>
-                <td><textarea name="tools[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.tools || '')}</textarea></td>
-                <td><textarea name="method[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.method || '')}</textarea></td>
-                <td><textarea name="pic[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.pic || '')}</textarea></td>
-                <td><textarea name="frequency[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.frequency || '')}</textarea></td>
-                <td><textarea name="document[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.document || '')}</textarea></td>
-                <td><textarea name="recording_process[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.recording_process || '')}</textarea></td>
-                <td><textarea name="improvement_process[]" class="form-control form-control-sm cell-textarea" rows="2" style="resize: both;">${escapeHtml(row.improvement_process || '')}</textarea></td>
+                <td>${renderQcpcFlowSelect('process_flow[]', row.process_flow, true)}</td>
+                <td><textarea name="process_name[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.process_name || '')}</textarea></td>
+                <td><textarea name="rank[]" class="form-control form-control-sm cell-textarea text-center fw-bold bg-light" rows="2" style="max-width: 65px; resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.rank || '')}</textarea></td>
+                <td><textarea name="best_condition[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.best_condition || '')}</textarea></td>
+                <td><textarea name="source[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.source || '')}</textarea></td>
+                <td><textarea name="failure_mode[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.failure_mode || '')}</textarea></td>
+                <td><textarea name="facility[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.facility || '')}</textarea></td>
+                <td><textarea name="equipment[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.equipment || '')}</textarea></td>
+                <td><textarea name="parameter_check[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.parameter_check || '')}</textarea></td>
+                <td><textarea name="standard[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.standard || '')}</textarea></td>
+                <td><textarea name="tools[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.tools || '')}</textarea></td>
+                <td><textarea name="method[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.method || '')}</textarea></td>
+                <td><textarea name="pic[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.pic || '')}</textarea></td>
+                <td><textarea name="frequency[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.frequency || '')}</textarea></td>
+                <td><textarea name="document[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.document || '')}</textarea></td>
+                <td><textarea name="recording_process[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.recording_process || '')}</textarea></td>
+                <td><textarea name="improvement_process[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.improvement_process || '')}</textarea></td>
             `;
             tbody.appendChild(tr);
         });
 
         reindexQcpcRows();
         updateBatchDeleteBtnQcpc();
+
+        // Kunci seluruh informasi dokumen dan tabel menjadi Read-Only setelah baris terisi
+        lockQcpcDocumentInformation();
 
         // Close modal safely across jQuery and Bootstrap versions
         const modalEl = document.getElementById('importQcpcExcelModal');
@@ -1269,11 +1275,15 @@ function lockQcpcDocumentInformation() {
     });
 
     // Kunci seluruh input dan textarea di tabel baris parameter QCPC
-    const tableInputs = document.querySelectorAll('#qcpcTableBody input:not([type="checkbox"]), #qcpcTableBody textarea, #qcpcTableBody select');
+    const tableInputs = document.querySelectorAll('#qcpcBody input:not([type="checkbox"]), #qcpcBody textarea, #qcpcBody select');
     tableInputs.forEach(el => {
         el.setAttribute('readonly', 'readonly');
         el.classList.add('bg-light');
         el.style.backgroundColor = '#f8fafc';
+        el.setAttribute('tabindex', '-1');
+        if (el.tagName === 'SELECT') {
+            el.style.pointerEvents = 'none';
+        }
     });
 
     const badge = document.getElementById('qcpcImportLockBadge');
