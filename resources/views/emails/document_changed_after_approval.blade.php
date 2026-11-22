@@ -14,7 +14,7 @@
                 PEMBERITAHUAN PERUBAHAN DOKUMEN
             </h2>
             <div style="color: #94a3b8; font-size: 13px; font-weight: 500;">
-                PT Astra Juoku Indonesia &bull; Portal Quality &amp; Engineering
+                PT X &bull; Portal Quality &amp; Engineering
             </div>
         </div>
 
@@ -109,8 +109,8 @@
 
         {{-- Footer --}}
         <div style="background-color: #f8fafc; padding: 14px 20px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 11px; color: #64748b;">
-            <p style="margin: 0 0 4px 0;">Email ini dikirim otomatis oleh Sistem Portal DFMEA, PFMEA &amp; QCPC PT Astra Juoku Indonesia.</p>
-            <p style="margin: 0;">&copy; {{ date('Y') }} PT Astra Juoku Indonesia. All rights reserved.</p>
+            <p style="margin: 0 0 4px 0;">Email ini dikirim otomatis oleh Sistem Portal DFMEA, PFMEA &amp; QCPC PT X.</p>
+            <p style="margin: 0;">&copy; {{ date('Y') }} PT X. All rights reserved.</p>
         </div>
 
     </div>

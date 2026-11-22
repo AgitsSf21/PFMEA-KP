@@ -46,7 +46,7 @@
 
         <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
         <p style="font-size: 12px; color: #777; text-align: center;">
-            Email ini dikirim secara otomatis oleh Sistem Portal PT Astra Juoku Indonesia.<br>
+            Email ini dikirim secara otomatis oleh Sistem Portal PT X.<br>
             Harap tidak membalas email ini.
         </p>
     </div>

@@ -74,7 +74,7 @@
     
     <div style="text-align: center; color: #6c757d; font-size: 12px;">
         <p>Pesan otomatis dari Sistem Portal PFMEA/DFMEA.</p>
-        <p>&copy; {{ date('Y') }} PT Astra Juoku Indonesia. All rights reserved.</p>
+        <p>&copy; {{ date('Y') }} PT X. All rights reserved.</p>
     </div>
 </body>
 </html>

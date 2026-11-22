@@ -102,8 +102,8 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'miqdad.amarullah@astra-juoku.com'),
-        'name' => env('MAIL_FROM_NAME', 'AJIMIS'),
+        'address' => env('MAIL_FROM_ADDRESS', 'noreply@ptx.local'),
+        'name' => env('MAIL_FROM_NAME', 'PT X'),
     ],
 
     /*

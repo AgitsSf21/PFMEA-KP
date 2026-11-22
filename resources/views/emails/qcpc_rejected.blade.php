@@ -7,7 +7,7 @@
     
     <div style="text-align: center; margin-bottom: 20px;">
         <h2 style="color: #dc3545; margin-bottom: 5px;">Pemberitahuan Revisi Dokumen QCPC</h2>
-        <p style="color: #6c757d; font-size: 14px; margin-top: 0;">Quality Control Process Chart - PT Astra Juoku Indonesia</p>
+        <p style="color: #6c757d; font-size: 14px; margin-top: 0;">Quality Control Process Chart - PT X</p>
     </div>
 
     <div style="background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; padding: 20px; margin-bottom: 20px;">
@@ -59,7 +59,7 @@
     
     <div style="text-align: center; color: #6c757d; font-size: 12px;">
         <p>Pesan otomatis dari Sistem Portal QCPC/PFMEA.</p>
-        <p>&copy; {{ date('Y') }} PT Astra Juoku Indonesia. All rights reserved.</p>
+        <p>&copy; {{ date('Y') }} PT X. All rights reserved.</p>
     </div>
 </body>
 </html>

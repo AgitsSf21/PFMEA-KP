@@ -7,7 +7,7 @@
     
     <div style="text-align: center; margin-bottom: 20px;">
         <h2 style="color: #0284c7; margin-bottom: 5px;">Pemberitahuan Dokumen DFMEA Telah Disetujui</h2>
-        <p style="color: #64748b; font-size: 14px; margin-top: 0;">Design Failure Mode and Effects Analysis - PT Astra Juoku Indonesia</p>
+        <p style="color: #64748b; font-size: 14px; margin-top: 0;">Design Failure Mode and Effects Analysis - PT X</p>
     </div>
 
     <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 20px; margin-bottom: 20px;">
@@ -94,7 +94,7 @@
     
     <div style="text-align: center; color: #64748b; font-size: 12px;">
         <p>Pesan otomatis dari Sistem Portal DFMEA &amp; PFMEA.</p>
-        <p>&copy; {{ date('Y') }} PT Astra Juoku Indonesia. All rights reserved.</p>
+        <p>&copy; {{ date('Y') }} PT X. All rights reserved.</p>
     </div>
 </body>
 </html>
