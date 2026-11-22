@@ -215,7 +215,7 @@
                         data-bs-target="#importDfmeaExcelModal">
                         <i class="bi bi-file-earmark-excel me-1"></i> Import Excel
                     </button>
-                    <button type="button" class="btn btn-sm btn-primary d-flex align-items-center" onclick="addRow()"><i
+                    <button type="button" id="btnAddRowDfmea" class="btn btn-sm btn-primary d-flex align-items-center" onclick="addRow()"><i
                             class="bi bi-plus-circle me-1"></i> Add Row</button>
                 </div>
             </div>
@@ -436,6 +436,20 @@
             box-shadow: none !important;
             border-color: #cbd5e1 !important;
             background-color: #f8fafc !important;
+        }
+
+        .cell-text {
+            display: block;
+            font-size: 12px;
+            line-height: 1.45;
+            color: #1e293b;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .dfmea-table td {
+            vertical-align: middle;
+            padding: 8px 10px !important;
         }
 
         .form-label {
@@ -1128,7 +1142,7 @@
                     const tbody = document.getElementById('dfmeaBody');
                     tbody.innerHTML = '';
 
-                    res.data.forEach(item => {
+                    res.data.forEach((item, idx) => {
                         const tr = document.createElement('tr');
                         tr.className = 'dfmea-row';
 
@@ -1160,33 +1174,93 @@
                         resp = resp.split(/[\r\n]+/).map(s => s.replace(/^[ \t\n\r\/\-|、:,;]+|[ \t\n\r\/\-|、:,;]+$/g, '')).filter(Boolean).join(', ');
 
                         tr.innerHTML = `
-                    <td class="text-center align-middle" style="width: 75px; min-width: 75px; position: relative;">
-                        <div class="d-flex align-items-center justify-content-center flex-nowrap" style="gap: 6px;">
-                            <input type="checkbox" class="form-check-input dfmea-row-checkbox m-0" onchange="updateBatchDeleteBtnDfmea()" style="cursor: pointer; width: 16px; height: 16px; position: static !important; margin: 0 !important; float: none !important;">
-                            <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">1</span>
-                        </div>
+                    <td class="text-center align-middle" style="width: 55px; min-width: 55px;">
+                        <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">${idx + 1}</span>
                     </td>
-                    <td><textarea name="item_function[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.item_function || '')}</textarea></td>
-                    <td><textarea name="requirement[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.requirement || '')}</textarea></td>
-                    <td><textarea name="failure_mode[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.failure_mode || '')}</textarea></td>
-                    <td><textarea name="potential_effect[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.potential_effect || '')}</textarea></td>
-                    <td><input type="number" name="severity[]" value="${item.severity || ''}" class="form-control form-control-sm rpn-input severity-input col-score bg-light" min="1" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                    <td><input type="text" name="classification[]" value="${escapeHtml(item.classification || '')}" class="form-control form-control-sm col-score bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                    <td><textarea name="potential_cause[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.potential_cause || '')}</textarea></td>
-                    <td><input type="number" name="occurrence[]" value="${item.occurrence || ''}" class="form-control form-control-sm rpn-input occurrence-input col-score bg-light" min="1" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                    <td><textarea name="current_prevention[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.current_prevention || '')}</textarea></td>
-                    <td><textarea name="current_detection[]" class="form-control form-control-sm col-text-long bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.current_detection || '')}</textarea></td>
-                    <td><input type="number" name="detection[]" value="${item.detection || ''}" class="form-control form-control-sm rpn-input detection-input col-score bg-light" min="1" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                    <td><input type="text" class="form-control form-control-sm so-result text-center fw-bold col-so bg-light" value="${item.so_val || '-'}" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                    <td><input type="number" name="rpn[]" value="${item.rpn_val || ''}" class="form-control form-control-sm rpn-result col-so bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                    <td><textarea name="recommended_action[]" class="form-control form-control-sm col-text-xl bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.recommended_action || '')}</textarea></td>
-                    <td><input type="text" name="responsibility[]" value="${escapeHtml(resp)}" class="form-control form-control-sm col-text-md bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                    <td><input type="date" name="target_date[]" value="${tDate}" class="form-control form-control-sm col-date bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                    <td><textarea name="action_taken[]" class="form-control form-control-sm col-text-xl bg-light" rows="2" style="resize: vertical; min-height: 38px; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(item.action_taken || '')}</textarea></td>
-                    <td><input type="number" name="occurrence_after[]" value="${item.occurrence_after || ''}" class="form-control form-control-sm rpn-after-input occurrence-after-input col-score bg-light" min="1" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                    <td><input type="number" name="detection_after[]" value="${item.detection_after || ''}" class="form-control form-control-sm rpn-after-input detection-after-input col-score bg-light" min="1" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                    <td><input type="text" class="form-control form-control-sm so-after-result text-center fw-bold col-so bg-light" value="${item.so_after_val || '-'}" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                    <td><input type="number" name="rpn_after[]" value="${item.rpn_after_val || ''}" class="form-control form-control-sm rpn-after-result col-so bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                    <td class="text-start align-middle col-text-long">
+                        <span class="cell-text">${escapeHtml(item.item_function || '-')}</span>
+                        <textarea name="item_function[]" class="d-none">${escapeHtml(item.item_function || '')}</textarea>
+                    </td>
+                    <td class="text-start align-middle col-text-long">
+                        <span class="cell-text">${escapeHtml(item.requirement || '-')}</span>
+                        <textarea name="requirement[]" class="d-none">${escapeHtml(item.requirement || '')}</textarea>
+                    </td>
+                    <td class="text-start align-middle col-text-long">
+                        <span class="cell-text">${escapeHtml(item.failure_mode || '-')}</span>
+                        <textarea name="failure_mode[]" class="d-none">${escapeHtml(item.failure_mode || '')}</textarea>
+                    </td>
+                    <td class="text-start align-middle col-text-long">
+                        <span class="cell-text">${escapeHtml(item.potential_effect || '-')}</span>
+                        <textarea name="potential_effect[]" class="d-none">${escapeHtml(item.potential_effect || '')}</textarea>
+                    </td>
+                    <td class="text-center align-middle col-score">
+                        <span class="cell-text text-center fw-bold">${item.severity || '-'}</span>
+                        <input type="number" name="severity[]" value="${item.severity || ''}" class="d-none">
+                    </td>
+                    <td class="text-center align-middle col-score">
+                        <span class="cell-text text-center fw-bold text-primary">${escapeHtml(item.classification || '-')}</span>
+                        <input type="text" name="classification[]" value="${escapeHtml(item.classification || '')}" class="d-none">
+                    </td>
+                    <td class="text-start align-middle col-text-long">
+                        <span class="cell-text">${escapeHtml(item.potential_cause || '-')}</span>
+                        <textarea name="potential_cause[]" class="d-none">${escapeHtml(item.potential_cause || '')}</textarea>
+                    </td>
+                    <td class="text-center align-middle col-score">
+                        <span class="cell-text text-center fw-bold">${item.occurrence || '-'}</span>
+                        <input type="number" name="occurrence[]" value="${item.occurrence || ''}" class="d-none">
+                    </td>
+                    <td class="text-start align-middle col-text-long">
+                        <span class="cell-text">${escapeHtml(item.current_prevention || '-')}</span>
+                        <textarea name="current_prevention[]" class="d-none">${escapeHtml(item.current_prevention || '')}</textarea>
+                    </td>
+                    <td class="text-start align-middle col-text-long">
+                        <span class="cell-text">${escapeHtml(item.current_detection || '-')}</span>
+                        <textarea name="current_detection[]" class="d-none">${escapeHtml(item.current_detection || '')}</textarea>
+                    </td>
+                    <td class="text-center align-middle col-score">
+                        <span class="cell-text text-center fw-bold">${item.detection || '-'}</span>
+                        <input type="number" name="detection[]" value="${item.detection || ''}" class="d-none">
+                    </td>
+                    <td class="text-center align-middle col-so">
+                        <span class="cell-text text-center fw-bold text-dark">${item.so_val || '-'}</span>
+                        <input type="hidden" class="so-result" value="${item.so_val || '-'}">
+                    </td>
+                    <td class="text-center align-middle col-so">
+                        <span class="cell-text text-center fw-bold text-danger">${item.rpn_val || '-'}</span>
+                        <input type="number" name="rpn[]" value="${item.rpn_val || ''}" class="d-none">
+                    </td>
+                    <td class="text-start align-middle col-text-xl">
+                        <span class="cell-text">${escapeHtml(item.recommended_action || '-')}</span>
+                        <textarea name="recommended_action[]" class="d-none">${escapeHtml(item.recommended_action || '')}</textarea>
+                    </td>
+                    <td class="text-start align-middle col-text-md">
+                        <span class="cell-text">${escapeHtml(resp || '-')}</span>
+                        <input type="text" name="responsibility[]" value="${escapeHtml(resp)}" class="d-none">
+                    </td>
+                    <td class="text-center align-middle col-date">
+                        <span class="cell-text text-center">${tDate || '-'}</span>
+                        <input type="date" name="target_date[]" value="${tDate}" class="d-none">
+                    </td>
+                    <td class="text-start align-middle col-text-xl">
+                        <span class="cell-text">${escapeHtml(item.action_taken || '-')}</span>
+                        <textarea name="action_taken[]" class="d-none">${escapeHtml(item.action_taken || '')}</textarea>
+                    </td>
+                    <td class="text-center align-middle col-score">
+                        <span class="cell-text text-center fw-bold">${item.occurrence_after || '-'}</span>
+                        <input type="number" name="occurrence_after[]" value="${item.occurrence_after || ''}" class="d-none">
+                    </td>
+                    <td class="text-center align-middle col-score">
+                        <span class="cell-text text-center fw-bold">${item.detection_after || '-'}</span>
+                        <input type="number" name="detection_after[]" value="${item.detection_after || ''}" class="d-none">
+                    </td>
+                    <td class="text-center align-middle col-so">
+                        <span class="cell-text text-center fw-bold text-dark">${item.so_after_val || '-'}</span>
+                        <input type="hidden" class="so-after-result" value="${item.so_after_val || '-'}">
+                    </td>
+                    <td class="text-center align-middle col-so">
+                        <span class="cell-text text-center fw-bold text-success">${item.rpn_after_val || '-'}</span>
+                        <input type="number" name="rpn_after[]" value="${item.rpn_after_val || ''}" class="d-none">
+                    </td>
                 `;
 
                         if (!tbody.contains(tr)) {
@@ -1197,8 +1271,14 @@
                     reindexDfmeaRows();
                     updateBatchDeleteBtnDfmea();
 
-                    // Kunci seluruh informasi dokumen dan tabel menjadi Read-Only setelah baris terisi
+                    // Kunci seluruh informasi dokumen dan sembunyikan kontrol baris saat import
                     lockDocumentInformation();
+                    const btnAddRow = document.getElementById('btnAddRowDfmea');
+                    if (btnAddRow) btnAddRow.style.display = 'none';
+                    const btnBatchDel = document.getElementById('btnBatchDeleteDfmea');
+                    if (btnBatchDel) btnBatchDel.style.display = 'none';
+                    const checkAll = document.getElementById('checkAllDfmea');
+                    if (checkAll) checkAll.style.display = 'none';
 
                     // Close modal safely across jQuery and Bootstrap
                     const modalEl = document.getElementById('importDfmeaExcelModal');

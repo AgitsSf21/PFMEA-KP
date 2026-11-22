@@ -214,7 +214,7 @@
                 <button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center" data-toggle="modal" data-target="#importPfmeaExcelModal" data-bs-toggle="modal" data-bs-target="#importPfmeaExcelModal" style="border-radius: 6px;">
                     <i class="fa fa-file-excel-o m-r-xs"></i> Import Excel
                 </button>
-                <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center" onclick="addRow()" style="border-radius: 6px;">
+                <button type="button" id="btnAddRowPfmea" class="btn btn-primary btn-sm d-inline-flex align-items-center" onclick="addRow()" style="border-radius: 6px;">
                     <i class="fa fa-plus m-r-xs"></i> Add Row
                 </button>
             </div>
@@ -370,6 +370,20 @@
     resize: vertical;
     white-space: normal;
     word-wrap: break-word;
+}
+
+.cell-text {
+    display: block;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #1e293b;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.fmea-table td {
+    vertical-align: middle;
+    padding: 8px 10px !important;
 }
 
 .form-label {
@@ -750,42 +764,129 @@ function submitPfmeaExcelImportCreate(e) {
             const tr = document.createElement('tr');
             tr.className = 'fmea-row';
             tr.innerHTML = `
-                <td class="text-center align-middle" style="width: 75px; min-width: 75px; position: relative;">
-                    <div class="d-flex align-items-center justify-content-center flex-nowrap" style="gap: 6px;">
-                        <input type="checkbox" class="form-check-input pfmea-row-checkbox m-0" onchange="updateBatchDeleteBtnPfmea()" style="cursor: pointer; width: 16px; height: 16px; position: static !important; margin: 0 !important; float: none !important;">
-                        <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">${idx + 1}</span>
-                    </div>
+                <td class="text-center align-middle" style="width: 55px; min-width: 55px;">
+                    <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">${idx + 1}</span>
                 </td>
-                <td class="text-wrap"><textarea name="process_item[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.process_item || '')}</textarea></td>
-                <td><textarea name="process_step[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.process_step || '')}</textarea></td>
-                <td><textarea name="process_work[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.process_work || '')}</textarea></td>
-                <td><textarea name="function_of_process[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.function_of_process || '')}</textarea></td>
-                <td><textarea name="function_of_product[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.function_of_product || '')}</textarea></td>
-                <td><textarea name="function_of_work[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.function_of_work || '')}</textarea></td>
-                <td><textarea name="failure_mode[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.failure_mode || '')}</textarea></td>
-                <td><textarea name="failure_effect[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.failure_effect || '')}</textarea></td>
-                <td><input type="number" name="severity[]" value="${row.severity || ''}" class="form-control form-control-sm bg-light" min="0" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><textarea name="failure_cause[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.failure_cause || '')}</textarea></td>
-                <td><textarea name="current_prevention[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.current_prevention || '')}</textarea></td>
-                <td><input type="number" name="occurrence[]" value="${row.occurrence || ''}" class="form-control form-control-sm bg-light" min="0" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="text" name="current_detection[]" value="${escapeHtml(row.current_detection || '')}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="number" name="detection[]" value="${row.detection || ''}" class="form-control form-control-sm bg-light" min="0" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="text" name="pfmea_ap[]" value="${escapeHtml(row.pfmea_ap || '')}" class="form-control form-control-sm bg-light" maxlength="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="text" name="special_characteristics[]" value="${escapeHtml(row.special_characteristics || '')}" class="form-control form-control-sm bg-light" maxlength="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="text" name="pfmea_rank[]" value="${escapeHtml(row.pfmea_rank || '')}" class="form-control form-control-sm bg-light" maxlength="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><textarea name="prevention_action[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.prevention_action || '')}</textarea></td>
-                <td><textarea name="detection_action[]" class="form-control form-control-sm auto-wrap bg-light" rows="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.detection_action || '')}</textarea></td>
-                <td><input type="text" name="responsible_person[]" value="${escapeHtml(row.responsible_person || '')}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="date" name="target_completion[]" value="${row.target_completion || ''}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="text" name="status[]" value="${escapeHtml(row.status || '')}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="text" name="action_taken[]" value="${escapeHtml(row.action_taken || '')}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="date" name="completion_date[]" value="${row.completion_date || ''}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="number" name="new_severity[]" value="${row.new_severity || ''}" class="form-control form-control-sm bg-light" min="0" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="number" name="new_occurrence[]" value="${row.new_occurrence || ''}" class="form-control form-control-sm bg-light" min="0" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="number" name="new_detection[]" value="${row.new_detection || ''}" class="form-control form-control-sm bg-light" min="0" max="10" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="text" name="sp_product[]" value="${escapeHtml(row.sp_product || '')}" class="form-control form-control-sm bg-light" maxlength="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="text" name="pfmea_ap_optimization[]" value="${escapeHtml(row.pfmea_ap_optimization || '')}" class="form-control form-control-sm bg-light" maxlength="1" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
-                <td><input type="text" name="remark[]" value="${escapeHtml(row.remark || '')}" class="form-control form-control-sm bg-light" style="background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()"></td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.process_item || '-')}</span>
+                    <textarea name="process_item[]" class="d-none">${escapeHtml(row.process_item || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.process_step || '-')}</span>
+                    <textarea name="process_step[]" class="d-none">${escapeHtml(row.process_step || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.process_work || '-')}</span>
+                    <textarea name="process_work[]" class="d-none">${escapeHtml(row.process_work || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.function_of_process || '-')}</span>
+                    <textarea name="function_of_process[]" class="d-none">${escapeHtml(row.function_of_process || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.function_of_product || '-')}</span>
+                    <textarea name="function_of_product[]" class="d-none">${escapeHtml(row.function_of_product || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.function_of_work || '-')}</span>
+                    <textarea name="function_of_work[]" class="d-none">${escapeHtml(row.function_of_work || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.failure_mode || '-')}</span>
+                    <textarea name="failure_mode[]" class="d-none">${escapeHtml(row.failure_mode || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.failure_effect || '-')}</span>
+                    <textarea name="failure_effect[]" class="d-none">${escapeHtml(row.failure_effect || '')}</textarea>
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center fw-bold">${row.severity || '-'}</span>
+                    <input type="number" name="severity[]" value="${row.severity || ''}" class="d-none">
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.failure_cause || '-')}</span>
+                    <textarea name="failure_cause[]" class="d-none">${escapeHtml(row.failure_cause || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.current_prevention || '-')}</span>
+                    <textarea name="current_prevention[]" class="d-none">${escapeHtml(row.current_prevention || '')}</textarea>
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center fw-bold">${row.occurrence || '-'}</span>
+                    <input type="number" name="occurrence[]" value="${row.occurrence || ''}" class="d-none">
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.current_detection || '-')}</span>
+                    <input type="text" name="current_detection[]" value="${escapeHtml(row.current_detection || '')}" class="d-none">
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center fw-bold">${row.detection || '-'}</span>
+                    <input type="number" name="detection[]" value="${row.detection || ''}" class="d-none">
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center fw-bold text-primary">${escapeHtml(row.pfmea_ap || '-')}</span>
+                    <input type="text" name="pfmea_ap[]" value="${escapeHtml(row.pfmea_ap || '')}" class="d-none">
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center">${escapeHtml(row.special_characteristics || '-')}</span>
+                    <input type="text" name="special_characteristics[]" value="${escapeHtml(row.special_characteristics || '')}" class="d-none">
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center fw-bold">${escapeHtml(row.pfmea_rank || '-')}</span>
+                    <input type="text" name="pfmea_rank[]" value="${escapeHtml(row.pfmea_rank || '')}" class="d-none">
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.prevention_action || '-')}</span>
+                    <textarea name="prevention_action[]" class="d-none">${escapeHtml(row.prevention_action || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.detection_action || '-')}</span>
+                    <textarea name="detection_action[]" class="d-none">${escapeHtml(row.detection_action || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.responsible_person || '-')}</span>
+                    <input type="text" name="responsible_person[]" value="${escapeHtml(row.responsible_person || '')}" class="d-none">
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center">${row.target_completion || '-'}</span>
+                    <input type="date" name="target_completion[]" value="${row.target_completion || ''}" class="d-none">
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center">${escapeHtml(row.status || '-')}</span>
+                    <input type="text" name="status[]" value="${escapeHtml(row.status || '')}" class="d-none">
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.action_taken || '-')}</span>
+                    <input type="text" name="action_taken[]" value="${escapeHtml(row.action_taken || '')}" class="d-none">
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center">${row.completion_date || '-'}</span>
+                    <input type="date" name="completion_date[]" value="${row.completion_date || ''}" class="d-none">
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center fw-bold">${row.new_severity || '-'}</span>
+                    <input type="number" name="new_severity[]" value="${row.new_severity || ''}" class="d-none">
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center fw-bold">${row.new_occurrence || '-'}</span>
+                    <input type="number" name="new_occurrence[]" value="${row.new_occurrence || ''}" class="d-none">
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center fw-bold">${row.new_detection || '-'}</span>
+                    <input type="number" name="new_detection[]" value="${row.new_detection || ''}" class="d-none">
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center">${escapeHtml(row.sp_product || '-')}</span>
+                    <input type="text" name="sp_product[]" value="${escapeHtml(row.sp_product || '')}" class="d-none">
+                </td>
+                <td class="text-center align-middle">
+                    <span class="cell-text text-center fw-bold text-success">${escapeHtml(row.pfmea_ap_optimization || '-')}</span>
+                    <input type="text" name="pfmea_ap_optimization[]" value="${escapeHtml(row.pfmea_ap_optimization || '')}" class="d-none">
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.remark || '-')}</span>
+                    <input type="text" name="remark[]" value="${escapeHtml(row.remark || '')}" class="d-none">
+                </td>
             `;
             tbody.appendChild(tr);
         });
@@ -793,8 +894,14 @@ function submitPfmeaExcelImportCreate(e) {
         reindexPfmeaRows();
         updateBatchDeleteBtnPfmea();
 
-        // Kunci seluruh informasi dokumen dan tabel menjadi Read-Only setelah baris terisi
+        // Kunci seluruh informasi dokumen dan sembunyikan kontrol manipulasi baris saat import
         lockPfmeaDocumentInformation();
+        const btnAddRow = document.getElementById('btnAddRowPfmea');
+        if (btnAddRow) btnAddRow.style.display = 'none';
+        const btnBatchDel = document.getElementById('btnBatchDeletePfmea');
+        if (btnBatchDel) btnBatchDel.style.display = 'none';
+        const checkAll = document.getElementById('checkAllPfmea');
+        if (checkAll) checkAll.style.display = 'none';
 
         // Close modal safely across jQuery and Bootstrap versions
         const modalEl = document.getElementById('importPfmeaExcelModal');

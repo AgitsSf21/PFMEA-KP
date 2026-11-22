@@ -185,7 +185,7 @@
                 <button type="button" class="btn btn-sm btn-outline-success" data-toggle="modal" data-target="#importQcpcExcelModal" data-bs-toggle="modal" data-bs-target="#importQcpcExcelModal">
                     <i class="fa fa-file-excel-o me-1"></i> Import Excel
                 </button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="addRow()"><i class="fa fa-plus me-1"></i> Add Row</button>
+                <button type="button" id="btnAddRowQcpc" class="btn btn-primary btn-sm" onclick="addRow()"><i class="fa fa-plus me-1"></i> Add Row</button>
             </div>
         </div>
         <div class="card-body">
@@ -298,6 +298,20 @@
     box-shadow: none !important;
     border-color: #cbd5e1 !important;
     background-color: #f8fafc !important;
+}
+
+.cell-text {
+    display: block;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #1e293b;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.qcpc-table td {
+    vertical-align: middle;
+    padding: 8px 10px !important;
 }
 
 .form-label {
@@ -821,6 +835,31 @@ function renderQcpcFlowSelect(nameAttr, currentValue, isLocked = false) {
     `;
 }
 
+function renderQcpcFlowBadge(val) {
+    const v = (val || '').trim();
+    if (v.includes('Inspeksi') || v.includes('◇')) {
+        return `<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fw-bold" style="font-size: 11px;">◇ Inspeksi</span>`;
+    }
+    if (v.includes('Penyimpanan') || v.includes('▽')) {
+        return `<span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 fw-bold" style="font-size: 11px;">▽ Penyimpanan</span>`;
+    }
+    if (v.includes('Transportasi') || v.includes('⇨')) {
+        return `<span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1 fw-bold" style="font-size: 11px;">⇨ Transportasi</span>`;
+    }
+    if (v.includes('Garis') || v.includes('│') || v.includes('Lanjutan') || v.includes('putus') || v.includes('dash')) {
+        return `<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 fw-bold" style="font-size: 11px;">│ Garis Alur</span>`;
+    }
+    return `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-bold" style="font-size: 11px;">○ Operasi</span>`;
+}
+
+function renderQcpcRankBadge(val) {
+    const r = (val || '').trim().toUpperCase();
+    if (r === 'A') return `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fw-bold" style="font-size: 11px;">A</span>`;
+    if (r === 'B') return `<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fw-bold" style="font-size: 11px;">B</span>`;
+    if (r === 'C') return `<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 fw-bold" style="font-size: 11px;">C</span>`;
+    return `<span class="cell-text text-center fw-bold">${escapeHtml(val || '-')}</span>`;
+}
+
 function createDefaultEmptyRow() {
     const tbody = document.getElementById('qcpcBody');
     const tr = document.createElement('tr');
@@ -1098,33 +1137,81 @@ function submitQcpcExcelImportCreate(e) {
             fetchAutoQcpcDocNumber();
         }
 
-        data.data.forEach((row) => {
+        data.data.forEach((row, idx) => {
             const tr = document.createElement('tr');
             tr.className = 'qcpc-row';
             tr.innerHTML = `
-                <td class="text-center align-middle" style="min-width: 75px; width: 75px;">
-                    <div class="d-flex justify-content-center align-items-center flex-nowrap" style="gap: 6px;">
-                        <input type="checkbox" class="form-check-input mt-0 qcpc-row-checkbox" onchange="updateBatchDeleteBtnQcpc()" style="cursor: pointer; position: static !important; margin: 0 !important; float: none !important;">
-                        <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">1</span>
-                    </div>
+                <td class="text-center align-middle" style="min-width: 55px; width: 55px;">
+                    <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">${idx + 1}</span>
                 </td>
-                <td>${renderQcpcFlowSelect('process_flow[]', row.process_flow, true)}</td>
-                <td><textarea name="process_name[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.process_name || '')}</textarea></td>
-                <td><textarea name="rank[]" class="form-control form-control-sm cell-textarea text-center fw-bold bg-light" rows="2" style="max-width: 65px; resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.rank || '')}</textarea></td>
-                <td><textarea name="best_condition[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.best_condition || '')}</textarea></td>
-                <td><textarea name="source[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.source || '')}</textarea></td>
-                <td><textarea name="failure_mode[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.failure_mode || '')}</textarea></td>
-                <td><textarea name="facility[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.facility || '')}</textarea></td>
-                <td><textarea name="equipment[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.equipment || '')}</textarea></td>
-                <td><textarea name="parameter_check[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.parameter_check || '')}</textarea></td>
-                <td><textarea name="standard[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.standard || '')}</textarea></td>
-                <td><textarea name="tools[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.tools || '')}</textarea></td>
-                <td><textarea name="method[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.method || '')}</textarea></td>
-                <td><textarea name="pic[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.pic || '')}</textarea></td>
-                <td><textarea name="frequency[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.frequency || '')}</textarea></td>
-                <td><textarea name="document[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.document || '')}</textarea></td>
-                <td><textarea name="recording_process[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.recording_process || '')}</textarea></td>
-                <td><textarea name="improvement_process[]" class="form-control form-control-sm cell-textarea bg-light" rows="2" style="resize: both; background-color: #f8fafc;" readonly tabindex="-1" onfocus="this.blur()">${escapeHtml(row.improvement_process || '')}</textarea></td>
+                <td class="text-center align-middle">
+                    ${renderQcpcFlowBadge(row.process_flow)}
+                    <input type="hidden" name="process_flow[]" value="${escapeHtml(row.process_flow || '○ Operasi')}">
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text fw-bold text-dark">${escapeHtml(row.process_name || '-')}</span>
+                    <textarea name="process_name[]" class="d-none">${escapeHtml(row.process_name || '')}</textarea>
+                </td>
+                <td class="text-center align-middle">
+                    ${renderQcpcRankBadge(row.rank)}
+                    <textarea name="rank[]" class="d-none">${escapeHtml(row.rank || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.best_condition || '-')}</span>
+                    <textarea name="best_condition[]" class="d-none">${escapeHtml(row.best_condition || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.source || '-')}</span>
+                    <textarea name="source[]" class="d-none">${escapeHtml(row.source || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.failure_mode || '-')}</span>
+                    <textarea name="failure_mode[]" class="d-none">${escapeHtml(row.failure_mode || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.facility || '-')}</span>
+                    <textarea name="facility[]" class="d-none">${escapeHtml(row.facility || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.equipment || '-')}</span>
+                    <textarea name="equipment[]" class="d-none">${escapeHtml(row.equipment || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.parameter_check || '-')}</span>
+                    <textarea name="parameter_check[]" class="d-none">${escapeHtml(row.parameter_check || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.standard || '-')}</span>
+                    <textarea name="standard[]" class="d-none">${escapeHtml(row.standard || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.tools || '-')}</span>
+                    <textarea name="tools[]" class="d-none">${escapeHtml(row.tools || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.method || '-')}</span>
+                    <textarea name="method[]" class="d-none">${escapeHtml(row.method || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.pic || '-')}</span>
+                    <textarea name="pic[]" class="d-none">${escapeHtml(row.pic || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.frequency || '-')}</span>
+                    <textarea name="frequency[]" class="d-none">${escapeHtml(row.frequency || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.document || '-')}</span>
+                    <textarea name="document[]" class="d-none">${escapeHtml(row.document || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.recording_process || '-')}</span>
+                    <textarea name="recording_process[]" class="d-none">${escapeHtml(row.recording_process || '')}</textarea>
+                </td>
+                <td class="text-start align-middle">
+                    <span class="cell-text">${escapeHtml(row.improvement_process || '-')}</span>
+                    <textarea name="improvement_process[]" class="d-none">${escapeHtml(row.improvement_process || '')}</textarea>
+                </td>
             `;
             tbody.appendChild(tr);
         });
@@ -1132,8 +1219,14 @@ function submitQcpcExcelImportCreate(e) {
         reindexQcpcRows();
         updateBatchDeleteBtnQcpc();
 
-        // Kunci seluruh informasi dokumen dan tabel menjadi Read-Only setelah baris terisi
+        // Kunci seluruh informasi dokumen dan sembunyikan kontrol manipulasi baris saat import
         lockQcpcDocumentInformation();
+        const btnAddRow = document.getElementById('btnAddRowQcpc');
+        if (btnAddRow) btnAddRow.style.display = 'none';
+        const btnBatchDel = document.getElementById('btnBatchDeleteQcpc');
+        if (btnBatchDel) btnBatchDel.style.display = 'none';
+        const checkAll = document.getElementById('checkAllQcpc');
+        if (checkAll) checkAll.style.display = 'none';
 
         // Close modal safely across jQuery and Bootstrap versions
         const modalEl = document.getElementById('importQcpcExcelModal');
