@@ -174,10 +174,6 @@
                         </div>
                     </div>
                 </div>
-                                placeholder="Contoh: Dokumen rilis awal (Original Release)">{{ old('revision_description') }}</textarea>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
 
