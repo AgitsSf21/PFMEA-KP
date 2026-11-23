@@ -102,6 +102,21 @@ class LoginAJIController extends Controller
                 })
                 ->first();
 
+            if (!$user) {
+                // Auto-create user dari payload SSO jika belum ada di fmea_kp
+                $user = User::create([
+                    'name' => $authenticatedUser['name'] ?? $authenticatedUser['username'] ?? 'Portal User',
+                    'username' => $authenticatedUser['username'] ?? ('user_' . time()),
+                    'email' => $authenticatedUser['email'] ?? (($authenticatedUser['username'] ?? 'user') . '@ptx.local'),
+                    'npk' => $authenticatedUser['npk'] ?? null,
+                    'position_id' => $authenticatedUser['position_id'] ?? null,
+                    'dept_id' => $authenticatedUser['dept_id'] ?? null,
+                    'detail_dept_id' => $authenticatedUser['detail_dept_id'] ?? null,
+                    'password' => $authenticatedUser['password'] ?? Hash::make('password123'),
+                ]);
+                $user->assignRole('User');
+            }
+
             if ($user) {
                 // Sinkronisasi role jika ada
                 if (isset($authenticatedUser['role']) && !empty($authenticatedUser['role'])) {
@@ -136,9 +151,6 @@ class LoginAJIController extends Controller
                 $request->session()->regenerate();
                 return redirect()->route('home.dashboard');
             }
-
-            Log::warning('SSO Login: User tidak terdaftar di DB internal untuk payload: ' . json_encode($authenticatedUser));
-            return redirect()->away($portalUrl . '?error=User tidak ditemukan di Sub-Portal');
         }
 
         // Fallback jika API token ditolak tapi request datang dari session portal aktif
