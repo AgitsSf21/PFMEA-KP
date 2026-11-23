@@ -477,32 +477,8 @@
         }
 
         // ==========================================
-        // CASCADING SINKRONISASI CUSTOMER / MODEL / PART
+        // SINKRONISASI FILTER CUSTOMER / MODEL / PART
         // ==========================================
-        var isCascading = false;
-
-        function rebuildModels(selectedCust, keepModel) {
-            var $modelSelect = $('#qcpcFilterModel');
-            var currModel = keepModel || $modelSelect.val();
-            var availableModels = [];
-
-            qcpcMasterPartsList.forEach(function (item) {
-                if (!selectedCust || item.customer_name === selectedCust) {
-                    if (item.model && availableModels.indexOf(item.model) === -1) {
-                        availableModels.push(item.model);
-                    }
-                }
-            });
-            availableModels.sort();
-
-            $modelSelect.empty().append('<option value="">Semua Model</option>');
-            availableModels.forEach(function (m) {
-                var isSelected = (m === currModel) ? ' selected' : '';
-                $modelSelect.append('<option value="' + m + '"' + isSelected + '>' + m + '</option>');
-            });
-            $modelSelect.trigger('change.select2');
-        }
-
         function rebuildParts(selectedCust, selectedModel, keepPartId) {
             var $partSelect = $('#qcpcFilterPart');
             var currPart = keepPartId || $partSelect.val();
@@ -512,7 +488,7 @@
                 var matchCust = !selectedCust || p.customer_name === selectedCust;
                 var matchModel = !selectedModel || p.model === selectedModel;
                 if (matchCust && matchModel) {
-                    var isSelected = (p.id === currPart) ? ' selected' : '';
+                    var isSelected = (p.id == currPart) ? ' selected' : '';
                     $partSelect.append(
                         '<option value="' + p.id + '" data-part-no="' + p.part_number + '" data-part-name="' + p.part_name + '" data-customer-name="' + p.customer_name + '" data-model="' + p.model + '"' + isSelected + '>' +
                         p.part_name + ' (' + p.part_number + ')' +
@@ -525,89 +501,38 @@
 
         // Event saat Customer berubah
         $('#qcpcFilterCustomer').on('change', function () {
-            if (isCascading) return;
-            isCascading = true;
-
             var cust = $(this).val();
-            rebuildModels(cust);
-            rebuildParts(cust, $('#qcpcFilterModel').val());
-
-            isCascading = false;
+            var model = $('#qcpcFilterModel').val();
+            rebuildParts(cust, model);
             triggerFilter();
         });
 
         // Event saat Model berubah
         $('#qcpcFilterModel').on('change', function () {
-            if (isCascading) return;
-            isCascading = true;
-
             var model = $(this).val();
             var cust = $('#qcpcFilterCustomer').val();
-
-            if (!cust && model) {
-                var matchedCusts = [];
-                qcpcMasterPartsList.forEach(function (item) {
-                    if (item.model === model && item.customer_name && matchedCusts.indexOf(item.customer_name) === -1) {
-                        matchedCusts.push(item.customer_name);
-                    }
-                });
-                if (matchedCusts.length === 1) {
-                    $('#qcpcFilterCustomer').val(matchedCusts[0]).trigger('change.select2');
-                    cust = matchedCusts[0];
-                    rebuildModels(cust, model);
-                }
-            }
-
             rebuildParts(cust, model);
-
-            isCascading = false;
             triggerFilter();
         });
 
         // Event saat Part berubah
         $('#qcpcFilterPart').on('change', function () {
-            if (isCascading) return;
-            isCascading = true;
-
-            var partId = $(this).val();
-            if (partId) {
-                var foundPart = null;
-                for (var i = 0; i < qcpcMasterPartsList.length; i++) {
-                    if (qcpcMasterPartsList[i].id === partId) {
-                        foundPart = qcpcMasterPartsList[i];
-                        break;
-                    }
-                }
-                if (foundPart) {
-                    if (foundPart.customer_name) {
-                        $('#qcpcFilterCustomer').val(foundPart.customer_name).trigger('change.select2');
-                        rebuildModels(foundPart.customer_name, foundPart.model);
-                    }
-                    if (foundPart.model) {
-                        $('#qcpcFilterModel').val(foundPart.model).trigger('change.select2');
-                    }
-                }
-            }
-
-            isCascading = false;
             triggerFilter();
         });
 
+        // Event saat Status & Revision berubah
         $('#qcpcFilterStatus, #qcpcFilterRevision').on('change', function () {
             triggerFilter();
         });
 
         // Tombol Batal / Reset Filter
         $('#btnResetFilterQcpc').on('click', function () {
-            isCascading = true;
             $('#qcpcFilterCustomer').val('').trigger('change.select2');
-            rebuildModels('');
             $('#qcpcFilterModel').val('').trigger('change.select2');
             rebuildParts('', '');
             $('#qcpcFilterPart').val('').trigger('change.select2');
             $('#qcpcFilterStatus').val('').trigger('change.select2');
             $('#qcpcFilterRevision').val('').trigger('change.select2');
-            isCascading = false;
             triggerFilter();
         });
 
