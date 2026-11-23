@@ -24,7 +24,7 @@ class QcpcService
     public static bool $forceStrict = false;
 
     /**
-     * Cek apakah user berhak membuat dokumen QCPC (Role request_qcpc, request_pfmea, atau Admin)
+     * Cek apakah user berhak membuat dokumen QCPC (Role request_qcpc atau Admin)
      */
     public function canUserCreateQcpc(?User $user = null, bool $strict = false): bool
     {
@@ -50,11 +50,11 @@ class QcpcService
         }
 
         // Role pembuat QCPC
-        return $user->hasRole('request_qcpc') || $user->hasRole('request_pfmea');
+        return $user->hasRole('request_qcpc');
     }
 
     /**
-     * Cek apakah user berhak mengelola dokumen QCPC: Pembuat (Role request_qcpc/request_pfmea/Creator), Approver (Supervisor, Dept Head, riwayat approval), atau Admin.
+     * Cek apakah user berhak mengelola dokumen QCPC: Pembuat (Role request_qcpc/Creator), Approver (Supervisor, Dept Head, riwayat approval), atau Admin.
      */
     public function canUserManageQcpc(?User $user = null, bool $strict = false, ?QcpcHeader $doc = null): bool
     {
@@ -85,7 +85,7 @@ class QcpcService
         }
 
         // Role pembuat QCPC
-        if ($user->hasRole('request_qcpc') || $user->hasRole('request_pfmea')) {
+        if ($user->hasRole('request_qcpc')) {
             return true;
         }
 
@@ -104,7 +104,7 @@ class QcpcService
 
     /**
      * Cek apakah user berhak mengunduh dokumen QCPC dalam format Excel.
-     * Hanya role pembuat dokumen (request_qcpc / request_pfmea), Admin,
+     * Hanya role pembuat dokumen (request_qcpc), Admin,
      * atau pembuat dokumen spesifik ini ($doc->created_by == $user->id) yang berhak.
      * Approver lain dan Viewer hanya memiliki izin format PDF.
      */
@@ -147,7 +147,7 @@ class QcpcService
         }
 
         // Role pembuat QCPC
-        if ($user->hasRole('request_qcpc') || $user->hasRole('request_pfmea')) {
+        if ($user->hasRole('request_qcpc')) {
             return true;
         }
 
@@ -202,7 +202,7 @@ class QcpcService
         }
 
         // Role pembuat QCPC
-        if ($user->hasRole('request_qcpc') || $user->hasRole('request_pfmea')) {
+        if ($user->hasRole('request_qcpc')) {
             return true;
         }
 
