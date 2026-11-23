@@ -240,12 +240,12 @@
                                             </a>
                                         @endif
 
-                                        @if($revItem->is_processed || $isPortalCreator)
+                                        @if(($revItem->is_processed && $isFullApproved) || $isPortalCreator)
                                             <a href="{{ route('dfmea.export_pdf', [$doc->id, 'history_id' => $revItem->id]) }}" class="btn btn-sm" style="background-color: #dc2626; color: #ffffff; padding: 3px 7px; font-size: 11px; font-weight: 600; border-radius: 4px;" title="Download PDF untuk revisi {{ $rLabel }}">
                                                 <i class="fa fa-file-pdf-o"></i>
                                             </a>
                                         @else
-                                            <button type="button" class="btn btn-sm" disabled style="background-color: #cbd5e1; color: #64748b; padding: 3px 7px; font-size: 11px; font-weight: 600; border-radius: 4px; cursor: not-allowed; opacity: 0.7;" title="Revisi ini sedang dalam pengerjaan">
+                                            <button type="button" class="btn btn-sm" disabled style="background-color: #cbd5e1; color: #64748b; padding: 3px 7px; font-size: 11px; font-weight: 600; border-radius: 4px; cursor: not-allowed; opacity: 0.7;" title="{{ !$isFullApproved ? 'PDF belum dapat diunduh karena dokumen belum full approved' : 'Revisi ini sedang dalam pengerjaan' }}">
                                                 <i class="fa fa-file-pdf-o"></i>
                                             </button>
                                         @endif
@@ -449,8 +449,8 @@
                         <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
                     </a>
                 @endif
-                @if($isUnderRevision && !$isPortalCreator)
-                    <button type="button" class="btn btn-sm d-flex align-items-center" disabled style="background-color: #cbd5e1; color: #64748b; border: 1px solid #94a3b8; border-radius: 6px; cursor: not-allowed; opacity: 0.7;" title="Dokumen sedang dalam tahap revisi">
+                @if((!$isFullApproved || $isUnderRevision) && !$isPortalCreator)
+                    <button type="button" class="btn btn-sm d-flex align-items-center" disabled style="background-color: #cbd5e1; color: #64748b; border: 1px solid #94a3b8; border-radius: 6px; cursor: not-allowed; opacity: 0.7;" title="{{ !$isFullApproved ? 'PDF belum dapat diunduh karena dokumen belum full approved' : 'Dokumen sedang dalam tahap revisi' }}">
                         <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
                     </button>
                 @else

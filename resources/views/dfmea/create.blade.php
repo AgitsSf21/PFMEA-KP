@@ -137,40 +137,26 @@
                     <div class="col-md-3">
                         <div class="mb-3 mb-md-0">
                             <label class="form-label fw-semibold">Nomor Revisi <span class="text-danger">*</span></label>
-                            <select name="revision" id="select_revision_dfmea"
-                                class="form-control form-select select2-revision" required>
-                                <option value="No Rev" {{ old('revision', 'No Rev') == 'No Rev' ? 'selected' : '' }}>No Rev
-                                    (Original Release)</option>
-                                <option value="Rev. 01" {{ old('revision') == 'Rev. 01' ? 'selected' : '' }}>Rev. 01</option>
-                                <option value="Rev. 02" {{ old('revision') == 'Rev. 02' ? 'selected' : '' }}>Rev. 02</option>
-                                <option value="Rev. 03" {{ old('revision') == 'Rev. 03' ? 'selected' : '' }}>Rev. 03</option>
-                                <option value="Rev. 04" {{ old('revision') == 'Rev. 04' ? 'selected' : '' }}>Rev. 04</option>
-                                <option value="Rev. 05" {{ old('revision') == 'Rev. 05' ? 'selected' : '' }}>Rev. 05</option>
-                                <option value="Rev. 06" {{ old('revision') == 'Rev. 06' ? 'selected' : '' }}>Rev. 06</option>
-                                <option value="Rev. 07" {{ old('revision') == 'Rev. 07' ? 'selected' : '' }}>Rev. 07</option>
-                                <option value="Rev. 08" {{ old('revision') == 'Rev. 08' ? 'selected' : '' }}>Rev. 08</option>
-                                <option value="Rev. 09" {{ old('revision') == 'Rev. 09' ? 'selected' : '' }}>Rev. 09</option>
-                                <option value="Rev. 10" {{ old('revision') == 'Rev. 10' ? 'selected' : '' }}>Rev. 10</option>
-                            </select>
+                            <input type="text" name="revision" id="select_revision_dfmea" class="form-control bg-light"
+                                required readonly tabindex="-1" style="background-color: #f1f5f9 !important; cursor: not-allowed;"
+                                value="No Rev">
                         </div>
                     </div>
                     <div class="col-md-5">
                         <div class="mb-3 mb-md-0">
                             <label class="form-label fw-semibold">Kategori Perubahan Revisi <span
                                     class="text-danger">*</span></label>
-                            <select name="revision_category" class="form-control form-select" required>
-                                <option value="new" {{ old('revision_category', 'new') == 'new' ? 'selected' : '' }}>New
-                                    (Rilis Baru / Awal)</option>
-                                <option value="Engineering change request (internal)" {{ old('revision_category') == 'Engineering change request (internal)' ? 'selected' : '' }}>
-                                    Engineering Change Request (Internal)</option>
-                                <option value="Engineering Change Instruction (costumer)" {{ old('revision_category') == 'Engineering Change Instruction (costumer)' ? 'selected' : '' }}>Engineering Change Instruction (Customer)</option>
-                            </select>
+                            <input type="text" class="form-control bg-light" readonly tabindex="-1"
+                                style="background-color: #f1f5f9 !important; cursor: not-allowed;"
+                                value="New (Rilis Baru / Awal)">
+                            <input type="hidden" name="revision_category" value="new">
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="mb-3 mb-md-0">
                             <label class="form-label fw-semibold">Tanggal Revisi <span class="text-danger">*</span></label>
-                            <input type="date" name="revision_date" class="form-control" required
+                            <input type="date" name="revision_date" class="form-control bg-light" required readonly tabindex="-1"
+                                style="background-color: #f1f5f9 !important; cursor: not-allowed;"
                                 value="{{ old('revision_date', date('Y-m-d')) }}">
                         </div>
                     </div>
@@ -182,7 +168,12 @@
                         <div>
                             <label class="form-label fw-semibold">Isi / Uraian Catatan Revisi <small
                                     class="text-muted">(Deskripsi Rilis Awal)</small></label>
-                            <textarea name="revision_description" class="form-control" rows="2"
+                            <textarea name="revision_description" class="form-control bg-light" rows="2"
+                                readonly tabindex="-1" style="background-color: #f1f5f9 !important; cursor: not-allowed;"
+                                placeholder="Contoh: Dokumen rilis awal (Original Release)">{{ old('revision_description', 'Dokumen rilis awal (Original Release)') }}</textarea>
+                        </div>
+                    </div>
+                </div>
                                 placeholder="Contoh: Dokumen rilis awal (Original Release)">{{ old('revision_description') }}</textarea>
                         </div>
                     </div>
