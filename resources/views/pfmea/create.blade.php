@@ -126,8 +126,8 @@
 
                     <div class="mb-2">
                         <label class="form-label">Process Responsibility <span class="text-danger">*</span></label>
-                        <input type="text" name="process_responsibility" class="form-control form-control-sm @error('process_responsibility') is-invalid @enderror"
-                               value="{{ old('process_responsibility', 'Fajar Pratama') }}" placeholder="Enter responsibility" required>
+                        <input type="text" name="process_responsibility" class="form-control form-control-sm bg-light @error('process_responsibility') is-invalid @enderror"
+                               value="{{ old('process_responsibility', auth()->user()->name ?? 'Fajar Pratama') }}" readonly tabindex="-1" style="background-color: #f1f5f9 !important; cursor: not-allowed;" required>
                         @error('process_responsibility')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -742,7 +742,7 @@ function submitPfmeaExcelImportCreate(e) {
             }
             if (h.process_responsibility) {
                 const el = document.querySelector('input[name="process_responsibility"]');
-                if (el) el.value = h.process_responsibility;
+                if (el && (!el.value || el.value.trim() === '')) el.value = h.process_responsibility;
             }
             if (h.confidentiality_level) {
                 const el = document.querySelector('input[name="confidentiality_level"]');

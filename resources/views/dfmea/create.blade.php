@@ -78,9 +78,10 @@
                         <div class="mb-3">
                             <label class="form-label">Responsible Engineer (PIC Project) <span
                                     class="text-danger">*</span></label>
-                            <input type="text" name="responsible_engineer" class="form-control"
-                                required value="{{ old('responsible_engineer', auth()->user()->name ?? '') }}"
-                                placeholder="Enter responsible engineer...">
+                            <input type="text" name="responsible_engineer" class="form-control bg-light"
+                                required readonly tabindex="-1" style="background-color: #f1f5f9 !important; cursor: not-allowed;"
+                                value="{{ old('responsible_engineer', auth()->user()->name ?? '') }}"
+                                placeholder="Responsible Engineer">
                         </div>
                     </div>
 

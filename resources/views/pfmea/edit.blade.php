@@ -131,7 +131,8 @@
 
                     <div class="mb-3">
                         <label class="form-label">Process Responsibility <span class="text-danger">*</span></label>
-                        <input type="text" name="process_responsibility" class="form-control" value="{{ old('process_responsibility', $doc->process_responsibility) }}" required>
+                        <input type="text" name="process_responsibility" class="form-control bg-light"
+                               value="{{ old('process_responsibility', $doc->process_responsibility ?: ($doc->creator->name ?? (auth()->user()->name ?? ''))) }}" readonly tabindex="-1" style="background-color: #f1f5f9 !important; cursor: not-allowed;" required>
                     </div>
 
                     <div class="mb-3">

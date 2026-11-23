@@ -95,7 +95,9 @@
                 <div class="col-md-3">
                     <div class="mb-3">
                         <label class="form-label">Responsible Engineer (PIC Project)</label>
-                        <input type="text" name="responsible_engineer" class="form-control" value="{{ $doc->responsible_engineer }}" placeholder="Enter responsible engineer...">
+                        <input type="text" name="responsible_engineer" class="form-control bg-light"
+                            readonly tabindex="-1" style="background-color: #f1f5f9 !important; cursor: not-allowed;"
+                            value="{{ old('responsible_engineer', $doc->responsible_engineer ?: ($doc->creator->name ?? (auth()->user()->name ?? ''))) }}">
                     </div>
                 </div>
             </div>
