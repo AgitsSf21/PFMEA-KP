@@ -95,19 +95,7 @@
                 <div class="col-md-3">
                     <div class="mb-3">
                         <label class="form-label">Responsible Engineer (PIC Project)</label>
-                        <input type="text" name="responsible_engineer" list="picProjectsListEdit" class="form-control" value="{{ $doc->responsible_engineer }}" placeholder="Pilih atau ketik PIC Project...">
-                        <datalist id="picProjectsListEdit">
-                            @if(isset($picProjects) && count($picProjects) > 0)
-                                @foreach($picProjects as $pic)
-                                    <option value="{{ $pic->name }}">{{ $pic->username }} - {{ $pic->name }}</option>
-                                @endforeach
-                            @else
-                                <option value="Muhammad Ridwan">ridwan.m</option>
-                                <option value="Yohanes Yerusalem Iskandar">yohanes.y</option>
-                                <option value="Andreas Adhi Purnawan">andreas.a</option>
-                                <option value="Muhammad Andaru Dwi Diva">andaru.d</option>
-                            @endif
-                        </datalist>
+                        <input type="text" name="responsible_engineer" class="form-control" value="{{ $doc->responsible_engineer }}" placeholder="Enter responsible engineer...">
                     </div>
                 </div>
             </div>
