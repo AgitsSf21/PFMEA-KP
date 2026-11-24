@@ -1856,16 +1856,43 @@ function submitQcpcExcelImportShow(e) {
         }
 
         if (!data.success) {
+            const title = data.error_type === 'INVALID_TEMPLATE' ? 'Format Template Excel Tidak Sesuai!' : 'Gagal Mengimpor Excel';
+            const message = data.message || 'File Excel yang Anda unggah tidak sesuai dengan format template resmi QCPC.';
+            const hintHtml = data.hint ? `<div class="alert alert-warning text-start mt-3 mb-0 py-2 px-3 shadow-sm border-0" style="font-size: 12.5px; border-radius: 8px;"><i class="fa fa-info-circle me-1"></i> ${data.hint}</div>` : '';
+            const downloadUrl = data.template_url || '{{ route("qcpc.template_excel") }}';
+
             if (typeof Swal !== 'undefined') {
                 Swal.fire({
                     icon: 'error',
-                    title: 'Gagal Mengimpor Excel',
-                    text: data.message || 'Format data dalam file Excel tidak valid.',
-                    confirmButtonColor: '#d33'
+                    title: `<span style="font-size: 18px; font-weight: 700; color: #dc2626;">${title}</span>`,
+                    html: `
+                        <div style="font-size: 13.5px; color: #475569; line-height: 1.5;" class="text-center">
+                            <p class="mb-2 text-dark font-medium">${message}</p>
+                            ${hintHtml}
+                            <div class="mt-3 p-2 bg-light rounded border text-muted" style="font-size: 12px;">
+                                Silakan unduh template resmi di bawah ini, salin data Anda sesuai struktur kolom yang benar, lalu unggah kembali.
+                            </div>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: '<i class="fa fa-download me-1"></i> Download Template Resmi (.xlsx)',
+                    confirmButtonColor: '#16a34a',
+                    cancelButtonText: '<i class="fa fa-times me-1"></i> Tutup & Coba Lagi',
+                    cancelButtonColor: '#64748b',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'rounded-4 shadow-lg border-0'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = downloadUrl;
+                    }
                 });
             } else {
-                alert('Gagal mengimpor Excel: ' + (data.message || 'Format tidak valid.'));
+                alert(message + (data.hint ? '\n\n' + data.hint : ''));
             }
+
+            if (fileInput) fileInput.value = '';
             return;
         }
 

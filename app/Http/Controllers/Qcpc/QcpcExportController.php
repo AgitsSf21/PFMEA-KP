@@ -189,27 +189,18 @@ class QcpcExportController extends Controller
                     }
                 }
 
-                // Fallback default column mapping jika tidak terdeteksi
-                if (empty($colMap['process_name'])) {
-                    $colMap = [
-                        'process_flow'        => 0,
-                        'process_name'        => 1,
-                        'rank'                => 2,
-                        'best_condition'      => 3,
-                        'source'              => 4,
-                        'failure_mode'        => 5,
-                        'facility'            => 6,
-                        'equipment'           => 7,
-                        'parameter_check'     => 8,
-                        'standard'            => 9,
-                        'tools'               => 10,
-                        'method'              => 11,
-                        'pic'                 => 12,
-                        'frequency'           => 13,
-                        'document'            => 14,
-                        'recording_process'   => 15,
-                        'improvement_process' => 16,
-                    ];
+                // Validasi kecocokan kolom tabel QCPC pada sheet ini
+                $requiredKeyCount = 0;
+                $coreQcpcKeys = ['process_name', 'parameter_check', 'standard', 'tools', 'method', 'pic', 'equipment', 'facility', 'rank', 'best_condition'];
+                foreach ($coreQcpcKeys as $ck) {
+                    if (isset($colMap[$ck])) {
+                        $requiredKeyCount++;
+                    }
+                }
+
+                // Jika header tidak ketemu atau kolom kunci kurang dari 2, lewati sheet ini
+                if ($headerRowIndex === -1 || $requiredKeyCount < 2) {
+                    continue;
                 }
 
                 // 3. Ekstraksi Data Baris
@@ -447,9 +438,31 @@ class QcpcExportController extends Controller
             }
 
             if (empty($parsedData)) {
+                // Deteksi silang apakah file terindikasi sebagai dokumen lain
+                $sampleText = '';
+                foreach (array_slice($allSheets, 0, 3) as $sObj) {
+                    $sArr = $sObj->toArray();
+                    $sampleRows = array_slice($sArr, 0, min(15, count($sArr)));
+                    $sampleText .= ' ' . strtolower(implode(' ', array_map(fn($r) => implode(' ', array_filter($r)), $sampleRows)));
+                }
+
+                $isProbablyDfmea = (str_contains($sampleText, 'd-fmea') || str_contains($sampleText, 'dfmea') || str_contains($sampleText, 'item/function') || str_contains($sampleText, 'potential effect'));
+                $isProbablyPfmea = (str_contains($sampleText, 'p-fmea') || str_contains($sampleText, 'pfmea') || str_contains($sampleText, 'process step') || str_contains($sampleText, 'failure cause'));
+
+                $hint = 'File yang diunggah tidak memiliki struktur kolom tabel QCPC (seperti Process Name/Urutan Proses, Parameter Check, Standard, Tools/Method, dan PIC).';
+                if ($isProbablyDfmea) {
+                    $hint = 'File yang Anda unggah terdeteksi sebagai dokumen DFMEA (Design FMEA), bukan QCPC. Silakan gunakan template resmi QCPC.';
+                } elseif ($isProbablyPfmea) {
+                    $hint = 'File yang Anda unggah terdeteksi sebagai dokumen PFMEA (Process FMEA), bukan QCPC. Silakan gunakan template resmi QCPC.';
+                }
+
                 return response()->json([
-                    'success' => false,
-                    'message' => 'Tidak ada baris data QCPC yang valid ditemukan dalam file Excel ini.'
+                    'success'       => false,
+                    'error_type'    => 'INVALID_TEMPLATE',
+                    'document_type' => 'QCPC',
+                    'message'       => 'Format file Excel tidak sesuai dengan template resmi QCPC.',
+                    'hint'          => $hint,
+                    'template_url'  => route('qcpc.template_excel')
                 ], 422);
             }
 

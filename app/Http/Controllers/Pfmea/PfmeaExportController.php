@@ -610,42 +610,37 @@ class PfmeaExportController extends Controller
                 }
             }
 
-            // Fallback default column indices if not detected (0-30)
-            if ($headerRowIndex === -1) {
-                $dataStartRow = 1;
-                $colMap = [
-                    'history_change'         => 0,
-                    'process_item'           => 1,
-                    'process_step'           => 2,
-                    'process_work'           => 3,
-                    'function_of_process'    => 4,
-                    'function_of_product'    => 5,
-                    'function_of_work'       => 6,
-                    'failure_mode'           => 7,
-                    'failure_effect'         => 8,
-                    'severity'               => 9,
-                    'failure_cause'          => 10,
-                    'current_prevention'     => 11,
-                    'occurrence'             => 12,
-                    'current_detection'      => 13,
-                    'detection'              => 14,
-                    'pfmea_ap'               => 15,
-                    'special_characteristics'=> 16,
-                    'pfmea_rank'             => 17,
-                    'prevention_action'      => 18,
-                    'detection_action'       => 19,
-                    'responsible_person'     => 20,
-                    'target_completion'      => 21,
-                    'status'                 => 22,
-                    'action_taken'           => 23,
-                    'completion_date'        => 24,
-                    'new_severity'           => 25,
-                    'new_occurrence'         => 26,
-                    'new_detection'          => 27,
-                    'sp_product'             => 28,
-                    'pfmea_ap_optimization'  => 29,
-                    'remark'                 => 30,
-                ];
+            // Validasi kecocokan template PFMEA
+            $requiredKeyCount = 0;
+            $corePfmeaKeys = ['failure_mode', 'failure_effect', 'failure_cause', 'process_item', 'process_step', 'severity', 'current_prevention', 'occurrence'];
+            foreach ($corePfmeaKeys as $ck) {
+                if (isset($colMap[$ck])) {
+                    $requiredKeyCount++;
+                }
+            }
+
+            // Deteksi silang apakah file terindikasi sebagai dokumen lain
+            $sampleHeaderRows = array_slice($sheet, 0, min(15, count($sheet)));
+            $sheetStr = strtolower(implode(' ', array_map(fn($r) => implode(' ', array_filter($r)), $sampleHeaderRows)));
+            $isProbablyQcpc = str_contains($sheetStr, 'qcpc') || str_contains($sheetStr, 'control plan') || str_contains($sheetStr, 'parameter check') || str_contains($sheetStr, 'point check');
+            $isProbablyDfmea = (str_contains($sheetStr, 'd-fmea') || str_contains($sheetStr, 'dfmea') || str_contains($sheetStr, 'item/function') || str_contains($sheetStr, 'item function')) && !str_contains($sheetStr, 'p-fmea');
+
+            if ($headerRowIndex === -1 || $requiredKeyCount < 2) {
+                $hint = 'File yang diunggah tidak memiliki struktur kolom tabel PFMEA (seperti Process Item/Step, Failure Mode, Failure Effect, Severity, dan Failure Cause).';
+                if ($isProbablyQcpc) {
+                    $hint = 'File yang Anda unggah terdeteksi sebagai dokumen QCPC / Control Plan, bukan PFMEA. Silakan gunakan template resmi PFMEA.';
+                } elseif ($isProbablyDfmea) {
+                    $hint = 'File yang Anda unggah terdeteksi sebagai dokumen DFMEA (Design FMEA), bukan PFMEA. Silakan gunakan template resmi PFMEA.';
+                }
+
+                return response()->json([
+                    'success'       => false,
+                    'error_type'    => 'INVALID_TEMPLATE',
+                    'document_type' => 'PFMEA',
+                    'message'       => 'Format file Excel tidak sesuai dengan template resmi PFMEA.',
+                    'hint'          => $hint,
+                    'template_url'  => route('pfmea.template_excel')
+                ], 422);
             }
 
             $parsedData = [];
@@ -776,6 +771,17 @@ class PfmeaExportController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => 'Tidak ada baris data PFMEA yang valid ditemukan dalam file Excel ini.'
+                ], 422);
+            }
+
+            if (empty($parsedData)) {
+                return response()->json([
+                    'success'       => false,
+                    'error_type'    => 'INVALID_TEMPLATE',
+                    'document_type' => 'PFMEA',
+                    'message'       => 'Format file Excel tidak sesuai atau tidak ada baris data PFMEA yang dapat dibaca.',
+                    'hint'          => 'Pastikan baris data terisi di bawah header tabel PFMEA dan sesuai dengan format template resmi.',
+                    'template_url'  => route('pfmea.template_excel')
                 ], 422);
             }
 

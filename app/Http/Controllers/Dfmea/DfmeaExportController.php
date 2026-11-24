@@ -173,30 +173,37 @@ class DfmeaExportController extends Controller
                 }
             }
 
-            // Jika header tidak ketemu, gunakan mapping indeks default (0-18)
-            if ($headerRowIndex === -1) {
-                $headerRowIndex = 0;
-                $colMap = [
-                    'revision'           => 0,
-                    'item_function'      => 1,
-                    'requirement'        => 2,
-                    'failure_mode'       => 3,
-                    'potential_effect'   => 4,
-                    'severity'           => 5,
-                    'classification'     => 6,
-                    'potential_cause'    => 7,
-                    'occurrence'         => 8,
-                    'current_prevention' => 9,
-                    'current_detection'  => 10,
-                    'detection'          => 11,
-                    'recommended_action' => 12,
-                    'responsibility'     => 13,
-                    'target_date'        => 14,
-                    'action_taken'       => 15,
-                    'occurrence_after'   => 16,
-                    'detection_after'    => 17,
-                    'approval_status'    => 18,
-                ];
+            // Validasi kecocokan template DFMEA
+            $requiredKeyCount = 0;
+            $coreDfmeaKeys = ['failure_mode', 'potential_effect', 'severity', 'potential_cause', 'item_function', 'requirement'];
+            foreach ($coreDfmeaKeys as $ck) {
+                if (isset($colMap[$ck])) {
+                    $requiredKeyCount++;
+                }
+            }
+
+            // Deteksi silang apakah file terindikasi sebagai dokumen lain
+            $sampleHeaderRows = array_slice($sheet, 0, min(15, count($sheet)));
+            $sheetStr = strtolower(implode(' ', array_map(fn($r) => implode(' ', array_filter($r)), $sampleHeaderRows)));
+            $isProbablyQcpc = str_contains($sheetStr, 'qcpc') || str_contains($sheetStr, 'control plan') || str_contains($sheetStr, 'parameter check') || str_contains($sheetStr, 'point check');
+            $isProbablyPfmea = (str_contains($sheetStr, 'p-fmea') || str_contains($sheetStr, 'pfmea') || str_contains($sheetStr, 'process item') || str_contains($sheetStr, 'process step')) && !str_contains($sheetStr, 'd-fmea');
+
+            if ($headerRowIndex === -1 || $requiredKeyCount < 2) {
+                $hint = 'File yang diunggah tidak memiliki struktur kolom tabel DFMEA (seperti Item/Function, Potential Failure Mode, Potential Effect, Severity, dan Potential Cause).';
+                if ($isProbablyQcpc) {
+                    $hint = 'File yang Anda unggah terdeteksi sebagai dokumen QCPC / Control Plan, bukan DFMEA. Silakan gunakan template resmi DFMEA.';
+                } elseif ($isProbablyPfmea) {
+                    $hint = 'File yang Anda unggah terdeteksi sebagai dokumen PFMEA (Process FMEA), bukan DFMEA. Silakan gunakan template resmi DFMEA.';
+                }
+
+                return response()->json([
+                    'success'       => false,
+                    'error_type'    => 'INVALID_TEMPLATE',
+                    'document_type' => 'DFMEA',
+                    'message'       => 'Format file Excel tidak sesuai dengan template resmi DFMEA.',
+                    'hint'          => $hint,
+                    'template_url'  => route('dfmea.template_excel')
+                ], 422);
             }
 
             $startDataRow = $headerRowIndex + 1;
@@ -352,8 +359,12 @@ class DfmeaExportController extends Controller
 
             if (empty($parsedData)) {
                 return response()->json([
-                    'success' => false,
-                    'message' => 'Tidak ada baris data DFMEA yang valid ditemukan dalam file Excel ini.'
+                    'success'       => false,
+                    'error_type'    => 'INVALID_TEMPLATE',
+                    'document_type' => 'DFMEA',
+                    'message'       => 'Format file Excel tidak sesuai atau tidak ada baris data DFMEA yang dapat dibaca.',
+                    'hint'          => 'Pastikan baris data terisi di bawah header tabel DFMEA dan sesuai dengan format template resmi.',
+                    'template_url'  => route('dfmea.template_excel')
                 ], 422);
             }
 
