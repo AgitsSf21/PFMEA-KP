@@ -612,6 +612,32 @@ function submitPfmeaExcelImportEdit(e) {
         submitBtn.innerHTML = '<i class="fa fa-upload me-1"></i> Upload & Sync Tabel';
 
         if (!data.success) {
+            // Tutup modal form import terlebih dahulu agar pop-up tidak terhalangi
+            const modalEl = document.getElementById('importPfmeaExcelModal');
+            if (modalEl) {
+                try {
+                    if (window.$ && typeof $(modalEl).modal === 'function') {
+                        $(modalEl).modal('hide');
+                    } else if (window.bootstrap && window.bootstrap.Modal) {
+                        const modalObj = (typeof window.bootstrap.Modal.getInstance === 'function' && window.bootstrap.Modal.getInstance(modalEl))
+                            || new window.bootstrap.Modal(modalEl);
+                        modalObj.hide();
+                    }
+                } catch (e) {}
+                try {
+                    const closeBtn = modalEl.querySelector('[data-dismiss="modal"], [data-bs-dismiss="modal"]');
+                    if (closeBtn && modalEl.classList.contains('show')) {
+                        closeBtn.click();
+                    }
+                } catch (e) {}
+                setTimeout(() => {
+                    document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+                    document.body.classList.remove('modal-open');
+                    document.body.style.removeProperty('padding-right');
+                    document.body.style.removeProperty('overflow');
+                }, 200);
+            }
+
             const title = data.error_type === 'INVALID_TEMPLATE' ? 'Format Template Excel Tidak Sesuai!' : 'Gagal Mengimpor Excel';
             const message = data.message || 'File Excel yang Anda unggah tidak sesuai dengan format template resmi PFMEA.';
             const hintHtml = data.hint ? `<div class="alert alert-warning text-start mt-3 mb-0 py-2 px-3 shadow-sm border-0" style="font-size: 12.5px; border-radius: 8px;"><i class="fa fa-info-circle me-1"></i> ${data.hint}</div>` : '';
@@ -749,7 +775,43 @@ function submitPfmeaExcelImportEdit(e) {
     .catch(err => {
         submitBtn.disabled = false;
         submitBtn.innerHTML = '<i class="fa fa-cloud-upload m-r-xs"></i> Upload & Sync Tabel';
-        alert('Terjadi kesalahan saat mengimpor file Excel: ' + err.message);
+
+        // Tutup modal form import terlebih dahulu agar pop-up tidak terhalangi
+        const modalEl = document.getElementById('importPfmeaExcelModal');
+        if (modalEl) {
+            try {
+                if (window.$ && typeof $(modalEl).modal === 'function') {
+                    $(modalEl).modal('hide');
+                } else if (window.bootstrap && window.bootstrap.Modal) {
+                    const modalObj = (typeof window.bootstrap.Modal.getInstance === 'function' && window.bootstrap.Modal.getInstance(modalEl))
+                        || new window.bootstrap.Modal(modalEl);
+                    modalObj.hide();
+                }
+            } catch (e) {}
+            try {
+                const closeBtn = modalEl.querySelector('[data-dismiss="modal"], [data-bs-dismiss="modal"]');
+                if (closeBtn && modalEl.classList.contains('show')) {
+                    closeBtn.click();
+                }
+            } catch (e) {}
+            setTimeout(() => {
+                document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+                document.body.classList.remove('modal-open');
+                document.body.style.removeProperty('padding-right');
+                document.body.style.removeProperty('overflow');
+            }, 200);
+        }
+
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal Membaca File',
+                text: 'Terjadi kesalahan saat mengimpor file Excel: ' + err.message,
+                confirmButtonColor: '#1ab394'
+            });
+        } else {
+            alert('Terjadi kesalahan saat mengimpor file Excel: ' + err.message);
+        }
     });
 }
 

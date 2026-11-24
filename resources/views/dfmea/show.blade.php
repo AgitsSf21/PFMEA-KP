@@ -1477,6 +1477,32 @@ function submitDfmeaExcelImport(e) {
         btn.innerHTML = '<i class="bi bi-cloud-arrow-up me-1"></i> Upload & Sync Tabel';
 
         if (!res.success) {
+            // Tutup modal form import terlebih dahulu agar pop-up tidak terhalangi
+            const modalEl = document.getElementById('importDfmeaExcelModal');
+            if (modalEl) {
+                try {
+                    if (window.$ && typeof $(modalEl).modal === 'function') {
+                        $(modalEl).modal('hide');
+                    } else if (window.bootstrap && window.bootstrap.Modal) {
+                        const modalObj = (typeof window.bootstrap.Modal.getInstance === 'function' && window.bootstrap.Modal.getInstance(modalEl))
+                            || new window.bootstrap.Modal(modalEl);
+                        modalObj.hide();
+                    }
+                } catch (e) {}
+                try {
+                    const closeBtn = modalEl.querySelector('[data-dismiss="modal"], [data-bs-dismiss="modal"]');
+                    if (closeBtn && modalEl.classList.contains('show')) {
+                        closeBtn.click();
+                    }
+                } catch (e) {}
+                setTimeout(() => {
+                    document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+                    document.body.classList.remove('modal-open');
+                    document.body.style.removeProperty('padding-right');
+                    document.body.style.removeProperty('overflow');
+                }, 200);
+            }
+
             const title = res.error_type === 'INVALID_TEMPLATE' ? 'Format Template Excel Tidak Sesuai!' : 'Gagal Mengimpor Excel';
             const message = res.message || 'File Excel yang Anda unggah tidak sesuai dengan format template resmi DFMEA.';
             const hintHtml = res.hint ? `<div class="alert alert-warning text-start mt-3 mb-0 py-2 px-3 shadow-sm border-0" style="font-size: 12.5px; border-radius: 8px;"><i class="fa fa-info-circle me-1"></i> ${res.hint}</div>` : '';
@@ -1698,6 +1724,33 @@ function submitDfmeaExcelImport(e) {
         btn.disabled = false;
         btn.innerHTML = '<i class="bi bi-cloud-arrow-up me-1"></i> Upload & Sync Tabel';
         console.error(err);
+
+        // Tutup modal form import terlebih dahulu agar pop-up tidak terhalangi
+        const modalEl = document.getElementById('importDfmeaExcelModal');
+        if (modalEl) {
+            try {
+                if (window.$ && typeof $(modalEl).modal === 'function') {
+                    $(modalEl).modal('hide');
+                } else if (window.bootstrap && window.bootstrap.Modal) {
+                    const modalObj = (typeof window.bootstrap.Modal.getInstance === 'function' && window.bootstrap.Modal.getInstance(modalEl))
+                        || new window.bootstrap.Modal(modalEl);
+                    modalObj.hide();
+                }
+            } catch (e) {}
+            try {
+                const closeBtn = modalEl.querySelector('[data-dismiss="modal"], [data-bs-dismiss="modal"]');
+                if (closeBtn && modalEl.classList.contains('show')) {
+                    closeBtn.click();
+                }
+            } catch (e) {}
+            setTimeout(() => {
+                document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+                document.body.classList.remove('modal-open');
+                document.body.style.removeProperty('padding-right');
+                document.body.style.removeProperty('overflow');
+            }, 200);
+        }
+
         if (typeof Swal !== 'undefined') {
             Swal.fire({
                 icon: 'error',
@@ -1773,63 +1826,4 @@ if (formAddDfmeaRev) {
     });
 }
 </script>
-
-@if($canEditRow)
-<!-- MODAL IMPORT EXCEL DFMEA DATA -->
-<div class="modal fade text-start" id="importDfmeaExcelModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow" style="border-radius: 12px; overflow: hidden;">
-            <form id="dfmeaImportExcelForm" enctype="multipart/form-data" onsubmit="submitDfmeaExcelImportShow(event)">
-                @csrf
-                <div class="modal-header bg-primary text-white py-3 d-flex align-items-center justify-content-between">
-                    <h6 class="modal-title fw-bold d-flex align-items-center mb-0 text-white">
-                        <i class="bi bi-file-earmark-excel me-2" style="font-size: 16px;"></i>
-                        <span>Import Data DFMEA dari Excel</span>
-                    </h6>
-                    <button type="button" class="btn-close btn-close-white" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="alert alert-info d-flex align-items-start py-2 px-3 mb-3 border-0 shadow-sm" style="font-size: 12.5px; border-radius: 8px;">
-                        <i class="bi bi-info-circle text-primary me-2" style="font-size: 18px; margin-top: 2px; flex-shrink: 0;"></i>
-                        <div>
-                            <strong class="d-block mb-1 text-dark">Panduan Import File:</strong>
-                            <span class="text-muted">File Excel (<strong>.xlsx, .xls, .csv</strong>) akan dibaca dan baris datanya langsung disisipkan ke dalam tabel DFMEA.</span>
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center mb-3 p-2 px-3 bg-light rounded border" style="border-color: #e2e8f0 !important;">
-                        <div class="d-flex align-items-center">
-                            <i class="bi bi-file-earmark-excel text-success me-2" style="font-size: 15px;"></i>
-                            <span class="text-dark small fw-semibold">Format Resmi PT X:</span>
-                        </div>
-                        <a href="{{ route('dfmea.template_excel') }}" class="btn btn-sm btn-outline-success d-inline-flex align-items-center font-bold px-3 py-1" style="border-radius: 6px; font-size: 12px;">
-                            <i class="bi bi-download me-1"></i> Download Template (.xlsx)
-                        </a>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold d-flex align-items-center mb-1">
-                            <i class="bi bi-paperclip text-primary me-1"></i>
-                            <span>Pilih File Excel <span class="text-danger">*</span></span>
-                        </label>
-                        <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv" required style="border-radius: 6px;">
-                        <div class="form-text text-muted mt-1 d-flex align-items-center" style="font-size: 11.5px;">
-                            <i class="bi bi-check-circle text-success me-1"></i>
-                            <span>Format didukung: <strong>.xlsx, .xls, .csv</strong> (Maksimal ukuran: <strong>150 MB</strong>)</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer bg-light border-top-0 py-3 px-4">
-                    <button type="button" class="btn btn-sm btn-secondary d-inline-flex align-items-center px-3" data-dismiss="modal" data-bs-dismiss="modal" style="border-radius: 6px;">
-                        <i class="bi bi-x-circle me-1"></i> Batal
-                    </button>
-                    <button type="submit" id="btnSubmitImportExcelShow" class="btn btn-sm btn-primary d-inline-flex align-items-center px-3 fw-semibold shadow-sm" style="border-radius: 6px;">
-                        <i class="bi bi-cloud-arrow-up me-1"></i> Upload & Sync Tabel
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-@endif
 @endpush
