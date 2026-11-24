@@ -1085,7 +1085,6 @@
 
                         const title = res.error_type === 'INVALID_TEMPLATE' ? 'Format Template Excel Tidak Sesuai!' : 'Gagal Mengimpor Excel';
                         const message = res.message || 'File Excel yang Anda unggah tidak sesuai dengan format template resmi DFMEA.';
-                        const hintHtml = res.hint ? `<div class="alert alert-warning text-start mt-3 mb-0 py-2 px-3 shadow-sm border-0" style="font-size: 12.5px; border-radius: 8px;"><i class="fa fa-info-circle me-1"></i> ${res.hint}</div>` : '';
                         const downloadUrl = res.template_url || '{{ route("dfmea.template_excel") }}';
 
                         if (typeof Swal !== 'undefined') {
@@ -1095,7 +1094,6 @@
                                 html: `
                                     <div style="font-size: 13.5px; color: #475569; line-height: 1.5;" class="text-center">
                                         <p class="mb-2 text-dark font-medium">${message}</p>
-                                        ${hintHtml}
                                         <div class="mt-3 p-2 bg-light rounded border text-muted" style="font-size: 12px;">
                                             Silakan unduh template resmi di bawah ini, salin data Anda sesuai struktur kolom yang benar, lalu unggah kembali.
                                         </div>
@@ -1116,7 +1114,7 @@
                                 }
                             });
                         } else {
-                            alert(message + (res.hint ? '\n\n' + res.hint : ''));
+                            alert(message);
                         }
 
                         if (fileInput) fileInput.value = '';
