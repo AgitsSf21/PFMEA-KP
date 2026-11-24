@@ -63,6 +63,54 @@ class QcpcExportController extends Controller
             $currentProcessName = '';
             $currentProcessFlow = '';
 
+            // Deteksi silang apakah file terindikasi sebagai dokumen DFMEA atau PFMEA
+            $spreadsheetText = '';
+            foreach (array_slice($allSheets, 0, 3) as $sObj) {
+                $spreadsheetText .= ' ' . strtolower($sObj->getTitle());
+                $sArr = $sObj->toArray();
+                $sampleRows = array_slice($sArr, 0, min(15, count($sArr)));
+                $spreadsheetText .= ' ' . strtolower(implode(' ', array_map(fn($r) => implode(' ', array_filter($r)), $sampleRows)));
+            }
+
+            $isDfmea = str_contains($spreadsheetText, 'd-fmea') 
+                || str_contains($spreadsheetText, 'dfmea') 
+                || str_contains($spreadsheetText, 'design failure') 
+                || str_contains($spreadsheetText, 'item/function');
+
+            $isPfmea = str_contains($spreadsheetText, 'p-fmea') 
+                || str_contains($spreadsheetText, 'pfmea') 
+                || str_contains($spreadsheetText, 'process failure') 
+                || str_contains($spreadsheetText, 'process item')
+                || str_contains($spreadsheetText, 'process step')
+                || str_contains($spreadsheetText, 'failure cause');
+
+            $isQcpc = str_contains($spreadsheetText, 'qcpc') 
+                || str_contains($spreadsheetText, 'control plan') 
+                || str_contains($spreadsheetText, 'urutan proses')
+                || str_contains($spreadsheetText, 'parameter check');
+
+            if ($isDfmea && !$isQcpc) {
+                return response()->json([
+                    'success'       => false,
+                    'error_type'    => 'INVALID_TEMPLATE',
+                    'document_type' => 'QCPC',
+                    'message'       => 'Format file Excel tidak sesuai dengan template resmi QCPC.',
+                    'hint'          => 'File yang Anda unggah terdeteksi sebagai dokumen DFMEA (Design FMEA), bukan QCPC. Silakan gunakan template resmi QCPC.',
+                    'template_url'  => route('qcpc.template_excel')
+                ], 422);
+            }
+
+            if ($isPfmea && !$isQcpc) {
+                return response()->json([
+                    'success'       => false,
+                    'error_type'    => 'INVALID_TEMPLATE',
+                    'document_type' => 'QCPC',
+                    'message'       => 'Format file Excel tidak sesuai dengan template resmi QCPC.',
+                    'hint'          => 'File yang Anda unggah terdeteksi sebagai dokumen PFMEA (Process FMEA), bukan QCPC. Silakan gunakan template resmi QCPC.',
+                    'template_url'  => route('qcpc.template_excel')
+                ], 422);
+            }
+
             foreach ($allSheets as $sheetIndex => $sheetObj) {
                 $sheet = $sheetObj->toArray();
                 if (empty($sheet) || count($sheet) < 2) {

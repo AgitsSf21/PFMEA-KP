@@ -173,7 +173,58 @@ class DfmeaExportController extends Controller
                 }
             }
 
-            // Validasi kecocokan template DFMEA
+            // Deteksi silang apakah file terindikasi sebagai dokumen lain
+            $sheetTitle = strtolower($worksheet->getTitle());
+            $sampleHeaderRows = array_slice($sheet, 0, min(15, count($sheet)));
+            $sheetStr = strtolower($sheetTitle . ' ' . implode(' ', array_map(fn($r) => implode(' ', array_filter($r)), $sampleHeaderRows)));
+
+            $isPfmea = str_contains($sheetStr, 'p-fmea') 
+                || str_contains($sheetStr, 'pfmea') 
+                || str_contains($sheetStr, 'process failure') 
+                || str_contains($sheetStr, 'process item') 
+                || str_contains($sheetStr, 'process step')
+                || str_contains($sheetStr, 'work element')
+                || str_contains($sheetStr, 'structure analysis')
+                || isset($colMap['process_item']) 
+                || isset($colMap['process_step']);
+
+            $isQcpc = str_contains($sheetStr, 'qcpc') 
+                || str_contains($sheetStr, 'control plan') 
+                || str_contains($sheetStr, 'parameter check') 
+                || str_contains($sheetStr, 'point check')
+                || str_contains($sheetStr, 'recording process')
+                || str_contains($sheetStr, 'improvement process');
+
+            $isDfmea = str_contains($sheetStr, 'd-fmea') 
+                || str_contains($sheetStr, 'dfmea') 
+                || str_contains($sheetStr, 'design failure') 
+                || str_contains($sheetStr, 'design control');
+
+            // 1. Jika terdeteksi kuat sebagai PFMEA, tolak langsung!
+            if ($isPfmea && !$isDfmea) {
+                return response()->json([
+                    'success'       => false,
+                    'error_type'    => 'INVALID_TEMPLATE',
+                    'document_type' => 'DFMEA',
+                    'message'       => 'Format file Excel tidak sesuai dengan template resmi DFMEA.',
+                    'hint'          => 'File yang Anda unggah terdeteksi sebagai dokumen PFMEA (Process FMEA), bukan DFMEA. Silakan gunakan template resmi DFMEA.',
+                    'template_url'  => route('dfmea.template_excel')
+                ], 422);
+            }
+
+            // 2. Jika terdeteksi kuat sebagai QCPC, tolak langsung!
+            if ($isQcpc && !$isDfmea) {
+                return response()->json([
+                    'success'       => false,
+                    'error_type'    => 'INVALID_TEMPLATE',
+                    'document_type' => 'DFMEA',
+                    'message'       => 'Format file Excel tidak sesuai dengan template resmi DFMEA.',
+                    'hint'          => 'File yang Anda unggah terdeteksi sebagai dokumen QCPC / Control Plan, bukan DFMEA. Silakan gunakan template resmi DFMEA.',
+                    'template_url'  => route('dfmea.template_excel')
+                ], 422);
+            }
+
+            // 3. Validasi keberadaan kolom kunci DFMEA
             $requiredKeyCount = 0;
             $coreDfmeaKeys = ['failure_mode', 'potential_effect', 'severity', 'potential_cause', 'item_function', 'requirement'];
             foreach ($coreDfmeaKeys as $ck) {
@@ -182,26 +233,14 @@ class DfmeaExportController extends Controller
                 }
             }
 
-            // Deteksi silang apakah file terindikasi sebagai dokumen lain
-            $sampleHeaderRows = array_slice($sheet, 0, min(15, count($sheet)));
-            $sheetStr = strtolower(implode(' ', array_map(fn($r) => implode(' ', array_filter($r)), $sampleHeaderRows)));
-            $isProbablyQcpc = str_contains($sheetStr, 'qcpc') || str_contains($sheetStr, 'control plan') || str_contains($sheetStr, 'parameter check') || str_contains($sheetStr, 'point check');
-            $isProbablyPfmea = (str_contains($sheetStr, 'p-fmea') || str_contains($sheetStr, 'pfmea') || str_contains($sheetStr, 'process item') || str_contains($sheetStr, 'process step')) && !str_contains($sheetStr, 'd-fmea');
-
-            if ($headerRowIndex === -1 || $requiredKeyCount < 2) {
-                $hint = 'File yang diunggah tidak memiliki struktur kolom tabel DFMEA (seperti Item/Function, Potential Failure Mode, Potential Effect, Severity, dan Potential Cause).';
-                if ($isProbablyQcpc) {
-                    $hint = 'File yang Anda unggah terdeteksi sebagai dokumen QCPC / Control Plan, bukan DFMEA. Silakan gunakan template resmi DFMEA.';
-                } elseif ($isProbablyPfmea) {
-                    $hint = 'File yang Anda unggah terdeteksi sebagai dokumen PFMEA (Process FMEA), bukan DFMEA. Silakan gunakan template resmi DFMEA.';
-                }
-
+            // Minimal harus ada 3 kolom kunci dan bukan acak
+            if ($headerRowIndex === -1 || $requiredKeyCount < 3 || (!isset($colMap['item_function']) && !isset($colMap['requirement']) && !$isDfmea)) {
                 return response()->json([
                     'success'       => false,
                     'error_type'    => 'INVALID_TEMPLATE',
                     'document_type' => 'DFMEA',
                     'message'       => 'Format file Excel tidak sesuai dengan template resmi DFMEA.',
-                    'hint'          => $hint,
+                    'hint'          => 'File yang diunggah tidak memiliki struktur kolom tabel DFMEA (seperti Part No/Function, Requirement, Potential Failure Mode, Effect, dan Cause). Silakan unduh template resmi DFMEA.',
                     'template_url'  => route('dfmea.template_excel')
                 ], 422);
             }
