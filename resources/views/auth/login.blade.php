@@ -243,14 +243,14 @@
                     Approval DFMEA (1 - 2):
                 </div>
                 <div class="qa-btn-grid mb-1">
-                    <a href="{{ url('/bypass/penyetuju_dfmea1') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 1: Ahmad Rizki (penyetuju_dfmea1)">
+                    <a href="{{ url('/bypass/penyetuju_dfmea1') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 1: Dimas Mahendra (penyetuju_dfmea1)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 1
                         </div>
                         <div class="qa-role-sub">penyetuju_dfmea1</div>
                     </a>
 
-                    <a href="{{ url('/bypass/penyetuju_dfmea2') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 2: Agus Wibowo (penyetuju_dfmea2)">
+                    <a href="{{ url('/bypass/penyetuju_dfmea2') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 2: Bambang Susanto (penyetuju_dfmea2)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 2
                         </div>
@@ -258,7 +258,7 @@
                     </a>
                 </div>
                 <div style="font-size:9px; color:#0369a1; background:#f0f9ff; border:1px solid #e0f2fe; border-radius:4px; padding:3px 6px; margin-top:4px; margin-bottom:4px; text-align:center;">
-                    <i class="fa fa-info-circle"></i> DFMEA: Budi Santoso &rarr; Ahmad Rizki &amp; Agus Wibowo
+                    <i class="fa fa-info-circle"></i> DFMEA: Budi Santoso &rarr; Dimas Mahendra &amp; Bambang Susanto
                 </div>
             </div>
 
@@ -356,14 +356,14 @@
                     Approval QCPC (1 - 2):
                 </div>
                 <div class="qa-btn-grid mb-1">
-                    <a href="{{ url('/bypass/penyetuju_qcpc1') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 1: Doni Prasetyo (penyetuju_qcpc1)">
+                    <a href="{{ url('/bypass/penyetuju_qcpc1') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 1: Taufik Kurniawan (penyetuju_qcpc1)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 1
                         </div>
                         <div class="qa-role-sub">penyetuju_qcpc1</div>
                     </a>
 
-                    <a href="{{ url('/bypass/penyetuju_qcpc2') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 2: Agus Wibowo (penyetuju_qcpc2)">
+                    <a href="{{ url('/bypass/penyetuju_qcpc2') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 2: Rudi Hartono (penyetuju_qcpc2)">
                         <div class="qa-role-title">
                             <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 2
                         </div>
@@ -371,7 +371,7 @@
                     </a>
                 </div>
                 <div style="font-size:9px; color:#15803d; background:#f0fdf4; border:1px solid #dcfce7; border-radius:4px; padding:3px 6px; margin-top:4px; margin-bottom:4px; text-align:center;">
-                    <i class="fa fa-info-circle"></i> QCPC: Siti Rahmawati &rarr; Doni Prasetyo &amp; Agus Wibowo
+                    <i class="fa fa-info-circle"></i> QCPC: Siti Rahmawati &rarr; Taufik Kurniawan &amp; Rudi Hartono
                 </div>
             </div>
 

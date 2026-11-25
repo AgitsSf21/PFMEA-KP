@@ -296,12 +296,12 @@ class SanitizeLocalDemoDataSeeder extends Seeder
 
     protected function getOrCreateDfmeaApproverUsers(): array
     {
-        // 1. Step 1 Checker: Ahmad Rizki (Supervisor R&D)
+        // 1. Step 1 Checker: Dimas Mahendra (Supervisor R&D)
         $spv = \App\Models\User::firstOrCreate(
             ['username' => 'penyetuju_dfmea1'],
             [
-                'name'           => 'Ahmad Rizki',
-                'email'          => 'ahmad.rizki.rnd@ptx.local',
+                'name'           => 'Dimas Mahendra',
+                'email'          => 'dimas.mahendra.rnd@ptx.local',
                 'password'       => 'password123',
                 'dept_id'        => 3, // Product Engineering
                 'detail_dept_id' => 3, // Seksi RND (Research And Development)
@@ -309,8 +309,8 @@ class SanitizeLocalDemoDataSeeder extends Seeder
             ]
         );
         $spv->update([
-            'name'           => 'Ahmad Rizki',
-            'email'          => 'ahmad.rizki.rnd@ptx.local',
+            'name'           => 'Dimas Mahendra',
+            'email'          => 'dimas.mahendra.rnd@ptx.local',
             'dept_id'        => 3,
             'detail_dept_id' => 3,
             'position_id'    => 3,
@@ -322,12 +322,12 @@ class SanitizeLocalDemoDataSeeder extends Seeder
             $spv->assignRole('Supervisor');
         }
 
-        // 2. Step 2 Final Approval: Agus Wibowo (Dept Head R&D)
+        // 2. Step 2 Final Approval: Bambang Susanto (Dept Head R&D)
         $dept = \App\Models\User::firstOrCreate(
             ['username' => 'penyetuju_dfmea2'],
             [
-                'name'           => 'Agus Wibowo',
-                'email'          => 'agus.wibowo.rnd@ptx.local',
+                'name'           => 'Bambang Susanto',
+                'email'          => 'bambang.susanto.rnd@ptx.local',
                 'password'       => 'password123',
                 'dept_id'        => 3, // Product Engineering
                 'detail_dept_id' => 3, // Seksi RND (Research And Development)
@@ -335,8 +335,8 @@ class SanitizeLocalDemoDataSeeder extends Seeder
             ]
         );
         $dept->update([
-            'name'           => 'Agus Wibowo',
-            'email'          => 'agus.wibowo.rnd@ptx.local',
+            'name'           => 'Bambang Susanto',
+            'email'          => 'bambang.susanto.rnd@ptx.local',
             'dept_id'        => 3,
             'detail_dept_id' => 3,
             'position_id'    => 2,
