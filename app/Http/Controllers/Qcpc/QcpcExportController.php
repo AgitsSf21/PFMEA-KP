@@ -277,6 +277,8 @@ class QcpcExportController extends Controller
                 $currentBestCondition = '';
                 $currentSource = '';
                 $currentFailureMode = '';
+                $currentParamCheck = '';
+                $currentStandard = '';
                 $currentTools = '';
                 $currentMethod = '';
                 $currentPic = '';
@@ -330,8 +332,21 @@ class QcpcExportController extends Controller
                     if (!$hasVal) continue;
 
                     $rowStr = strtolower(implode(' ', array_filter($r)));
-                    if (str_contains($rowStr, 'riwayat revisi') || str_contains($rowStr, 'revision history')) {
+                    if (
+                        str_contains($rowStr, 'riwayat revisi') ||
+                        str_contains($rowStr, 'revision history')
+                    ) {
                         break; // Abaikan tabel riwayat revisi di footer
+                    }
+
+                    // Lewati baris penanda halaman ("Page 2 of 2") atau pengulangan header tabel di halaman berikutnya
+                    if (
+                        preg_match('/^page\s+\d+\s+of\s+\d+$/i', trim($rowStr)) ||
+                        (str_contains($rowStr, 'process flow') && str_contains($rowStr, 'process name')) ||
+                        (str_contains($rowStr, 'urutan proses') && (str_contains($rowStr, 'parameter') || str_contains($rowStr, 'point check'))) ||
+                        (str_contains($rowStr, 'equipment') && str_contains($rowStr, 'parameter check') && str_contains($rowStr, 'standard'))
+                    ) {
+                        continue;
                     }
 
                     $getVal = function ($key) use ($colMap, $r) {
@@ -389,7 +404,7 @@ class QcpcExportController extends Controller
                         return '';
                     };
 
-                    // When a new process block begins, reset lower-level cached states
+                    // When a new process block begins, reset process-level fields; preserve vertically merged Control Instrument block if all empty
                     if ($isNewProcess) {
                         $rawRank = $getVal('rank');
                         $currentProcessRank = $cleanRankVal($rawRank) ?: 'A';
@@ -398,13 +413,30 @@ class QcpcExportController extends Controller
                         $currentBestCondition = $getVal('best_condition');
                         $currentSource = $getVal('source');
                         $currentFailureMode = $getVal('failure_mode');
-                        $currentTools = $getVal('tools');
-                        $currentMethod = $getVal('method');
-                        $currentPic = $getVal('pic');
-                        $currentFreq = $getVal('frequency');
-                        $currentDoc = $getVal('document');
-                        $currentRecording = $getVal('recording_process');
-                        $currentImprovement = $getVal('improvement_process');
+                        $currentParamCheck = $getVal('parameter_check');
+                        $currentStandard = $getVal('standard');
+
+                        $newTools = $getVal('tools');
+                        $newMethod = $getVal('method');
+                        $newPic = $getVal('pic');
+                        $newFreq = $getVal('frequency');
+                        $newDoc = $getVal('document');
+                        $newRec = $getVal('recording_process');
+                        $newImp = $getVal('improvement_process');
+
+                        $hasAnyInstrument = ($newTools !== '' || $newMethod !== '' || $newPic !== '' || $newFreq !== '' || $newDoc !== '');
+                        if ($hasAnyInstrument) {
+                            $currentTools = $newTools;
+                            $currentMethod = $newMethod;
+                            $currentPic = $newPic;
+                            $currentFreq = $newFreq;
+                            $currentDoc = $newDoc;
+                            $currentRecording = $newRec;
+                            $currentImprovement = $newImp;
+                        } else {
+                            if ($newRec !== '') $currentRecording = $newRec;
+                            if ($newImp !== '') $currentImprovement = $newImp;
+                        }
                     } else {
                         // Forward-fill or update if new value exists
                         $rawRank = $getVal('rank');
@@ -425,6 +457,12 @@ class QcpcExportController extends Controller
 
                         $rawFm = $getVal('failure_mode');
                         if (!empty($rawFm)) $currentFailureMode = $rawFm;
+
+                        $rawParam = $getVal('parameter_check');
+                        if (!empty($rawParam)) $currentParamCheck = $rawParam;
+
+                        $rawStd = $getVal('standard');
+                        if (!empty($rawStd)) $currentStandard = $rawStd;
 
                         $rawTl = $getVal('tools');
                         if (!empty($rawTl)) $currentTools = $rawTl;
@@ -448,15 +486,17 @@ class QcpcExportController extends Controller
                         if (!empty($rawImp)) $currentImprovement = $rawImp;
                     }
 
-                    $paramCheck = $getVal('parameter_check');
-                    $standard = $getVal('standard');
+                    $paramCheck = $currentParamCheck;
+                    $standard = $currentStandard;
                     $rawBc = $getVal('best_condition');
                     $rawFm = $getVal('failure_mode');
+                    $rawParamCell = $getVal('parameter_check');
+                    $rawStdCell = $getVal('standard');
 
-                    // Lewati jika semua kolom data item penting kosong atau ini baris pengulangan/banner header/spacer kosong
+                    // Lewati jika baris data sebenarnya kosong (tidak ada item check/failure/kondisi baru)
                     if (
-                        (empty($pName) && empty($paramCheck) && empty($standard) && empty($currentEquip) && empty($currentFailureMode)) ||
-                        (empty($paramCheck) && empty($standard) && empty($rawBc) && empty($rawFm)) ||
+                        (empty($pName) && empty($rawParamCell) && empty($rawStdCell) && empty($rawFm) && empty($rawBc)) ||
+                        (!$isNewProcess && empty($rawParamCell) && empty($rawStdCell) && empty($rawBc) && empty($rawFm)) ||
                         (str_contains(strtolower($pName), 'urutan proses') || str_contains(strtolower($paramCheck), 'point check') || str_contains(strtolower($paramCheck), 'parameter check')) ||
                         (empty($paramCheck) && empty($standard) && (str_contains(strtolower($currentMethod), 'kontrol operasional') || str_contains(strtolower($currentFailureMode), 'kontrol operasional') || str_contains(strtolower($pName), 'pengendalian')))
                     ) {
@@ -719,6 +759,17 @@ class QcpcExportController extends Controller
             str_contains($p, 'sortir')
         ) {
             return '◇ Inspeksi';
+        }
+        if (
+            str_contains($p, 'oven') ||
+            str_contains($p, 'weld') ||
+            str_contains($p, 'molding') ||
+            str_contains($p, 'coating') ||
+            str_contains($p, 'curing') ||
+            str_contains($p, 'assembling') ||
+            str_contains($p, 'assembly')
+        ) {
+            return '○ Operasi';
         }
         if (
             str_contains($p, 'transfer') ||
