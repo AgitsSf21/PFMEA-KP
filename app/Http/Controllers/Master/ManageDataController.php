@@ -39,7 +39,7 @@ class ManageDataController extends Controller
     }
 
     /**
-     * Cek apakah user berhak mengakses menu Manage Data (Hanya Mila, Mas Hadiid, atau Admin).
+     * Cek apakah user berhak mengakses menu Manage Data (Admin, Pembuat DFMEA, Pembuat PFMEA, atau role manage_data).
      */
     public static function canUserAccessManageData(?User $user = null, bool $strict = false): bool
     {
@@ -64,16 +64,16 @@ class ManageDataController extends Controller
             return true;
         }
 
-        // Role khusus jika ada
-        if ($user->hasRole('manage_master_data') || $user->hasRole('manage_data')) {
+        // Role khusus jika ada atau role pembuat DFMEA / PFMEA
+        if ($user->hasRole('manage_master_data') || $user->hasRole('manage_data') || $user->hasRole('request_dfmea') || $user->hasRole('request_pfmea')) {
             return true;
         }
 
-        // Khusus Mila & PIC PFMEA
+        // Khusus Mila & PIC DFMEA / PFMEA
         $username = strtolower($user->username ?? '');
         $name = strtolower($user->name ?? '');
 
-        if (in_array($username, ['mila.r', 'pembuat_pfmea', 'hadiid.p'], true) ||
+        if (in_array($username, ['mila.r', 'pembuat_dfmea', 'pembuat_pfmea', 'hadiid.p'], true) ||
             str_contains($name, 'mila') ||
             str_contains($name, 'fajar') ||
             str_contains($name, 'hadiid')) {
