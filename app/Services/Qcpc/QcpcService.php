@@ -779,9 +779,10 @@ class QcpcService
      */
     public function initApprovals(QcpcHeader $qcpc): void
     {
-        // Step 1: Checker (Dinamis: approver4 untuk Seksi QA, atau approver1)
-        $checkerUser = User::where('username', 'approver4')->first()
-            ?? User::where('username', 'approver1')->first()
+        // Step 1: Checker (Dinamis: penyetuju_qcpc1 untuk Seksi QA, atau penyetuju_pfmea4/1)
+        $checkerUser = User::where('username', 'penyetuju_qcpc1')->first()
+            ?? User::where('username', 'penyetuju_pfmea4')->first()
+            ?? User::where('username', 'penyetuju_pfmea1')->first()
             ?? User::where('dept_id', 8)
             ->where('position_id', 3)
             ->where('detail_dept_id', 40) // Seksi QA
@@ -795,9 +796,10 @@ class QcpcService
             ?? User::where('username', 'teguh.n')->first()
             ?? User::first();
 
-        // Step 2: Approval Final (Dinamis: approver6 Dept Head atau approver2)
-        $approverUser = User::where('username', 'approver6')->first()
-            ?? User::where('username', 'approver2')->first()
+        // Step 2: Approval Final (Dinamis: penyetuju_qcpc2 Dept Head atau penyetuju_pfmea6/2)
+        $approverUser = User::where('username', 'penyetuju_qcpc2')->first()
+            ?? User::where('username', 'penyetuju_pfmea6')->first()
+            ?? User::where('username', 'penyetuju_pfmea2')->first()
             ?? User::where('dept_id', 8)
             ->where('position_id', 2)
             ->first()

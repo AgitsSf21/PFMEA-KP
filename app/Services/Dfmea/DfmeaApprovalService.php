@@ -90,8 +90,8 @@ class DfmeaApprovalService
                 }
 
                 // Notifikasi email ke pembuat dokumen di portal selanjutnya (PFMEA)
-                // Disimulasikan ke user creator_pfmea (Fajar Pratama) / role request_pfmea
-                $pfmeaRecipient = User::where('username', 'creator_pfmea')->first()
+                // Disimulasikan ke user pembuat_pfmea (Fajar Pratama) / role request_pfmea
+                $pfmeaRecipient = User::where('username', 'pembuat_pfmea')->first()
                     ?? User::role('request_pfmea')->latest('id')->first()
                     ?? User::where('username', 'hadiid.p')->first();
 

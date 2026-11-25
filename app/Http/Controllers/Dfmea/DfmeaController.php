@@ -109,7 +109,7 @@ class DfmeaController extends Controller
         }
 
         // 4 PIC Project + Antony (Approver Final) + Standard Approvers (including DFMEA approvers)
-        $authorizedUsernames = ['creator', 'creator_dfmea', 'approver_dfmea_spv', 'approver_dfmea_dept', 'approver1', 'approver2', 'ridwan.m', 'yohanes.y', 'andreas.a', 'andaru.d', 'antony'];
+        $authorizedUsernames = ['creator', 'pembuat_dfmea', 'penyetuju_dfmea1', 'penyetuju_dfmea2', 'penyetuju_pfmea1', 'penyetuju_pfmea2', 'ridwan.m', 'yohanes.y', 'andreas.a', 'andaru.d', 'antony'];
         return in_array($user->username, $authorizedUsernames, true);
     }
 

@@ -224,18 +224,18 @@
                     Pembuat & Reviewer DFMEA:
                 </div>
                 <div class="qa-btn-grid mb-2">
-                    <a href="{{ url('/bypass/creator_dfmea') }}" class="qa-btn-item qa-btn-creator" title="Budi Santoso (Design Engineer)">
+                    <a href="{{ url('/bypass/pembuat_dfmea') }}" class="qa-btn-item qa-btn-creator" title="Budi Santoso (pembuat_dfmea)">
                         <div class="qa-role-title">
                             <i class="fa fa-pencil" style="font-size:10px; width:10px;"></i> Pembuat DFMEA
                         </div>
-                        <div class="qa-role-sub">Budi Santoso</div>
+                        <div class="qa-role-sub">pembuat_dfmea</div>
                     </a>
 
-                    <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Hendra Gunawan (Technical Reviewer)">
+                    <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Hendra Gunawan (reviewer1)">
                         <div class="qa-role-title">
                             <i class="fa fa-eye" style="font-size:10px; width:10px;"></i> Reviewer 1
                         </div>
-                        <div class="qa-role-sub">Hendra Gunawan</div>
+                        <div class="qa-role-sub">reviewer1</div>
                     </a>
                 </div>
 
@@ -243,22 +243,22 @@
                     Approval DFMEA (1 - 2):
                 </div>
                 <div class="qa-btn-grid mb-1">
-                    <a href="{{ url('/bypass/approver_dfmea_spv') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 1: Checker (Ahmad Rizki - SPV R&D)">
+                    <a href="{{ url('/bypass/penyetuju_dfmea1') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 1: Ahmad Rizki (penyetuju_dfmea1)">
                         <div class="qa-role-title">
-                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 1
+                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 1
                         </div>
-                        <div class="qa-role-sub">Ahmad Rizki (R&D)</div>
+                        <div class="qa-role-sub">penyetuju_dfmea1</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver_dfmea_dept') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 2: Final Approval (Agus Wibowo - Dept Head R&D)">
+                    <a href="{{ url('/bypass/penyetuju_dfmea2') }}" class="qa-btn-item qa-btn-approver-dfmea" title="Tahap 2: Agus Wibowo (penyetuju_dfmea2)">
                         <div class="qa-role-title">
-                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 2
+                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 2
                         </div>
-                        <div class="qa-role-sub">Agus W. (Dept Head R&D)</div>
+                        <div class="qa-role-sub">penyetuju_dfmea2</div>
                     </a>
                 </div>
                 <div style="font-size:9px; color:#0369a1; background:#f0f9ff; border:1px solid #e0f2fe; border-radius:4px; padding:3px 6px; margin-top:4px; margin-bottom:4px; text-align:center;">
-                    <i class="fa fa-info-circle"></i> DFMEA: Dibuat Budi Santoso, disetujui Ahmad Rizki & Agus Wibowo
+                    <i class="fa fa-info-circle"></i> DFMEA: Budi Santoso &rarr; Ahmad Rizki &amp; Agus Wibowo
                 </div>
             </div>
 
@@ -268,18 +268,18 @@
                     Pembuat & Reviewer PFMEA:
                 </div>
                 <div class="qa-btn-grid mb-2">
-                    <a href="{{ url('/bypass/creator_pfmea') }}" class="qa-btn-item qa-btn-creator" title="Fajar Pratama (Process Engineer)">
+                    <a href="{{ url('/bypass/pembuat_pfmea') }}" class="qa-btn-item qa-btn-creator" title="Fajar Pratama (pembuat_pfmea)">
                         <div class="qa-role-title">
                             <i class="fa fa-pencil" style="font-size:10px; width:10px;"></i> Pembuat PFMEA
                         </div>
-                        <div class="qa-role-sub">Fajar Pratama</div>
+                        <div class="qa-role-sub">pembuat_pfmea</div>
                     </a>
 
-                    <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Hendra Gunawan (Technical Reviewer)">
+                    <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Hendra Gunawan (reviewer1)">
                         <div class="qa-role-title">
                             <i class="fa fa-eye" style="font-size:10px; width:10px;"></i> Reviewer 1
                         </div>
-                        <div class="qa-role-sub">Hendra Gunawan</div>
+                        <div class="qa-role-sub">reviewer1</div>
                     </a>
                 </div>
 
@@ -287,46 +287,46 @@
                     Approval PFMEA (1 - 6):
                 </div>
                 <div class="qa-btn-grid mb-2">
-                    <a href="{{ url('/bypass/approver1') }}" class="qa-btn-item qa-btn-approver" title="Tahap 1: Ahmad Rizki (Section Head PEME)">
+                    <a href="{{ url('/bypass/penyetuju_pfmea1') }}" class="qa-btn-item qa-btn-approver" title="Tahap 1: Ahmad Rizki (penyetuju_pfmea1)">
                         <div class="qa-role-title">
-                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 1
+                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 1
                         </div>
-                        <div class="qa-role-sub">Ahmad Rizki (PE)</div>
+                        <div class="qa-role-sub">penyetuju_pfmea1</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver2') }}" class="qa-btn-item qa-btn-approver" title="Tahap 2: Eko Wahyudi (Section Head Produksi)">
+                    <a href="{{ url('/bypass/penyetuju_pfmea2') }}" class="qa-btn-item qa-btn-approver" title="Tahap 2: Eko Wahyudi (penyetuju_pfmea2)">
                         <div class="qa-role-title">
-                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 2
+                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 2
                         </div>
-                        <div class="qa-role-sub">Eko Wahyudi (Produksi)</div>
+                        <div class="qa-role-sub">penyetuju_pfmea2</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver3') }}" class="qa-btn-item qa-btn-approver" title="Tahap 3: Bayu Nugroho (Section Head PPIC)">
+                    <a href="{{ url('/bypass/penyetuju_pfmea3') }}" class="qa-btn-item qa-btn-approver" title="Tahap 3: Bayu Nugroho (penyetuju_pfmea3)">
                         <div class="qa-role-title">
-                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 3
+                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 3
                         </div>
-                        <div class="qa-role-sub">Bayu Nugroho (PPIC)</div>
+                        <div class="qa-role-sub">penyetuju_pfmea3</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver4') }}" class="qa-btn-item qa-btn-approver" title="Tahap 4: Doni Prasetyo (Section Head QA)">
+                    <a href="{{ url('/bypass/penyetuju_pfmea4') }}" class="qa-btn-item qa-btn-approver" title="Tahap 4: Doni Prasetyo (penyetuju_pfmea4)">
                         <div class="qa-role-title">
-                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 4
+                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 4
                         </div>
-                        <div class="qa-role-sub">Doni P. (QA)</div>
+                        <div class="qa-role-sub">penyetuju_pfmea4</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver5') }}" class="qa-btn-item qa-btn-approver" title="Tahap 5: Irwan Kusuma (Dept. Head PE)">
+                    <a href="{{ url('/bypass/penyetuju_pfmea5') }}" class="qa-btn-item qa-btn-approver" title="Tahap 5: Irwan Kusuma (penyetuju_pfmea5)">
                         <div class="qa-role-title">
-                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 5
+                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 5
                         </div>
-                        <div class="qa-role-sub">Irwan K. (PE Spv)</div>
+                        <div class="qa-role-sub">penyetuju_pfmea5</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver" title="Tahap 6: Agus Wibowo (Dept. Head PEME Final)">
+                    <a href="{{ url('/bypass/penyetuju_pfmea6') }}" class="qa-btn-item qa-btn-approver" title="Tahap 6: Agus Wibowo (penyetuju_pfmea6)">
                         <div class="qa-role-title">
-                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 6
+                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 6
                         </div>
-                        <div class="qa-role-sub">Agus W. (Dept Head)</div>
+                        <div class="qa-role-sub">penyetuju_pfmea6</div>
                     </a>
                 </div>
             </div>
@@ -337,18 +337,18 @@
                     Pembuat & Reviewer QCPC:
                 </div>
                 <div class="qa-btn-grid mb-2">
-                    <a href="{{ url('/bypass/creator_qcpc') }}" class="qa-btn-item qa-btn-creator" title="Siti Rahmawati (QA Engineer)">
+                    <a href="{{ url('/bypass/pembuat_qcpc') }}" class="qa-btn-item qa-btn-creator" title="Siti Rahmawati (pembuat_qcpc)">
                         <div class="qa-role-title">
                             <i class="fa fa-pencil" style="font-size:10px; width:10px;"></i> Pembuat QCPC
                         </div>
-                        <div class="qa-role-sub">Siti Rahmawati</div>
+                        <div class="qa-role-sub">pembuat_qcpc</div>
                     </a>
 
-                    <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Hendra Gunawan (Technical Reviewer)">
+                    <a href="{{ url('/bypass/reviewer1') }}" class="qa-btn-item qa-btn-reviewer" title="Hendra Gunawan (reviewer1)">
                         <div class="qa-role-title">
                             <i class="fa fa-eye" style="font-size:10px; width:10px;"></i> Reviewer 1
                         </div>
-                        <div class="qa-role-sub">Hendra Gunawan</div>
+                        <div class="qa-role-sub">reviewer1</div>
                     </a>
                 </div>
 
@@ -356,22 +356,22 @@
                     Approval QCPC (1 - 2):
                 </div>
                 <div class="qa-btn-grid mb-1">
-                    <a href="{{ url('/bypass/approver4') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 1: Checker (Doni Prasetyo - SPV QA)">
+                    <a href="{{ url('/bypass/penyetuju_qcpc1') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 1: Doni Prasetyo (penyetuju_qcpc1)">
                         <div class="qa-role-title">
-                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 1
+                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 1
                         </div>
-                        <div class="qa-role-sub">Doni P. (QA)</div>
+                        <div class="qa-role-sub">penyetuju_qcpc1</div>
                     </a>
 
-                    <a href="{{ url('/bypass/approver6') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 2: Final Approval (Agus Wibowo - Dept Head Quality)">
+                    <a href="{{ url('/bypass/penyetuju_qcpc2') }}" class="qa-btn-item qa-btn-approver-qcpc" title="Tahap 2: Agus Wibowo (penyetuju_qcpc2)">
                         <div class="qa-role-title">
-                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Approver 2
+                            <i class="fa fa-check-circle" style="font-size:10px; width:10px;"></i> Penyetuju 2
                         </div>
-                        <div class="qa-role-sub">Agus W. (Dept Head)</div>
+                        <div class="qa-role-sub">penyetuju_qcpc2</div>
                     </a>
                 </div>
                 <div style="font-size:9px; color:#15803d; background:#f0fdf4; border:1px solid #dcfce7; border-radius:4px; padding:3px 6px; margin-top:4px; margin-bottom:4px; text-align:center;">
-                    <i class="fa fa-info-circle"></i> QCPC: Dibuat Siti Rahmawati, disetujui Doni Prasetyo & Agus Wibowo
+                    <i class="fa fa-info-circle"></i> QCPC: Siti Rahmawati &rarr; Doni Prasetyo &amp; Agus Wibowo
                 </div>
             </div>
 

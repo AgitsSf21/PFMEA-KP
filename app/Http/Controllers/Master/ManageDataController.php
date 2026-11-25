@@ -73,7 +73,7 @@ class ManageDataController extends Controller
         $username = strtolower($user->username ?? '');
         $name = strtolower($user->name ?? '');
 
-        if (in_array($username, ['mila.r', 'creator_pfmea', 'hadiid.p'], true) ||
+        if (in_array($username, ['mila.r', 'pembuat_pfmea', 'hadiid.p'], true) ||
             str_contains($name, 'mila') ||
             str_contains($name, 'fajar') ||
             str_contains($name, 'hadiid')) {

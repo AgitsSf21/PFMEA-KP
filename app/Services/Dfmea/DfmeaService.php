@@ -326,13 +326,14 @@ class DfmeaService
     {
         DfmeaApproval::where('dfmea_header_id', $dfmea->id)->delete();
 
-        // Step 1: Checker (Dinamis: approver_dfmea_spv, approver_dfmea1, atau SPV di Dept Product Engineering)
-        $checkUser = User::where('username', 'approver_dfmea_spv')->first()
+        // Step 1: Checker (Dinamis: penyetuju_dfmea1, approver_dfmea_spv, atau SPV di Dept Product Engineering)
+        $checkUser = User::where('username', 'penyetuju_dfmea1')->first()
+            ?? User::where('username', 'approver_dfmea_spv')->first()
             ?? User::where('username', 'approver_dfmea1')->first()
             ?? User::where('dept_id', 3)
             ->where('position_id', 3)
             ->first()
-            ?? User::where('username', 'approver1')->first()
+            ?? User::where('username', 'penyetuju_pfmea1')->first()
             // Fallback: SPV PE manapun (position_id = 3, dept_id = 3)
             ?? User::where('position_id', 3)->first()
             // Fallback testing: cari berdasarkan role Supervisor atau username ridwan.m
@@ -340,14 +341,15 @@ class DfmeaService
             ?? User::where('username', 'ridwan.m')->first()
             ?? User::first();
 
-        // Step 2: Approval Final (Dinamis: approver_dfmea_dept, approver_dfmea2, atau Dept Head di Dept Product Engineering)
-        $approvalUser = User::where('username', 'approver_dfmea_dept')->first()
+        // Step 2: Approval Final (Dinamis: penyetuju_dfmea2, approver_dfmea_dept, atau Dept Head di Dept Product Engineering)
+        $approvalUser = User::where('username', 'penyetuju_dfmea2')->first()
+            ?? User::where('username', 'approver_dfmea_dept')->first()
             ?? User::where('username', 'approver_dfmea2')->first()
             ?? User::where('dept_id', 3)
             ->where('position_id', 2)
             ->first()
-            ?? User::where('username', 'approver6')->first()
-            ?? User::where('username', 'approver2')->first()
+            ?? User::where('username', 'penyetuju_pfmea6')->first()
+            ?? User::where('username', 'penyetuju_pfmea2')->first()
             // Fallback: Dept Head departemen lain jika Dept 3 kosong
             ?? User::where('position_id', 2)->first()
             // Fallback testing: cari berdasarkan role Department Head atau username antony
@@ -418,7 +420,7 @@ class DfmeaService
             return;
         }
 
-        $pfmeaCreator = User::where('username', 'creator_pfmea')->first()
+        $pfmeaCreator = User::where('username', 'pembuat_pfmea')->first()
             ?? User::role('request_pfmea')->latest('id')->first()
             ?? User::where('username', 'hadiid.p')->first();
         $creatorId   = $pfmeaCreator ? $pfmeaCreator->id : (auth()->id() ?? 1);

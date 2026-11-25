@@ -67,8 +67,8 @@ class PfmeaController extends Controller
             return true;
         }
 
-        // Pembuat resmi dokumen PFMEA: Creator PFMEA (Fajar Pratama) / Mas Hadid
-        return in_array($user->username, ['creator_pfmea', 'hadiid.p'], true) ||
+        // Pembuat resmi dokumen PFMEA: Pembuat PFMEA (Fajar Pratama) / Mas Hadid
+        return in_array($user->username, ['pembuat_pfmea', 'hadiid.p'], true) ||
             str_contains(strtolower($user->name ?? ''), 'fajar') ||
             str_contains(strtolower($user->name ?? ''), 'hadiid');
     }
@@ -107,14 +107,14 @@ class PfmeaController extends Controller
 
         // Pembuat resmi (Mas Hadid / Creator) + 6 Approver CFT
         $authorizedUsernames = [
-            'creator',       // Pembuat Dokumen
-            'creator_pfmea', // Pembuat Dokumen PFMEA
-            'approver1',     // Step 1: Approver 1 (Section Head)
-            'approver2',  // Step 2: Approver 2 (Produksi)
-            'approver3',  // Step 3: Approver 3 (PPIC)
-            'approver4',  // Step 4: Approver 4 (QA)
-            'approver5',  // Step 5: Approver 5 (PE)
-            'approver6',  // Step 6: Approver 6 (Dept Head Final)
+            'creator',          // Pembuat Dokumen
+            'pembuat_pfmea',    // Pembuat Dokumen PFMEA
+            'penyetuju_pfmea1', // Step 1: Approver 1 (Section Head)
+            'penyetuju_pfmea2', // Step 2: Approver 2 (Produksi)
+            'penyetuju_pfmea3', // Step 3: Approver 3 (PPIC)
+            'penyetuju_pfmea4', // Step 4: Approver 4 (QA)
+            'penyetuju_pfmea5', // Step 5: Approver 5 (PE)
+            'penyetuju_pfmea6', // Step 6: Approver 6 (Dept Head Final)
             'hadiid.p',   // Mas Hadid (Creator / PEME)
             'dedy.s',     // Step 1: Dedy Sukma Saputra (PEME)
             'jakaria',    // Step 2: Jakaria (Produksi)
@@ -198,7 +198,7 @@ class PfmeaController extends Controller
         }
 
         // Pembuat resmi Fajar Pratama / Mas Hadid
-        if (in_array($user->username, ['creator_pfmea', 'hadiid.p'], true) ||
+        if (in_array($user->username, ['pembuat_pfmea', 'hadiid.p'], true) ||
             str_contains(strtolower($user->name ?? ''), 'fajar') ||
             str_contains(strtolower($user->name ?? ''), 'hadiid')) {
             return true;
@@ -260,7 +260,7 @@ class PfmeaController extends Controller
         }
 
         // Pembuat resmi Fajar Pratama / Mas Hadid
-        if (in_array($user->username, ['creator_pfmea', 'hadiid.p'], true) ||
+        if (in_array($user->username, ['pembuat_pfmea', 'hadiid.p'], true) ||
             str_contains(strtolower($user->name ?? ''), 'fajar') ||
             str_contains(strtolower($user->name ?? ''), 'hadiid')) {
             return true;
@@ -539,7 +539,7 @@ class PfmeaController extends Controller
         $canEditRow = false;
         if ($authUser && $canEdit) {
             $isAuthorizedRole = (
-                in_array($authUser->username, ['creator_pfmea', 'hadiid.p'], true) ||
+                in_array($authUser->username, ['pembuat_pfmea', 'hadiid.p'], true) ||
                 str_contains(strtolower($authUser->name ?? ''), 'fajar') ||
                 str_contains(strtolower($authUser->name ?? ''), 'hadiid') ||
                 $doc->created_by == $authUser->id ||

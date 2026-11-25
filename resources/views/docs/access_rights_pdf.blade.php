@@ -345,7 +345,7 @@
             <tbody>
                 <tr>
                     <td><strong>Creator (Pembuat)</strong></td>
-                    <td><strong>Fajar Pratama</strong> (<code>creator_pfmea</code>)<br>atau role: <code>request_pfmea</code></td>
+                    <td><strong>Fajar Pratama</strong> (<code>pembuat_pfmea</code>)<br>atau role: <code>request_pfmea</code></td>
                     <td>PEME / Process Engineer</td>
                     <td>Entri proses, analisis 4M/5M, evaluasi severity, RPN/AP, submit approval, ekspor Excel & PDF.</td>
                 </tr>

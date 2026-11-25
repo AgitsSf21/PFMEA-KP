@@ -44,7 +44,7 @@ class PfmeaService
             $revCategory = $dto->headerData['revision_category'] ?? 'new';
 
             $creatorId = ($user && $user->id !== 1) ? $user->id : (function () use ($user) {
-                $creator = User::where('username', 'creator_pfmea')
+                $creator = User::where('username', 'pembuat_pfmea')
                     ->orWhere('username', 'hadiid.p')
                     ->first();
                 return $creator ? $creator->id : ($user?->id ?? (auth()->id() ?? 1));
@@ -661,15 +661,17 @@ class PfmeaService
      */
     public function notifyQcpcPicReady(PfmeaHeader $pfmea): void
     {
-        // Target utama pembuat dokumen QCPC: Mas Ghradika (ghradika.a)
+        // Target utama pembuat dokumen QCPC: pembuat_qcpc (atau Mas Ghradika)
         if (app()->environment('testing')) {
-            $qcpcRecipient = User::role('request_qcpc')->latest('id')->first()
+            $qcpcRecipient = User::where('username', 'pembuat_qcpc')->first()
+                ?? User::role('request_qcpc')->latest('id')->first()
                 ?? User::where('username', 'ghradika.a')->first();
         } else {
-            $qcpcRecipient = User::where('username', 'ghradika.a')
-                ->orWhere('email', 'ghradika.sangka@astra-juoku.com')
-                ->first()
-                ?? User::role('request_qcpc')->where('email', 'not like', '%@example.%')->first();
+            $qcpcRecipient = User::where('username', 'pembuat_qcpc')->first()
+                ?? User::role('request_qcpc')->where('email', 'not like', '%@example.%')->first()
+                ?? User::where('username', 'ghradika.a')
+                    ->orWhere('email', 'ghradika.sangka@astra-juoku.com')
+                    ->first();
         }
 
         if (!$qcpcRecipient) {
@@ -710,10 +712,11 @@ class PfmeaService
             return;
         }
 
-        $ghradika = User::where('username', 'ghradika.a')
-            ->orWhere('email', 'ghradika.sangka@astra-juoku.com')
-            ->orWhere('name', 'like', '%Ghradika%')
-            ->first();
+        $ghradika = User::where('username', 'pembuat_qcpc')->first()
+            ?? User::where('username', 'ghradika.a')
+                ->orWhere('email', 'ghradika.sangka@astra-juoku.com')
+                ->orWhere('name', 'like', '%Ghradika%')
+                ->first();
         $qcpcCreatorId = $ghradika ? $ghradika->id : ($pfmea->created_by ?: (auth()->id() ?? 1));
 
         $qcpc = QcpcHeader::create([

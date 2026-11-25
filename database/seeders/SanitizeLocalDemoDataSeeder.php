@@ -298,7 +298,7 @@ class SanitizeLocalDemoDataSeeder extends Seeder
     {
         // 1. Step 1 Checker: Ahmad Rizki (Supervisor R&D)
         $spv = \App\Models\User::firstOrCreate(
-            ['username' => 'approver_dfmea_spv'],
+            ['username' => 'penyetuju_dfmea1'],
             [
                 'name'           => 'Ahmad Rizki',
                 'email'          => 'ahmad.rizki.rnd@ptx.local',
@@ -324,7 +324,7 @@ class SanitizeLocalDemoDataSeeder extends Seeder
 
         // 2. Step 2 Final Approval: Agus Wibowo (Dept Head R&D)
         $dept = \App\Models\User::firstOrCreate(
-            ['username' => 'approver_dfmea_dept'],
+            ['username' => 'penyetuju_dfmea2'],
             [
                 'name'           => 'Agus Wibowo',
                 'email'          => 'agus.wibowo.rnd@ptx.local',
