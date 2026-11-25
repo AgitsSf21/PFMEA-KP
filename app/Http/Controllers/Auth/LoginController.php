@@ -66,30 +66,6 @@ class LoginController extends Controller
             }
         }
 
-        // Local development / Sidang KP fallback for quick accounts
-        if (app()->environment('local', 'testing') || env('APP_ENV') == 'local') {
-            $quickUsers = [
-                'creator_dfmea', 'creator_pfmea', 'creator_qcpc', 'creator',
-                'reviewer1', 'approver_dfmea_spv', 'approver_dfmea_dept',
-                'approver1', 'approver2', 'approver3',
-                'approver4', 'approver5', 'approver6', 'admin'
-            ];
-            if (in_array($credentials['username'], $quickUsers, true)) {
-                $user = \App\Models\User::where('username', $credentials['username'])->first();
-                if ($user) {
-                    Auth::login($user);
-                    $request->session()->regenerate();
-                    $this->authenticated($request, $user);
-
-                    if ($request->filled('redirect')) {
-                        return redirect()->to($request->input('redirect'));
-                    }
-
-                    return redirect()->intended(route('home.dashboard'));
-                }
-            }
-        }
-
         return back()->withErrors([
             'main_alert' => 'The provided credentials do not match our records.',
         ]);

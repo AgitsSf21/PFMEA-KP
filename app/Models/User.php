@@ -74,7 +74,14 @@ class User extends Authenticatable
      */
     public function setPasswordAttribute($value)
     {
-        $this->attributes['password'] = bcrypt($value);
+        if (empty($value)) {
+            return;
+        }
+
+        $info = \Illuminate\Support\Facades\Hash::info((string) $value);
+        $this->attributes['password'] = ($info['algoName'] ?? 'unknown') !== 'unknown'
+            ? $value
+            : bcrypt($value);
     }
 
     public function department()

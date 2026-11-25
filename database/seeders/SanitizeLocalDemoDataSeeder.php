@@ -302,7 +302,7 @@ class SanitizeLocalDemoDataSeeder extends Seeder
             [
                 'name'           => 'Ahmad Rizki',
                 'email'          => 'ahmad.rizki.rnd@ptx.local',
-                'password'       => bcrypt('password'),
+                'password'       => 'password123',
                 'dept_id'        => 3, // Product Engineering
                 'detail_dept_id' => 3, // Seksi RND (Research And Development)
                 'position_id'    => 3, // Supervisor
@@ -328,7 +328,7 @@ class SanitizeLocalDemoDataSeeder extends Seeder
             [
                 'name'           => 'Agus Wibowo',
                 'email'          => 'agus.wibowo.rnd@ptx.local',
-                'password'       => bcrypt('password'),
+                'password'       => 'password123',
                 'dept_id'        => 3, // Product Engineering
                 'detail_dept_id' => 3, // Seksi RND (Research And Development)
                 'position_id'    => 2, // Dept Head
