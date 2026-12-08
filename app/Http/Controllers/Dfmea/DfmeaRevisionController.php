@@ -130,6 +130,10 @@ class DfmeaRevisionController extends Controller
 
         $result = $this->revisionService->toggleDfmeaRevision((int) $id);
 
+        if (empty($result['success'])) {
+            return redirect()->back()->with('error', $result['message']);
+        }
+
         return redirect()->back()->with('success', $result['message']);
     }
 }

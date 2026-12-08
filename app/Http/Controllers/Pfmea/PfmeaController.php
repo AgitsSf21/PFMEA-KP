@@ -336,25 +336,16 @@ class PfmeaController extends Controller
             return redirect()->route('pfmea.index')->with('error', 'Akses Ditolak: Anda hanya memiliki izin untuk melihat dan mengunduh dokumen PFMEA.');
         }
 
-        $year = date('Y');
-        $startDate = "{$year}-01-01 00:00:00";
-        $endDate = "{$year}-12-31 23:59:59";
-        $count = PfmeaHeader::where(function ($q) use ($startDate, $endDate) {
-            $q->whereBetween('created_at', [$startDate, $endDate])
-                ->orWhereBetween('pfmea_start', [substr($startDate, 0, 10), substr($endDate, 0, 10)]);
-        })->count();
+        $docData = \App\Services\MasterDataLookupService::nextDocumentNumber(
+            'pfmea_header',
+            'pfmea_number',
+            'pfmea_start',
+            'PFMEA',
+            date('Y-m-d')
+        );
+        $defaultDocNumber = $docData['document_number'];
 
-        $seq = $count + 1;
-        do {
-            $nextSeq = str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
-            $defaultDocNumber = "PFMEA/{$year}/{$nextSeq}";
-            $exists = PfmeaHeader::where('pfmea_number', $defaultDocNumber)->exists();
-            if ($exists) {
-                $seq++;
-            }
-        } while ($exists);
-
-        $masterCustomers = MasterCustomer::active()->orderBy('name')->get();
+        $masterCustomers = \App\Services\MasterDataLookupService::getActiveCustomers();
         $departments = self::getCrossFunctionalDepartments();
         return view('pfmea.create', compact('defaultDocNumber', 'masterCustomers', 'departments'));
     }
@@ -365,29 +356,17 @@ class PfmeaController extends Controller
      */
     public function generateDocNumber(Request $request)
     {
-        $publishDate = $request->get('pfmea_start') ?: date('Y-m-d');
-        $year = date('Y', strtotime($publishDate));
-        $startDate = "{$year}-01-01 00:00:00";
-        $endDate = "{$year}-12-31 23:59:59";
-
-        $count = PfmeaHeader::where(function ($q) use ($startDate, $endDate) {
-            $q->whereBetween('created_at', [$startDate, $endDate])
-                ->orWhereBetween('pfmea_start', [substr($startDate, 0, 10), substr($endDate, 0, 10)]);
-        })->count();
-
-        $seq = $count + 1;
-        do {
-            $nextSeq = str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
-            $documentNumber = "PFMEA/{$year}/{$nextSeq}";
-            $exists = PfmeaHeader::where('pfmea_number', $documentNumber)->exists();
-            if ($exists) {
-                $seq++;
-            }
-        } while ($exists);
+        $docData = \App\Services\MasterDataLookupService::nextDocumentNumber(
+            'pfmea_header',
+            'pfmea_number',
+            'pfmea_start',
+            'PFMEA',
+            $request->get('pfmea_start')
+        );
 
         return response()->json([
-            'document_number' => $documentNumber,
-            'pfmea_start'     => $publishDate,
+            'document_number' => $docData['document_number'],
+            'pfmea_start'     => $docData['publish_date'],
         ]);
     }
 

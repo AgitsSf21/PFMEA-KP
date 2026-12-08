@@ -243,7 +243,11 @@ class DfmeaController extends Controller
     public static function getPicProjects()
     {
         $picUsernames = ['ridwan.m', 'yohanes.y', 'andreas.a', 'andaru.d'];
-        $users = User::whereIn('username', $picUsernames)->select(['id', 'name', 'username'])->get();
+        $users = DB::table('users')
+            ->whereNull('deleted_at')
+            ->whereIn('username', $picUsernames)
+            ->select(['id', 'name', 'username'])
+            ->get();
         if ($users->isEmpty()) {
             $users = User::role('request_dfmea')->select(['id', 'name', 'username'])->get();
         }
@@ -290,17 +294,8 @@ class DfmeaController extends Controller
             return redirect()->route('dfmea.index')->with('error', 'Akses Ditolak: Hanya PIC Project yang diizinkan membuat dokumen DFMEA.');
         }
 
-        $masterCustomers = MasterCustomer::active()->orderBy('name')->get();
-        $masterParts = MasterPart::active()->with('customer')->orderBy('part_name')->orderBy('part_number')->get();
-        $masterPartsList = $masterParts->map(function ($p) {
-            return [
-                'id'            => (string) $p->id,
-                'customer_name' => (string) ($p->customer ? $p->customer->name : ''),
-                'model'         => (string) ($p->model ?? ''),
-                'part_name'     => (string) $p->part_name,
-                'part_number'   => (string) $p->part_number,
-            ];
-        })->values();
+        $masterCustomers = \App\Services\MasterDataLookupService::getActiveCustomers();
+        $masterPartsList = \App\Services\MasterDataLookupService::getActivePartsForDropdown();
 
         $docNumData = $this->dfmeaService->generateDocNumber(date('Y-m-d'));
         $defaultDocNumber = $docNumData['document_number'];

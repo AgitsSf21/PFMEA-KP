@@ -365,6 +365,27 @@
         display: inline-block !important;
         line-height: 1 !important;
       }
+      /* Fix clipped bottom letters (g, y, p, q) on select.form-control dropdowns */
+      select.form-control:not([size]):not([multiple]),
+      select.form-select:not([size]):not([multiple]) {
+        height: auto !important;
+        min-height: 38px !important;
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+        line-height: 1.5 !important;
+      }
+      select.form-control.form-control-sm:not([size]):not([multiple]),
+      select.form-select.form-select-sm:not([size]):not([multiple]) {
+        height: auto !important;
+        min-height: 32px !important;
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+        line-height: 1.45 !important;
+      }
+      /* Ensure SweetAlert2 popups always sit above Inspinia Bootstrap modals (z-index: 2050) */
+      .swal2-container {
+        z-index: 9999 !important;
+      }
     </style>
   </head>
   <body>
@@ -415,6 +436,238 @@
 
     {{-- SweetAlert2 loaded before stack scripts so page scripts can use Swal --}}
     <script src="{{ asset('js/sweetalert2.all.min.js') }}"></script>
+    <script>
+        // Shared confirmation handler for adding a new document revision across PFMEA, DFMEA, and QCPC
+        window.bindRevisionSaveConfirm = function({ formId, revSelectId, catSelectId, submitBtnId, invalidCatMessage }) {
+            const form = document.getElementById(formId);
+            if (!form) return;
+
+            form.addEventListener('submit', function(e) {
+                if (form.dataset.swalConfirmed === 'true') {
+                    return;
+                }
+
+                const revSelect = document.getElementById(revSelectId);
+                let revText = 'baru';
+                if (revSelect) {
+                    const opt = revSelect.options[revSelect.selectedIndex];
+                    if (!opt || opt.disabled || !opt.value) {
+                        e.preventDefault();
+                        const msg = 'Nomor revisi yang dipilih tidak valid atau sudah terdaftar. Silakan pilih nomor revisi lain.';
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({ icon: 'warning', title: 'Nomor Revisi Tidak Valid', text: msg, confirmButtonColor: '#1ab394' });
+                        } else {
+                            alert(msg);
+                        }
+                        return false;
+                    }
+                    revText = opt.text || opt.value;
+                }
+
+                const catSelect = document.getElementById(catSelectId);
+                let catText = '';
+                if (catSelect) {
+                    const catOpt = catSelect.options[catSelect.selectedIndex];
+                    if (!catOpt || catOpt.disabled || !catOpt.value) {
+                        e.preventDefault();
+                        const msg = invalidCatMessage || 'Kategori revisi yang dipilih tidak valid. Silakan pilih kategori lain.';
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({ icon: 'warning', title: 'Kategori Revisi Tidak Valid', text: msg, confirmButtonColor: '#1ab394' });
+                        } else {
+                            alert(msg);
+                        }
+                        return false;
+                    }
+                    catText = catOpt.text || catOpt.value;
+                }
+
+                if (!form.checkValidity()) {
+                    return;
+                }
+
+                e.preventDefault();
+                e.stopImmediatePropagation();
+
+                const detailLabel = catText ? `${revText} (${catText})` : revText;
+                const confirmText = `Anda akan menyimpan revisi ${detailLabel}. Setelah disimpan, tabel analisis akan terbuka untuk pengeditan. Lanjutkan?`;
+
+                const proceedSubmit = () => {
+                    form.dataset.swalConfirmed = 'true';
+                    const btn = document.getElementById(submitBtnId);
+                    if (btn && !btn.disabled) {
+                        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span><i class="fa fa-spinner fa-spin me-1"></i> Menyimpan Revisi...';
+                        btn.disabled = true;
+                    }
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            title: 'Menyimpan Revisi...',
+                            text: 'Mohon tunggu sebentar.',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            didOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+                    }
+                    form.submit();
+                };
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Konfirmasi Simpan Revisi',
+                        text: confirmText,
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#1ab394',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: '<i class="fa fa-check"></i> Ya, Simpan Revisi',
+                        cancelButtonText: '<i class="fa fa-times"></i> Batal',
+                        reverseButtons: true
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            proceedSubmit();
+                        }
+                    });
+                } else if (confirm(confirmText)) {
+                    proceedSubmit();
+                }
+            });
+        };
+
+        // Warning dialog when user attempts to checklist a revision before editing & saving data
+        window.alertPendingRevisionSave = function(revLabel) {
+            const msg = `Anda belum menyimpan perubahan data pada tabel/dokumen untuk revisi ${revLabel || 'ini'}. Silakan edit, tambah, atau impor data terlebih dahulu lalu klik tombol Save Data sebelum melakukan ceklis revisi.`;
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Edit & Save Data Diperlukan',
+                    text: msg,
+                    confirmButtonColor: '#1ab394',
+                    confirmButtonText: '<i class="fa fa-check"></i> Mengerti'
+                });
+            } else {
+                alert(msg);
+            }
+        };
+
+        // Shared client-side soft revert for inline table editing across PFMEA, DFMEA, and QCPC
+        window.handleCancelTableEdit = function({
+            replaceAllInputId = 'replace_all_details',
+            tbodyId,
+            existingRowSelector,
+            newRowSelector,
+            btnCancelId = 'btnCancelEditBottom',
+            btnSaveId = 'btnSaveDataBottom',
+            afterRevert = null
+        }) {
+            const replaceInput = document.getElementById(replaceAllInputId);
+            const isReplaceAll = replaceInput && replaceInput.value === '1';
+            const tbody = document.getElementById(tbodyId);
+
+            const hasUnsavedInputs = () => {
+                if (!tbody) return false;
+                if (tbody.querySelectorAll(newRowSelector).length > 0) {
+                    return true;
+                }
+                const dirtyRows = tbody.querySelectorAll(existingRowSelector);
+                for (const tr of dirtyRows) {
+                    const fields = tr.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea, select');
+                    for (const el of fields) {
+                        if (el.tagName === 'SELECT') {
+                            for (const opt of el.options) {
+                                if (opt.selected !== opt.defaultSelected) return true;
+                            }
+                        } else if (el.value !== el.defaultValue) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            };
+
+            const performSoftRevert = () => {
+                if (tbody) {
+                    tbody.querySelectorAll(newRowSelector).forEach(tr => tr.remove());
+                    tbody.querySelectorAll(existingRowSelector).forEach(tr => {
+                        const fields = tr.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea, select');
+                        fields.forEach(el => {
+                            if (el.tagName === 'SELECT') {
+                                Array.from(el.options).forEach(opt => {
+                                    opt.selected = opt.defaultSelected;
+                                });
+                            } else {
+                                el.value = el.defaultValue;
+                            }
+                        });
+                        tr.querySelectorAll('.cell-input').forEach(el => el.classList.add('d-none'));
+                        tr.querySelectorAll('.cell-text').forEach(el => el.classList.remove('d-none'));
+                        tr.querySelectorAll('.btn-edit-cell').forEach(el => el.classList.remove('d-none'));
+                        tr.classList.remove('is-editing', 'is-dirty');
+                    });
+                }
+
+                const btnCancel = document.getElementById(btnCancelId);
+                const btnSave = document.getElementById(btnSaveId);
+                if (btnCancel) btnCancel.classList.add('d-none');
+                if (btnSave) {
+                    btnSave.classList.add('d-none');
+                    btnSave.disabled = false;
+                }
+
+                if (typeof afterRevert === 'function') {
+                    afterRevert();
+                }
+            };
+
+            const executeCancel = () => {
+                if (isReplaceAll) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            title: 'Memuat Ulang Tabel...',
+                            text: 'Mengembalikan data tabel sebelum impor.',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            didOpen: () => Swal.showLoading()
+                        });
+                    }
+                    window.location.reload();
+                    return;
+                }
+                performSoftRevert();
+            };
+
+            if (!isReplaceAll && !hasUnsavedInputs()) {
+                performSoftRevert();
+                return;
+            }
+
+            const confirmTitle = isReplaceAll ? 'Batalkan Hasil Impor Excel?' : 'Batalkan Perubahan Tabel?';
+            const confirmMsg = isReplaceAll
+                ? 'Seluruh baris hasil impor yang belum disimpan (Save Data) akan dibatalkan dan tabel dimuat ulang.'
+                : 'Semua perubahan ketikan atau baris baru yang belum disimpan (Save Data) akan dikembalikan ke kondisi semula.';
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: confirmTitle,
+                    text: confirmMsg,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ed5565',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: '<i class="fa fa-times"></i> Ya, Batalkan',
+                    cancelButtonText: 'Tetap Edit',
+                    reverseButtons: true,
+                    focusCancel: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        executeCancel();
+                    }
+                });
+            } else if (confirm(confirmMsg)) {
+                executeCancel();
+            }
+        };
+    </script>
 
     @stack('scripts')
     <script>
@@ -512,14 +765,17 @@
                                  confirmMsg.toLowerCase().includes('delete') || 
                                  (form.querySelector('input[name="_method"]') && form.querySelector('input[name="_method"]').value === 'DELETE');
 
+                const customTitle = form.getAttribute('data-confirm-title');
+                const customConfirmText = form.getAttribute('data-confirm-ok');
+
                 Swal.fire({
-                    title: isDelete ? 'Konfirmasi Hapus' : 'Konfirmasi Aksi',
+                    title: customTitle || (isDelete ? 'Konfirmasi Hapus' : 'Konfirmasi Aksi'),
                     text: confirmMsg,
                     icon: isDelete ? 'warning' : 'question',
                     showCancelButton: true,
                     confirmButtonColor: isDelete ? '#ed5565' : '#1ab394',
                     cancelButtonColor: '#6c757d',
-                    confirmButtonText: isDelete ? '<i class="fa fa-trash"></i> Ya, Hapus' : '<i class="fa fa-check"></i> Ya, Lanjutkan',
+                    confirmButtonText: customConfirmText || (isDelete ? '<i class="fa fa-trash"></i> Ya, Hapus' : '<i class="fa fa-check"></i> Ya, Lanjutkan'),
                     cancelButtonText: '<i class="fa fa-times"></i> Batal',
                     reverseButtons: true,
                     focusCancel: isDelete

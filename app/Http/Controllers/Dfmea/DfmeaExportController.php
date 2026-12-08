@@ -1031,12 +1031,11 @@ class DfmeaExportController extends Controller
         $authUser = auth()->user();
         $isCreator = $authUser && ($doc->created_by == $authUser->id);
         $isPortalCreator = DfmeaController::canUserExportExcel($authUser, $doc) || $isCreator;
+        $isApproverOfDoc = $authUser && $doc->approvals->contains(fn($a) => (int) $a->user_id === (int) $authUser->id);
+        $canDownloadUnapprovedPdf = $authUser ? $authUser->canDownloadUnapprovedPdf($isPortalCreator, $isApproverOfDoc) : false;
 
         $isFullApproved = ($doc->approval_status === 'approved') || (bool)($doc->is_completed ?? false);
         $isUnderRevision = method_exists($doc, 'isUnderRevision') ? $doc->isUnderRevision() : false;
-        if (($isUnderRevision || !$isFullApproved) && !$isPortalCreator) {
-            abort(403, 'Akses Ditolak: Dokumen / Riwayat PDF tidak dapat diunduh oleh Approval atau Reviewer karena dokumen sedang dalam masa revisi atau belum full approved.');
-        }
 
         $historyId = request('history_id') ?: request('revision_id');
         $targetHistory = null;
@@ -1045,8 +1044,8 @@ class DfmeaExportController extends Controller
         }
 
         if ($targetHistory) {
-            if (!$targetHistory->is_processed && !$isPortalCreator) {
-                abort(403, 'Akses Ditolak: Revisi ini sedang dalam tahap revisi sehingga belum dapat diekspor.');
+            if ((!$targetHistory->is_processed || !$isFullApproved) && !$canDownloadUnapprovedPdf) {
+                abort(403, 'Akses Ditolak: Revisi ini sedang dalam tahap revisi sehingga belum dapat diekspor oleh Reviewer.');
             }
             if (!empty($targetHistory->header_snapshot) && is_array($targetHistory->header_snapshot)) {
                 $snap = $targetHistory->header_snapshot;
@@ -1082,8 +1081,8 @@ class DfmeaExportController extends Controller
 
             $doc->setRelation('revisionHistories', $doc->revisionHistories->filter(fn($h) => $h->id <= $targetHistory->id));
         } else {
-            if ($doc->isUnderRevision() && !$isPortalCreator) {
-                abort(403, 'Akses Ditolak: Dokumen sedang dalam tahap revisi sehingga belum dapat diekspor.');
+            if (($isUnderRevision || !$isFullApproved) && !$canDownloadUnapprovedPdf) {
+                abort(403, 'Akses Ditolak: Dokumen / Riwayat PDF tidak dapat diunduh oleh Reviewer karena dokumen sedang dalam masa revisi atau belum full approved.');
             }
         }
 

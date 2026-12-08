@@ -16,7 +16,9 @@ use App\Models\PfmeaHeader;
 use App\Models\PfmeaProcess;
 use App\Models\PfmeaRevisionHistory;
 use App\Models\User;
+use App\Services\MasterDataLookupService;
 use App\Traits\ExceptionHandlerTrait;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 class DfmeaService
@@ -29,30 +31,13 @@ class DfmeaService
      */
     public function generateDocNumber(?string $publishDate = null): array
     {
-        $publishDate = $publishDate ?: date('Y-m-d');
-        $year = date('Y', strtotime($publishDate));
-        $startDate = "{$year}-01-01 00:00:00";
-        $endDate = "{$year}-12-31 23:59:59";
-
-        $count = DfmeaHeader::where(function ($q) use ($startDate, $endDate) {
-            $q->whereBetween('created_at', [$startDate, $endDate])
-                ->orWhereBetween('publish_date', [substr($startDate, 0, 10), substr($endDate, 0, 10)]);
-        })->count();
-
-        $seq = $count + 1;
-        do {
-            $nextSeq = str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
-            $documentNumber = "DFMEA/{$year}/{$nextSeq}";
-            $exists = DfmeaHeader::where('document_number', $documentNumber)->exists();
-            if ($exists) {
-                $seq++;
-            }
-        } while ($exists);
-
-        return [
-            'document_number' => $documentNumber,
-            'publish_date'    => $publishDate,
-        ];
+        return MasterDataLookupService::nextDocumentNumber(
+            'dfmea_headers',
+            'document_number',
+            'publish_date',
+            'DFMEA',
+            $publishDate
+        );
     }
 
     /**
@@ -139,12 +124,15 @@ class DfmeaService
                     ];
                 }
                 if (!empty($detailBatch)) {
-                    DfmeaDetail::insert($detailBatch);
+                    MasterDataLookupService::insertChunked('dfmea_details', $detailBatch);
                 }
             } else {
-                DfmeaDetail::create([
+                $now = now();
+                DB::table('dfmea_details')->insert([
                     'dfmea_header_id' => $header->id,
                     'revision'        => $revision,
+                    'created_at'      => $now,
+                    'updated_at'      => $now,
                 ]);
             }
 
@@ -207,21 +195,91 @@ class DfmeaService
                 }
             }
 
+            $dfmeaDetailColumns = [
+                'revision',
+                'item_function',
+                'requirement',
+                'failure_mode',
+                'potential_effect',
+                'severity',
+                'classification',
+                'potential_cause',
+                'occurrence',
+                'current_prevention',
+                'current_detection',
+                'detection',
+                'rpn',
+                'recommended_action',
+                'responsibility',
+                'target_date',
+                'action_taken',
+                'severity_after',
+                'occurrence_after',
+                'detection_after',
+                'rpn_after',
+            ];
+            $dfmeaIntColumns = [
+                'severity',
+                'occurrence',
+                'detection',
+                'rpn',
+                'severity_after',
+                'occurrence_after',
+                'detection_after',
+                'rpn_after',
+            ];
+
             if ($dto->replaceAllDetails) {
-                DfmeaDetail::where('dfmea_header_id', $header->id)->delete();
+                DB::table('dfmea_details')->where('dfmea_header_id', $header->id)->delete();
             } elseif (!empty($dto->details)) {
+                $targetDetailIds = array_values(array_filter(array_map(static function ($id) {
+                    return is_numeric($id) ? (int) $id : 0;
+                }, array_keys($dto->details))));
+
+                $existingDetailMap = !empty($targetDetailIds)
+                    ? DB::table('dfmea_details')
+                        ->where('dfmea_header_id', $header->id)
+                        ->whereIn('id', $targetDetailIds)
+                        ->get()
+                        ->keyBy('id')
+                    : collect();
+
+                $detailUpdates = [];
                 foreach ($dto->details as $detailId => $data) {
-                    $detail = DfmeaDetail::find($detailId);
-                    if ($detail && (int) $detail->dfmea_header_id === (int) $header->id) {
-                        $detail->update($data);
+                    $detailIdInt = is_numeric($detailId) ? (int) $detailId : 0;
+                    $existing = $existingDetailMap->get($detailIdInt);
+                    if (!$existing || !is_array($data)) {
+                        continue;
                     }
+
+                    $normalized = MasterDataLookupService::normalizeRowValues(
+                        $data,
+                        $dfmeaDetailColumns,
+                        $dfmeaIntColumns
+                    );
+                    if (!empty($normalized) && MasterDataLookupService::rowHasChanges($existing, $normalized)) {
+                        $detailUpdates[$detailIdInt] = $normalized;
+                    }
+                }
+
+                if (!empty($detailUpdates)) {
+                    MasterDataLookupService::bulkUpdateById(
+                        'dfmea_details',
+                        $dfmeaDetailColumns,
+                        $detailUpdates,
+                        'dfmea_header_id',
+                        $header->id
+                    );
                 }
             }
 
             if (!empty($dto->newDetails)) {
                 $newBatch = [];
-                $now = now();
+                $now = now()->format('Y-m-d H:i:s');
                 foreach ($dto->newDetails as $newData) {
+                    if (!is_array($newData)) {
+                        continue;
+                    }
                     $hasContent = false;
                     foreach ($newData as $val) {
                         if (!empty(trim((string) $val))) {
@@ -230,14 +288,19 @@ class DfmeaService
                         }
                     }
                     if ($hasContent) {
-                        $newData['dfmea_header_id'] = $header->id;
-                        $newData['created_at'] = $now;
-                        $newData['updated_at'] = $now;
-                        $newBatch[] = $newData;
+                        $normalized = MasterDataLookupService::normalizeRowValues(
+                            $newData,
+                            $dfmeaDetailColumns,
+                            $dfmeaIntColumns
+                        );
+                        $normalized['dfmea_header_id'] = $header->id;
+                        $normalized['created_at'] = $now;
+                        $normalized['updated_at'] = $now;
+                        $newBatch[] = $normalized;
                     }
                 }
                 if (!empty($newBatch)) {
-                    DfmeaDetail::insert($newBatch);
+                    MasterDataLookupService::insertChunked('dfmea_details', $newBatch);
                 }
             }
 
@@ -273,14 +336,16 @@ class DfmeaService
         }, 'Update DFMEA Document');
 
         if ($wasApproved) {
-            $this->executeSafely(function () use ($updatedHeader, $dto): void {
-                \App\Services\DocumentChangeNotificationService::notifyOnDocumentChange(
-                    $updatedHeader,
-                    'DFMEA',
-                    'Pembaruan Data Header / Detail Analisis',
-                    $dto->revisionDescription
-                );
-            }, 'DFMEA Document Change Notification');
+            dispatch(function () use ($updatedHeader, $dto): void {
+                $this->executeSafely(function () use ($updatedHeader, $dto): void {
+                    \App\Services\DocumentChangeNotificationService::notifyOnDocumentChange(
+                        $updatedHeader,
+                        'DFMEA',
+                        'Pembaruan Data Header / Detail Analisis',
+                        $dto->revisionDescription
+                    );
+                }, 'DFMEA Document Change Notification');
+            })->afterResponse();
         }
 
         return $updatedHeader;
@@ -314,7 +379,12 @@ class DfmeaService
     public function deleteDetail(int $detailId): bool
     {
         $detail = DfmeaDetail::findOrFail($detailId);
-        return (bool) $detail->delete();
+        $headerId = $detail->dfmea_header_id;
+        $deleted = (bool) $detail->delete();
+        if ($deleted && ($header = DfmeaHeader::find($headerId))) {
+            self::captureRevisionSnapshot($header);
+        }
+        return $deleted;
     }
 
     /**
@@ -324,46 +394,43 @@ class DfmeaService
      */
     public function initApprovals(DfmeaHeader $dfmea): void
     {
-        DfmeaApproval::where('dfmea_header_id', $dfmea->id)->delete();
+        DB::table('dfmea_approvals')->where('dfmea_header_id', $dfmea->id)->delete();
 
-        // Step 1: Checker (Dinamis: penyetuju_dfmea1, approver_dfmea_spv, atau SPV di Dept Product Engineering)
-        $checkUser = User::where('username', 'penyetuju_dfmea1')->first()
-            ?? User::where('username', 'approver_dfmea_spv')->first()
-            ?? User::where('username', 'approver_dfmea1')->first()
-            ?? User::where('dept_id', 3)
-            ->where('position_id', 3)
-            ->first()
-            ?? User::where('username', 'penyetuju_pfmea1')->first()
-            // Fallback: SPV PE manapun (position_id = 3, dept_id = 3)
-            ?? User::where('position_id', 3)->first()
-            // Fallback testing: cari berdasarkan role Supervisor atau username ridwan.m
-            ?? User::role('Supervisor')->first()
-            ?? User::where('username', 'ridwan.m')->first()
-            ?? User::first();
+        $candidates = MasterDataLookupService::findUsersByUsernames([
+            'penyetuju_dfmea1', 'approver_dfmea_spv', 'approver_dfmea1', 'penyetuju_pfmea1', 'ridwan.m',
+            'penyetuju_dfmea2', 'approver_dfmea_dept', 'approver_dfmea2', 'penyetuju_pfmea6', 'penyetuju_pfmea2', 'antony',
+        ]);
 
-        // Step 2: Approval Final (Dinamis: penyetuju_dfmea2, approver_dfmea_dept, atau Dept Head di Dept Product Engineering)
-        $approvalUser = User::where('username', 'penyetuju_dfmea2')->first()
-            ?? User::where('username', 'approver_dfmea_dept')->first()
-            ?? User::where('username', 'approver_dfmea2')->first()
-            ?? User::where('dept_id', 3)
-            ->where('position_id', 2)
-            ->first()
-            ?? User::where('username', 'penyetuju_pfmea6')->first()
-            ?? User::where('username', 'penyetuju_pfmea2')->first()
-            // Fallback: Dept Head departemen lain jika Dept 3 kosong
-            ?? User::where('position_id', 2)->first()
-            // Fallback testing: cari berdasarkan role Department Head atau username antony
-            ?? User::role('Department Head')->first()
-            ?? User::where('username', 'antony')->first()
-            ?? User::skip(1)->first()
-            ?? User::first();
+        // Step 1: Checker
+        $checkUserRow = MasterDataLookupService::resolveWorkflowUser(
+            $candidates,
+            ['penyetuju_dfmea1', 'approver_dfmea_spv', 'approver_dfmea1'],
+            3,
+            3,
+            ['penyetuju_pfmea1'],
+            'Supervisor',
+            ['ridwan.m']
+        );
+
+        // Step 2: Approval Final
+        $approvalUserRow = MasterDataLookupService::resolveWorkflowUser(
+            $candidates,
+            ['penyetuju_dfmea2', 'approver_dfmea_dept', 'approver_dfmea2'],
+            3,
+            2,
+            ['penyetuju_pfmea6', 'penyetuju_pfmea2'],
+            'Department Head',
+            ['antony'],
+            null,
+            1
+        );
 
         $approvalsBatch = [];
         $now = now();
-        if ($checkUser) {
+        if ($checkUserRow) {
             $approvalsBatch[] = [
                 'dfmea_header_id' => $dfmea->id,
-                'user_id'         => $checkUser->id,
+                'user_id'         => $checkUserRow->id,
                 'step'            => 1,
                 'status'          => 'pending',
                 'notes'           => null,
@@ -373,10 +440,10 @@ class DfmeaService
             ];
         }
 
-        if ($approvalUser && (!$checkUser || $approvalUser->id !== $checkUser->id)) {
+        if ($approvalUserRow && (!$checkUserRow || $approvalUserRow->id !== $checkUserRow->id)) {
             $approvalsBatch[] = [
                 'dfmea_header_id' => $dfmea->id,
-                'user_id'         => $approvalUser->id,
+                'user_id'         => $approvalUserRow->id,
                 'step'            => 2,
                 'status'          => 'pending',
                 'notes'           => null,
@@ -387,11 +454,14 @@ class DfmeaService
         }
 
         if (!empty($approvalsBatch)) {
-            DfmeaApproval::insert($approvalsBatch);
+            DB::table('dfmea_approvals')->insert($approvalsBatch);
         }
 
-        if ($checkUser) {
-            $this->notifyApprover($dfmea, $checkUser);
+        if ($checkUserRow && !empty($checkUserRow->email)) {
+            $checkUser = $checkUserRow instanceof User ? $checkUserRow : User::find($checkUserRow->id);
+            if ($checkUser) {
+                $this->notifyApprover($dfmea, $checkUser);
+            }
         }
     }
 
@@ -400,10 +470,20 @@ class DfmeaService
      */
     public function notifyApprover(DfmeaHeader $dfmea, User $user): void
     {
-        if ($user && $user->email) {
+        if (!$user || !$user->email) {
+            return;
+        }
+
+        $sendMail = function () use ($dfmea, $user): void {
             $this->executeSafely(function () use ($dfmea, $user): void {
                 Mail::to($user->email)->send(new DfmeaApprovalNotification($dfmea, $user));
             }, 'DFMEA Email Notification');
+        };
+
+        if (app()->environment('testing') || app()->runningInConsole()) {
+            $sendMail();
+        } else {
+            dispatch($sendMail)->afterResponse();
         }
     }
 
@@ -500,7 +580,11 @@ class DfmeaService
 
     public static function buildDetailsSnapshot(DfmeaHeader $header): array
     {
-        return $header->details()->get()->map(function ($d) {
+        return DB::table('dfmea_details')
+            ->where('dfmea_header_id', $header->id)
+            ->orderBy('id')
+            ->get()
+            ->map(function ($d) {
             return [
                 'id'                 => $d->id,
                 'revision'           => $d->revision,

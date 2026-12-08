@@ -20,7 +20,9 @@ use App\Models\QcpcDetail;
 use App\Models\QcpcHeader;
 use App\Models\User;
 use App\Services\DocumentChangeNotificationService;
+use App\Services\MasterDataLookupService;
 use App\Traits\ExceptionHandlerTrait;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx as XlsxReader;
@@ -98,12 +100,16 @@ class PfmeaService
                     ];
                 }
                 if (!empty($processBatch)) {
-                    PfmeaProcess::insert($processBatch);
+                    MasterDataLookupService::insertChunked('pfmea_process_function', $processBatch);
                 }
             }
 
-            // Retrieve saved processes to link process_id with failures
-            $savedProcesses = PfmeaProcess::where('pfmea_header_id', $header->id)->orderBy('id')->get();
+            // Retrieve saved process IDs via Query Builder without hydrating full Eloquent models
+            $savedProcessIds = DB::table('pfmea_process_function')
+                ->where('pfmea_header_id', $header->id)
+                ->orderBy('id')
+                ->pluck('id')
+                ->values();
 
             // Save Failure rows in batch
             if (!empty($dto->failures['failure_mode']) && is_array($dto->failures['failure_mode'])) {
@@ -116,7 +122,7 @@ class PfmeaService
 
                     $failureBatch[] = [
                         'pfmea_header_id'         => $header->id,
-                        'process_id'              => $savedProcesses[$i]->id ?? null,
+                        'process_id'              => $savedProcessIds[$i] ?? null,
                         'failure_mode'            => $value,
                         'failure_effect'          => $dto->failures['failure_effect'][$i] ?? null,
                         'severity'                => $dto->failures['severity'][$i] ?? null,
@@ -146,7 +152,7 @@ class PfmeaService
                     ];
                 }
                 if (!empty($failureBatch)) {
-                    PfmeaFailures::insert($failureBatch);
+                    MasterDataLookupService::insertChunked('pfmea_failures', $failureBatch);
                 }
             }
 
@@ -317,7 +323,7 @@ class PfmeaService
                     ];
                 }
                 if (!empty($failureBatch)) {
-                    PfmeaFailures::insert($failureBatch);
+                    MasterDataLookupService::insertChunked('pfmea_failures', $failureBatch);
                 }
             }
 
@@ -340,6 +346,8 @@ class PfmeaService
                     }
                 }
             }
+
+            $this->resetApprovalIfRejected($doc);
 
             self::captureRevisionSnapshot($doc);
 
@@ -398,10 +406,14 @@ class PfmeaService
         return $this->executeInTransaction(function () use ($processId): bool {
             $process = PfmeaProcess::find($processId);
             if ($process) {
-                PfmeaFailures::where('pfmea_header_id', $process->pfmea_header_id)
+                $headerId = $process->pfmea_header_id;
+                PfmeaFailures::where('pfmea_header_id', $headerId)
                     ->where('process_id', $process->id)
                     ->delete();
                 $process->delete();
+                if ($header = PfmeaHeader::find($headerId)) {
+                    self::captureRevisionSnapshot($header);
+                }
             }
             return true;
         }, 'Destroy PFMEA Row');
@@ -415,12 +427,26 @@ class PfmeaService
         $header = PfmeaHeader::findOrFail($id);
 
         $this->executeInTransaction(function () use ($header, $rows): void {
+            $filtered = [];
             foreach ($rows as $row) {
                 if (empty($row['process_item']) && empty($row['failure_mode'])) {
                     continue;
                 }
+                $filtered[] = $row;
+            }
 
-                $process = PfmeaProcess::create([
+            if (empty($filtered)) {
+                return;
+            }
+
+            $now = now();
+            $maxProcIdBefore = (int) (DB::table('pfmea_process_function')
+                ->where('pfmea_header_id', $header->id)
+                ->max('id') ?? 0);
+
+            $processBatch = [];
+            foreach ($filtered as $row) {
+                $processBatch[] = [
                     'pfmea_header_id'     => $header->id,
                     'history_change'      => $row['history_change'] ?? null,
                     'process_item'        => $row['process_item'] ?? null,
@@ -429,11 +455,24 @@ class PfmeaService
                     'function_of_process' => $row['function_of_process'] ?? null,
                     'function_of_product' => $row['function_of_product'] ?? null,
                     'function_of_work'    => $row['function_of_work'] ?? null,
-                ]);
+                    'created_at'          => $now,
+                    'updated_at'          => $now,
+                ];
+            }
+            MasterDataLookupService::insertChunked('pfmea_process_function', $processBatch);
 
-                PfmeaFailures::create([
+            $newProcessIds = DB::table('pfmea_process_function')
+                ->where('pfmea_header_id', $header->id)
+                ->where('id', '>', $maxProcIdBefore)
+                ->orderBy('id')
+                ->pluck('id')
+                ->values();
+
+            $failureBatch = [];
+            foreach ($filtered as $idx => $row) {
+                $failureBatch[] = [
                     'pfmea_header_id'         => $header->id,
-                    'process_id'              => $process->id,
+                    'process_id'              => $newProcessIds[$idx] ?? null,
                     'failure_mode'            => $row['failure_mode'] ?? null,
                     'failure_effect'          => $row['failure_effect'] ?? null,
                     'severity'                => $row['severity'] ?? null,
@@ -458,8 +497,12 @@ class PfmeaService
                     'sp_product'              => $row['sp_product'] ?? null,
                     'pfmea_ap_optimization'   => $row['pfmea_ap_optimization'] ?? null,
                     'remark'                  => $row['remark'] ?? null,
-                ]);
+                    'created_at'              => $now,
+                    'updated_at'              => $now,
+                ];
             }
+            MasterDataLookupService::insertChunked('pfmea_failures', $failureBatch);
+            self::captureRevisionSnapshot($header);
         }, 'Add PFMEA Rows');
     }
 
@@ -469,7 +512,7 @@ class PfmeaService
     public function importDfmeaRows(int $id, array $detailIds, ?int $dfmeaHeaderId = null): int
     {
         $header = PfmeaHeader::findOrFail($id);
-        $details = DfmeaDetail::whereIn('id', $detailIds)->get();
+        $details = DB::table('dfmea_details')->whereIn('id', $detailIds)->orderBy('id')->get();
 
         if ($details->isEmpty()) {
             return 0;
@@ -480,8 +523,14 @@ class PfmeaService
                 $header->update(['dfmea_header_id' => $dfmeaHeaderId]);
             }
 
+            $now = now();
+            $maxProcIdBefore = (int) (DB::table('pfmea_process_function')
+                ->where('pfmea_header_id', $header->id)
+                ->max('id') ?? 0);
+
+            $processBatch = [];
             foreach ($details as $detail) {
-                $process = PfmeaProcess::create([
+                $processBatch[] = [
                     'pfmea_header_id'     => $header->id,
                     'history_change'      => null,
                     'process_item'        => $detail->item_function,
@@ -490,11 +539,24 @@ class PfmeaService
                     'function_of_process' => $detail->item_function,
                     'function_of_product' => $detail->requirement,
                     'function_of_work'    => null,
-                ]);
+                    'created_at'          => $now,
+                    'updated_at'          => $now,
+                ];
+            }
+            MasterDataLookupService::insertChunked('pfmea_process_function', $processBatch);
 
-                PfmeaFailures::create([
+            $newProcessIds = DB::table('pfmea_process_function')
+                ->where('pfmea_header_id', $header->id)
+                ->where('id', '>', $maxProcIdBefore)
+                ->orderBy('id')
+                ->pluck('id')
+                ->values();
+
+            $failureBatch = [];
+            foreach ($details as $idx => $detail) {
+                $failureBatch[] = [
                     'pfmea_header_id'         => $header->id,
-                    'process_id'              => $process->id,
+                    'process_id'              => $newProcessIds[$idx] ?? null,
                     'failure_mode'            => $detail->failure_mode,
                     'failure_effect'          => $detail->potential_effect,
                     'severity'                => $detail->severity,
@@ -511,10 +573,14 @@ class PfmeaService
                     'new_severity'            => $detail->severity_after,
                     'new_occurrence'          => $detail->occurrence_after,
                     'new_detection'           => $detail->detection_after,
-                ]);
+                    'created_at'              => $now,
+                    'updated_at'              => $now,
+                ];
             }
+            MasterDataLookupService::insertChunked('pfmea_failures', $failureBatch);
+            self::captureRevisionSnapshot($header);
 
-            return count($details);
+            return $details->count();
         }, 'Import DFMEA Rows to PFMEA');
     }
 
@@ -526,133 +592,291 @@ class PfmeaService
         $header = PfmeaHeader::findOrFail($id);
         $wasApproved = strtolower((string) ($header->approval_status ?? '')) === 'approved';
 
-        $this->executeInTransaction(function () use ($header, $existingProcesses, $existingFailures, $newRows, $replaceAll): void {
+        $processColumns = [
+            'history_change',
+            'process_item',
+            'process_step',
+            'process_work',
+            'function_of_process',
+            'function_of_product',
+            'function_of_work',
+        ];
+        $failureIntColumns = [
+            'process_id',
+            'severity',
+            'occurrence',
+            'detection',
+            'new_severity',
+            'new_occurrence',
+            'new_detection',
+        ];
+        $failureColumns = [
+            'process_id',
+            'failure_mode',
+            'failure_effect',
+            'severity',
+            'failure_cause',
+            'current_prevention',
+            'occurrence',
+            'current_detection',
+            'detection',
+            'pfmea_ap',
+            'special_characteristics',
+            'pfmea_rank',
+            'prevention_action',
+            'detection_action',
+            'responsible_person',
+            'target_completion',
+            'status',
+            'action_taken',
+            'completion_date',
+            'new_severity',
+            'new_occurrence',
+            'new_detection',
+            'sp_product',
+            'pfmea_ap_optimization',
+            'remark',
+        ];
+
+        $this->executeInTransaction(function () use (
+            $header,
+            $existingProcesses,
+            $existingFailures,
+            $newRows,
+            $replaceAll,
+            $processColumns,
+            $failureColumns,
+            $failureIntColumns
+        ): void {
+            $now = now()->format('Y-m-d H:i:s');
+
             if ($replaceAll) {
-                PfmeaProcess::where('pfmea_header_id', $header->id)->delete();
-                PfmeaFailures::where('pfmea_header_id', $header->id)->delete();
+                DB::table('pfmea_failures')->where('pfmea_header_id', $header->id)->delete();
+                DB::table('pfmea_process_function')->where('pfmea_header_id', $header->id)->delete();
             } elseif (!empty($existingProcesses)) {
-                foreach ($existingProcesses as $procId => $pData) {
-                    $process = PfmeaProcess::where('pfmea_header_id', $header->id)->where('id', $procId)->first();
-                    if ($process) {
-                        $process->update([
-                            'history_change'      => $pData['history_change'] ?? null,
-                            'process_item'        => $pData['process_item'] ?? null,
-                            'process_step'        => $pData['process_step'] ?? null,
-                            'process_work'        => $pData['process_work'] ?? null,
-                            'function_of_process' => $pData['function_of_process'] ?? null,
-                            'function_of_product' => $pData['function_of_product'] ?? null,
-                            'function_of_work'    => $pData['function_of_work'] ?? null,
-                        ]);
+                $targetProcIds = array_values(array_filter(array_map(static function ($id) {
+                    return is_numeric($id) ? (int) $id : 0;
+                }, array_keys($existingProcesses))));
 
-                        $fData = $existingFailures[$procId] ?? [];
-                        $failure = PfmeaFailures::where('pfmea_header_id', $header->id)
-                            ->where('process_id', $process->id)
-                            ->first();
+                $existingProcMap = !empty($targetProcIds)
+                    ? DB::table('pfmea_process_function')
+                        ->where('pfmea_header_id', $header->id)
+                        ->whereIn('id', $targetProcIds)
+                        ->get()
+                        ->keyBy('id')
+                    : collect();
 
-                        if (!$failure && isset($fData['failure_id'])) {
-                            $failure = PfmeaFailures::find($fData['failure_id']);
-                        }
-                        if (!$failure) {
-                            $failure = PfmeaFailures::where('pfmea_header_id', $header->id)->whereNull('process_id')->first();
-                        }
-
-                        $fieldsToUpdate = [
-                            'process_id'              => $process->id,
-                            'failure_mode'            => $fData['failure_mode'] ?? null,
-                            'failure_effect'          => $fData['failure_effect'] ?? null,
-                            'severity'                => $fData['severity'] ?? null,
-                            'failure_cause'           => $fData['failure_cause'] ?? null,
-                            'current_prevention'      => $fData['current_prevention'] ?? null,
-                            'occurrence'              => $fData['occurrence'] ?? null,
-                            'current_detection'       => $fData['current_detection'] ?? null,
-                            'detection'               => $fData['detection'] ?? null,
-                            'pfmea_ap'                => $fData['pfmea_ap'] ?? null,
-                            'special_characteristics' => $fData['special_characteristics'] ?? null,
-                            'pfmea_rank'              => $fData['pfmea_rank'] ?? null,
-                            'prevention_action'       => $fData['prevention_action'] ?? null,
-                            'detection_action'        => $fData['detection_action'] ?? null,
-                            'responsible_person'      => $fData['responsible_person'] ?? null,
-                            'target_completion'       => $fData['target_completion'] ?? null,
-                            'status'                  => $fData['status'] ?? null,
-                            'action_taken'            => $fData['action_taken'] ?? null,
-                            'completion_date'         => $fData['completion_date'] ?? null,
-                            'new_severity'            => $fData['new_severity'] ?? null,
-                            'new_occurrence'          => $fData['new_occurrence'] ?? null,
-                            'new_detection'           => $fData['new_detection'] ?? null,
-                            'sp_product'              => $fData['sp_product'] ?? null,
-                            'pfmea_ap_optimization'   => $fData['pfmea_ap_optimization'] ?? null,
-                            'remark'                  => $fData['remark'] ?? null,
-                        ];
-
-                        if ($failure) {
-                            $failure->update($fieldsToUpdate);
-                        } elseif (!empty($fData['failure_mode']) || !empty($fData['severity'])) {
-                            PfmeaFailures::create(array_merge($fieldsToUpdate, ['pfmea_header_id' => $header->id]));
-                        }
+                $targetFailureIds = [];
+                foreach ($existingFailures as $fItem) {
+                    if (is_array($fItem) && isset($fItem['failure_id']) && is_numeric($fItem['failure_id'])) {
+                        $targetFailureIds[] = (int) $fItem['failure_id'];
                     }
                 }
-            }
 
-            // 2. Insert Newly Added Rows
-            if (!empty($newRows)) {
-                foreach ($newRows as $row) {
-                    if (empty($row['process_item']) && empty($row['failure_mode'])) {
+                $allFailures = !empty($targetProcIds)
+                    ? DB::table('pfmea_failures')
+                        ->where('pfmea_header_id', $header->id)
+                        ->where(function ($q) use ($targetProcIds, $targetFailureIds) {
+                            $q->whereIn('process_id', $targetProcIds)
+                              ->orWhereNull('process_id');
+                            if (!empty($targetFailureIds)) {
+                                $q->orWhereIn('id', $targetFailureIds);
+                            }
+                        })
+                        ->orderBy('id')
+                        ->get()
+                    : collect();
+
+                $failuresByProcId = [];
+                $failuresById = [];
+                $unlinkedFailures = [];
+                $consumedFailureIds = [];
+
+                foreach ($allFailures as $fRow) {
+                    $failuresById[$fRow->id] = $fRow;
+                    if ($fRow->process_id !== null && !isset($failuresByProcId[$fRow->process_id])) {
+                        $failuresByProcId[$fRow->process_id] = $fRow;
+                    } elseif ($fRow->process_id === null) {
+                        $unlinkedFailures[] = $fRow;
+                    }
+                }
+
+                $processUpdates = [];
+                $failureUpdates = [];
+                $missingFailureInserts = [];
+
+                foreach ($existingProcesses as $procId => $pData) {
+                    $procIdInt = is_numeric($procId) ? (int) $procId : 0;
+                    $existingProc = $existingProcMap->get($procIdInt);
+                    if (!$existingProc || !is_array($pData)) {
                         continue;
                     }
 
-                    $process = PfmeaProcess::create([
-                        'pfmea_header_id'     => $header->id,
-                        'history_change'      => $row['history_change'] ?? null,
-                        'process_item'        => $row['process_item'] ?? null,
-                        'process_step'        => $row['process_step'] ?? null,
-                        'process_work'        => $row['process_work'] ?? null,
-                        'function_of_process' => $row['function_of_process'] ?? null,
-                        'function_of_product' => $row['function_of_product'] ?? null,
-                        'function_of_work'    => $row['function_of_work'] ?? null,
-                    ]);
+                    $normalizedProc = MasterDataLookupService::normalizeRowValues($pData, $processColumns);
+                    if (MasterDataLookupService::rowHasChanges($existingProc, $normalizedProc)) {
+                        $processUpdates[$procIdInt] = $normalizedProc;
+                    }
 
-                    PfmeaFailures::create([
-                        'pfmea_header_id'         => $header->id,
-                        'process_id'              => $process->id,
-                        'failure_mode'            => $row['failure_mode'] ?? null,
-                        'failure_effect'          => $row['failure_effect'] ?? null,
-                        'severity'                => $row['severity'] ?? null,
-                        'failure_cause'           => $row['failure_cause'] ?? null,
-                        'current_prevention'      => $row['current_prevention'] ?? null,
-                        'occurrence'              => $row['occurrence'] ?? null,
-                        'current_detection'       => $row['current_detection'] ?? null,
-                        'detection'               => $row['detection'] ?? null,
-                        'pfmea_ap'                => $row['pfmea_ap'] ?? null,
-                        'special_characteristics' => $row['special_characteristics'] ?? null,
-                        'pfmea_rank'              => $row['pfmea_rank'] ?? null,
-                        'prevention_action'       => $row['prevention_action'] ?? null,
-                        'detection_action'        => $row['detection_action'] ?? null,
-                        'responsible_person'      => $row['responsible_person'] ?? null,
-                        'target_completion'       => $row['target_completion'] ?? null,
-                        'status'                  => $row['status'] ?? null,
-                        'action_taken'            => $row['action_taken'] ?? null,
-                        'completion_date'         => $row['completion_date'] ?? null,
-                        'new_severity'            => $row['new_severity'] ?? null,
-                        'new_occurrence'          => $row['new_occurrence'] ?? null,
-                        'new_detection'           => $row['new_detection'] ?? null,
-                        'sp_product'              => $row['sp_product'] ?? null,
-                        'pfmea_ap_optimization'   => $row['pfmea_ap_optimization'] ?? null,
-                        'remark'                  => $row['remark'] ?? null,
-                    ]);
+                    $fData = is_array($existingFailures[$procId] ?? null) ? $existingFailures[$procId] : [];
+                    $failure = $failuresByProcId[$procIdInt] ?? null;
+
+                    if (!$failure && isset($fData['failure_id']) && is_numeric($fData['failure_id'])) {
+                        $candidate = $failuresById[(int) $fData['failure_id']] ?? null;
+                        if ($candidate && !isset($consumedFailureIds[$candidate->id])) {
+                            $failure = $candidate;
+                        }
+                    }
+
+                    if (!$failure) {
+                        while (!empty($unlinkedFailures)) {
+                            $candidate = array_shift($unlinkedFailures);
+                            if (!isset($consumedFailureIds[$candidate->id])) {
+                                $failure = $candidate;
+                                break;
+                            }
+                        }
+                    }
+
+                    $rawFailure = array_merge($fData, ['process_id' => $procIdInt]);
+                    $normalizedFailure = MasterDataLookupService::normalizeRowValues(
+                        $rawFailure,
+                        $failureColumns,
+                        $failureIntColumns
+                    );
+
+                    if ($failure) {
+                        $consumedFailureIds[$failure->id] = true;
+                        if (MasterDataLookupService::rowHasChanges($failure, $normalizedFailure)) {
+                            $failureUpdates[$failure->id] = $normalizedFailure;
+                        }
+                    } elseif (!empty($fData['failure_mode']) || !empty($fData['severity'])) {
+                        $missingFailureInserts[] = array_merge($normalizedFailure, [
+                            'pfmea_header_id' => $header->id,
+                            'created_at'      => $now,
+                            'updated_at'      => $now,
+                        ]);
+                    }
+                }
+
+                if (!empty($processUpdates)) {
+                    MasterDataLookupService::bulkUpdateById(
+                        'pfmea_process_function',
+                        $processColumns,
+                        $processUpdates,
+                        'pfmea_header_id',
+                        $header->id
+                    );
+                }
+
+                if (!empty($failureUpdates)) {
+                    MasterDataLookupService::bulkUpdateById(
+                        'pfmea_failures',
+                        $failureColumns,
+                        $failureUpdates,
+                        'pfmea_header_id',
+                        $header->id
+                    );
+                }
+
+                if (!empty($missingFailureInserts)) {
+                    MasterDataLookupService::insertChunked('pfmea_failures', $missingFailureInserts);
                 }
             }
+
+            // 2. Insert Newly Added Rows in batch via Query Builder
+            if (!empty($newRows)) {
+                $processBatch = [];
+                $pendingFailures = [];
+
+                foreach ($newRows as $row) {
+                    if (!is_array($row) || (empty($row['process_item']) && empty($row['failure_mode']))) {
+                        continue;
+                    }
+
+                    $processBatch[] = array_merge(
+                        MasterDataLookupService::normalizeRowValues($row, $processColumns),
+                        [
+                            'pfmea_header_id' => $header->id,
+                            'created_at'      => $now,
+                            'updated_at'      => $now,
+                        ]
+                    );
+
+                    $pendingFailures[] = MasterDataLookupService::normalizeRowValues(
+                        $row,
+                        array_values(array_diff($failureColumns, ['process_id'])),
+                        array_values(array_diff($failureIntColumns, ['process_id']))
+                    );
+                }
+
+                if (!empty($processBatch)) {
+                    $maxProcIdBefore = (int) (DB::table('pfmea_process_function')
+                        ->where('pfmea_header_id', $header->id)
+                        ->max('id') ?? 0);
+
+                    MasterDataLookupService::insertChunked('pfmea_process_function', $processBatch);
+
+                    $insertedProcIds = DB::table('pfmea_process_function')
+                        ->where('pfmea_header_id', $header->id)
+                        ->where('id', '>', $maxProcIdBefore)
+                        ->orderBy('id')
+                        ->pluck('id')
+                        ->all();
+
+                    $failureBatch = [];
+                    foreach ($pendingFailures as $idx => $failRow) {
+                        if (!isset($insertedProcIds[$idx])) {
+                            continue;
+                        }
+                        $failureBatch[] = array_merge($failRow, [
+                            'pfmea_header_id' => $header->id,
+                            'process_id'      => (int) $insertedProcIds[$idx],
+                            'created_at'      => $now,
+                            'updated_at'      => $now,
+                        ]);
+                    }
+
+                    if (!empty($failureBatch)) {
+                        MasterDataLookupService::insertChunked('pfmea_failures', $failureBatch);
+                    }
+                }
+            }
+
+            $this->resetApprovalIfRejected($header);
 
             self::captureRevisionSnapshot($header);
         }, 'Update PFMEA Table');
 
         if ($wasApproved) {
-            $this->executeSafely(function () use ($header): void {
-                DocumentChangeNotificationService::notifyOnDocumentChange(
-                    $header,
-                    'PFMEA',
-                    'Pembaruan Data Tabel / Analisis Baris'
-                );
-            }, 'PFMEA Document Change Notification');
+            dispatch(function () use ($header): void {
+                $this->executeSafely(function () use ($header): void {
+                    DocumentChangeNotificationService::notifyOnDocumentChange(
+                        $header,
+                        'PFMEA',
+                        'Pembaruan Data Tabel / Analisis Baris'
+                    );
+                }, 'PFMEA Document Change Notification');
+            })->afterResponse();
+        }
+    }
+
+    /**
+     * Jika dokumen PFMEA berstatus rejected / need_revision dan telah diperbaiki lalu disimpan,
+     * reset approval kembali ke tahap awal (step 1) dan beri notifikasi ke approver pertama.
+     */
+    private function resetApprovalIfRejected(PfmeaHeader $header): void
+    {
+        $approvalStatus = strtolower((string) ($header->approval_status ?? ''));
+        if ($approvalStatus === 'rejected' || $approvalStatus === 'need_revision') {
+            $header->update(['approval_status' => 'pending']);
+
+            $header->pfmeaApprovals()->update([
+                'status'   => 'pending',
+                'notes'    => null,
+                'acted_at' => null,
+            ]);
+
+            app(PfmeaApprovalService::class)->notifyApprovers($header, 1);
         }
     }
 
@@ -942,18 +1166,26 @@ class PfmeaService
 
     public static function buildDetailsSnapshot(PfmeaHeader $header): array
     {
-        $processes = $header->processes()->orderBy('id')->get();
-        $allFailures = $header->failures()->orderBy('id')->get();
+        $processes = DB::table('pfmea_process_function')
+            ->where('pfmea_header_id', $header->id)
+            ->orderBy('id')
+            ->get()
+            ->values();
+        $allFailures = DB::table('pfmea_failures')
+            ->where('pfmea_header_id', $header->id)
+            ->orderBy('id')
+            ->get()
+            ->values();
+        $failuresByProcess = $allFailures->groupBy('process_id');
 
-        return $processes->map(function ($p, $idx) use ($allFailures) {
-            $fails = $p->failures;
-            if ($fails->isEmpty()) {
-                $fails = $allFailures->where('process_id', $p->id);
-            }
+        return $processes->map(function ($p, $idx) use ($failuresByProcess, $allFailures) {
+            $fails = $failuresByProcess->get($p->id, collect());
             if ($fails->isEmpty() && isset($allFailures[$idx])) {
                 $matchedFailure = $allFailures[$idx];
                 if (empty($matchedFailure->process_id)) {
-                    $matchedFailure->update(['process_id' => $p->id]);
+                    DB::table('pfmea_failures')
+                        ->where('id', $matchedFailure->id)
+                        ->update(['process_id' => $p->id]);
                 }
                 $fails = collect([$matchedFailure]);
             }

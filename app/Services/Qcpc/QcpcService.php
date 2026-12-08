@@ -14,7 +14,9 @@ use App\Models\QcpcHeader;
 use App\Models\QcpcRevisionHistory;
 use App\Models\User;
 use App\Services\DocumentChangeNotificationService;
+use App\Services\MasterDataLookupService;
 use App\Traits\ExceptionHandlerTrait;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 class QcpcService
@@ -356,11 +358,16 @@ class QcpcService
                     ];
                 }
                 if (!empty($detailBatch)) {
-                    QcpcDetail::insert($detailBatch);
+                    MasterDataLookupService::insertChunked('qcpc_details', $detailBatch);
                 }
             } else {
                 // Create one empty row by default
-                QcpcDetail::create(['qcpc_header_id' => $header->id]);
+                $now = now();
+                DB::table('qcpc_details')->insert([
+                    'qcpc_header_id' => $header->id,
+                    'created_at'     => $now,
+                    'updated_at'     => $now,
+                ]);
             }
 
             // Inisialisasi catatan awal revisi
@@ -390,8 +397,9 @@ class QcpcService
      */
     public function updateDocument(QcpcHeader $header, UpdateQcpcDto $dto, ?User $user = null): QcpcHeader
     {
-        return $this->executeInTransaction(function () use ($header, $dto, $user): QcpcHeader {
-            $wasApproved = strtolower($header->approval_status ?? '') === 'approved';
+        $wasApproved = strtolower($header->approval_status ?? '') === 'approved';
+
+        $updatedHeader = $this->executeInTransaction(function () use ($header, $dto, $user): QcpcHeader {
 
             // Update Header if from edit page
             if (!empty($dto->headerData) && empty($dto->details)) {
@@ -439,10 +447,36 @@ class QcpcService
                 }
             }
 
+            $qcpcDetailColumns = [
+                'process_flow',
+                'process_name',
+                'rank',
+                'best_condition',
+                'source',
+                'failure_mode',
+                'facility',
+                'equipment',
+                'parameter_check',
+                'standard',
+                'tools',
+                'method',
+                'pic',
+                'frequency',
+                'document',
+                'recording_process',
+                'improvement_process',
+            ];
+
             // Update details if from show page (with Smart Inheritance for sub-rows)
             if ($dto->replaceAllDetails) {
-                QcpcDetail::where('qcpc_header_id', $header->id)->delete();
+                DB::table('qcpc_details')->where('qcpc_header_id', $header->id)->delete();
             } elseif (!empty($dto->details)) {
+                $existingDetailMap = DB::table('qcpc_details')
+                    ->where('qcpc_header_id', $header->id)
+                    ->orderBy('id')
+                    ->get()
+                    ->keyBy('id');
+
                 $lastFlow = null;
                 $lastName = null;
                 $lastRank = null;
@@ -451,75 +485,110 @@ class QcpcService
                 $lastBestCond = null;
                 $lastSource = null;
                 $lastFm = null;
+                $detailUpdates = [];
 
-                foreach ($dto->details as $detailId => $data) {
-                    $detail = QcpcDetail::find($detailId);
-                    if ($detail && $detail->qcpc_header_id == $header->id) {
-                        $rawName = trim((string)($data['process_name'] ?? ''));
-                        $rawFlow = trim((string)($data['process_flow'] ?? ''));
-                        $rawRank = trim((string)($data['rank'] ?? ''));
-                        $rawFacility = trim((string)($data['facility'] ?? ''));
-                        $rawEquipment = trim((string)($data['equipment'] ?? ''));
-                        $rawBestCond = trim((string)($data['best_condition'] ?? ''));
-                        $rawSource = trim((string)($data['source'] ?? ''));
-                        $rawFm = trim((string)($data['failure_mode'] ?? ''));
-
-                        $hasOtherContent = false;
-                        foreach (['best_condition', 'source', 'failure_mode', 'facility', 'equipment', 'parameter_check', 'standard', 'tools', 'method', 'pic', 'frequency', 'document', 'recording_process', 'improvement_process'] as $col) {
-                            if (!empty(trim((string)($data[$col] ?? '')))) {
-                                $hasOtherContent = true;
-                                break;
-                            }
+                foreach ($existingDetailMap as $detailId => $existing) {
+                    if (!isset($dto->details[$detailId]) || !is_array($dto->details[$detailId])) {
+                        // Preserve Smart Inheritance context across untouched preceding rows
+                        $rawNameExisting = trim((string) ($existing->process_name ?? ''));
+                        if ($rawNameExisting !== '') {
+                            $lastName = $rawNameExisting;
+                            $lastFlow = trim((string) ($existing->process_flow ?? ''));
+                            $lastRank = trim((string) ($existing->rank ?? ''));
+                            $lastFacility = trim((string) ($existing->facility ?? ''));
+                            $lastEquipment = trim((string) ($existing->equipment ?? ''));
                         }
-
-                        if ($rawName === '' && $hasOtherContent && $lastName !== null) {
-                            $data['process_name'] = $lastName;
-                            if ($rawFlow === '' || $rawFlow === '○ Operasi') {
-                                $data['process_flow'] = $lastFlow ?? $rawFlow;
-                            }
-                            if ($rawRank === '') {
-                                $data['rank'] = $lastRank;
-                            }
-                            if ($rawFacility === '') {
-                                $data['facility'] = $lastFacility;
-                            }
-                            if ($rawEquipment === '') {
-                                $data['equipment'] = $lastEquipment;
-                            }
-                        } elseif ($rawName !== '') {
-                            $lastName = $rawName;
-                            $lastFlow = $rawFlow;
-                            $lastRank = $rawRank;
-                            $lastFacility = $rawFacility;
-                            $lastEquipment = $rawEquipment;
+                        $rawBestExisting = trim((string) ($existing->best_condition ?? ''));
+                        $rawFmExisting = trim((string) ($existing->failure_mode ?? ''));
+                        if ($rawBestExisting !== '' || $rawFmExisting !== '') {
+                            $lastBestCond = $rawBestExisting;
+                            $lastSource = trim((string) ($existing->source ?? ''));
+                            $lastFm = $rawFmExisting;
                         }
-
-                        $hasRowParameters = false;
-                        foreach (['parameter_check', 'standard', 'tools', 'method', 'pic', 'frequency', 'document', 'recording_process', 'improvement_process'] as $col) {
-                            if (!empty(trim((string)($data[$col] ?? '')))) {
-                                $hasRowParameters = true;
-                                break;
-                            }
-                        }
-
-                        if ($rawBestCond === '' && $rawFm === '' && $hasRowParameters && $lastBestCond !== null) {
-                            $data['best_condition'] = $lastBestCond;
-                            if ($rawSource === '') $data['source'] = $lastSource;
-                            $data['failure_mode'] = $lastFm;
-                        } elseif ($rawBestCond !== '' || $rawFm !== '') {
-                            $lastBestCond = $rawBestCond;
-                            $lastSource = $rawSource;
-                            $lastFm = $rawFm;
-                        }
-
-                        $detail->update($data);
+                        continue;
                     }
+
+                    $data = $dto->details[$detailId];
+                    $rawName = trim((string)($data['process_name'] ?? ''));
+                    $rawFlow = trim((string)($data['process_flow'] ?? ''));
+                    $rawRank = trim((string)($data['rank'] ?? ''));
+                    $rawFacility = trim((string)($data['facility'] ?? ''));
+                    $rawEquipment = trim((string)($data['equipment'] ?? ''));
+                    $rawBestCond = trim((string)($data['best_condition'] ?? ''));
+                    $rawSource = trim((string)($data['source'] ?? ''));
+                    $rawFm = trim((string)($data['failure_mode'] ?? ''));
+
+                    $hasOtherContent = false;
+                    foreach (['best_condition', 'source', 'failure_mode', 'facility', 'equipment', 'parameter_check', 'standard', 'tools', 'method', 'pic', 'frequency', 'document', 'recording_process', 'improvement_process'] as $col) {
+                        if (!empty(trim((string)($data[$col] ?? '')))) {
+                            $hasOtherContent = true;
+                            break;
+                        }
+                    }
+
+                    if ($rawName === '' && $hasOtherContent && $lastName !== null) {
+                        $data['process_name'] = $lastName;
+                        if ($rawFlow === '' || $rawFlow === '○ Operasi') {
+                            $data['process_flow'] = $lastFlow ?? $rawFlow;
+                        }
+                        if ($rawRank === '') {
+                            $data['rank'] = $lastRank;
+                        }
+                        if ($rawFacility === '') {
+                            $data['facility'] = $lastFacility;
+                        }
+                        if ($rawEquipment === '') {
+                            $data['equipment'] = $lastEquipment;
+                        }
+                    } elseif ($rawName !== '') {
+                        $lastName = $rawName;
+                        $lastFlow = $rawFlow;
+                        $lastRank = $rawRank;
+                        $lastFacility = $rawFacility;
+                        $lastEquipment = $rawEquipment;
+                    }
+
+                    $hasRowParameters = false;
+                    foreach (['parameter_check', 'standard', 'tools', 'method', 'pic', 'frequency', 'document', 'recording_process', 'improvement_process'] as $col) {
+                        if (!empty(trim((string)($data[$col] ?? '')))) {
+                            $hasRowParameters = true;
+                            break;
+                        }
+                    }
+
+                    if ($rawBestCond === '' && $rawFm === '' && $hasRowParameters && $lastBestCond !== null) {
+                        $data['best_condition'] = $lastBestCond;
+                        if ($rawSource === '') $data['source'] = $lastSource;
+                        $data['failure_mode'] = $lastFm;
+                    } elseif ($rawBestCond !== '' || $rawFm !== '') {
+                        $lastBestCond = $rawBestCond;
+                        $lastSource = $rawSource;
+                        $lastFm = $rawFm;
+                    }
+
+                    $normalized = MasterDataLookupService::normalizeRowValues($data, $qcpcDetailColumns);
+                    if (!empty($normalized) && MasterDataLookupService::rowHasChanges($existing, $normalized)) {
+                        $detailUpdates[(int) $detailId] = $normalized;
+                    }
+                }
+
+                if (!empty($detailUpdates)) {
+                    MasterDataLookupService::bulkUpdateById(
+                        'qcpc_details',
+                        $qcpcDetailColumns,
+                        $detailUpdates,
+                        'qcpc_header_id',
+                        $header->id
+                    );
                 }
             }
 
             // Save new dynamic details from client-side Add Row in show page (with Smart Inheritance)
             if (!empty($dto->newDetails)) {
-                $lastDetail = QcpcDetail::where('qcpc_header_id', $header->id)->latest('id')->first();
+                $lastDetail = DB::table('qcpc_details')
+                    ->where('qcpc_header_id', $header->id)
+                    ->orderByDesc('id')
+                    ->first();
                 $lastFlow = $lastDetail?->process_flow ?? null;
                 $lastName = $lastDetail?->process_name ?? null;
                 $lastRank = $lastDetail?->rank ?? null;
@@ -529,7 +598,13 @@ class QcpcService
                 $lastSource = $lastDetail?->source ?? null;
                 $lastFm = $lastDetail?->failure_mode ?? null;
 
+                $newBatch = [];
+                $now = now()->format('Y-m-d H:i:s');
+
                 foreach ($dto->newDetails as $newData) {
+                    if (!is_array($newData)) {
+                        continue;
+                    }
                     $hasContent = false;
                     foreach ($newData as $val) {
                         if (!empty(trim((string)$val))) {
@@ -579,9 +654,16 @@ class QcpcService
                             $lastFm = $rawFm;
                         }
 
-                        $newData['qcpc_header_id'] = $header->id;
-                        QcpcDetail::create($newData);
+                        $normalized = MasterDataLookupService::normalizeRowValues($newData, $qcpcDetailColumns);
+                        $normalized['qcpc_header_id'] = $header->id;
+                        $normalized['created_at'] = $now;
+                        $normalized['updated_at'] = $now;
+                        $newBatch[] = $normalized;
                     }
+                }
+
+                if (!empty($newBatch)) {
+                    MasterDataLookupService::insertChunked('qcpc_details', $newBatch);
                 }
             }
 
@@ -619,19 +701,25 @@ class QcpcService
                 }
             }
 
-            if ($wasApproved) {
-                DocumentChangeNotificationService::notifyOnDocumentChange(
-                    $header,
-                    'QCPC',
-                    'Pembaruan Data Dokumen / Baris Kontrol',
-                    $dto->revisionDescription ?? null
-                );
-            }
-
             self::captureRevisionSnapshot($header);
 
             return $header;
         }, 'QCPC Update');
+
+        if ($wasApproved) {
+            dispatch(function () use ($updatedHeader, $dto): void {
+                $this->executeSafely(function () use ($updatedHeader, $dto): void {
+                    DocumentChangeNotificationService::notifyOnDocumentChange(
+                        $updatedHeader,
+                        'QCPC',
+                        'Pembaruan Data Dokumen / Baris Kontrol',
+                        $dto->revisionDescription ?? null
+                    );
+                }, 'QCPC Document Change Notification');
+            })->afterResponse();
+        }
+
+        return $updatedHeader;
     }
 
     /**
@@ -662,7 +750,11 @@ class QcpcService
     {
         $this->executeInTransaction(function () use ($detailId) {
             $detail = QcpcDetail::findOrFail($detailId);
+            $headerId = $detail->qcpc_header_id;
             $detail->delete();
+            if ($header = QcpcHeader::find($headerId)) {
+                self::captureRevisionSnapshot($header);
+            }
         }, 'QCPC Delete Detail');
     }
 
@@ -779,61 +871,72 @@ class QcpcService
      */
     public function initApprovals(QcpcHeader $qcpc): void
     {
-        // Step 1: Checker (Dinamis: penyetuju_qcpc1 untuk Seksi QA, atau penyetuju_pfmea4/1)
-        $checkerUser = User::where('username', 'penyetuju_qcpc1')->first()
-            ?? User::where('username', 'penyetuju_pfmea4')->first()
-            ?? User::where('username', 'penyetuju_pfmea1')->first()
-            ?? User::where('dept_id', 8)
-            ->where('position_id', 3)
-            ->where('detail_dept_id', 40) // Seksi QA
-            ->first()
-            // Fallback: SPV Quality manapun (position_id = 3, dept_id = 8)
-            ?? User::where('dept_id', 8)->where('position_id', 3)->first()
-            // Fallback: SPV dari departemen lain jika Dept 8 belum ada SPV
-            ?? User::where('position_id', 3)->first()
-            // Fallback testing: cari berdasarkan role Supervisor atau username teguh.n
-            ?? User::role('Supervisor')->first()
-            ?? User::where('username', 'teguh.n')->first()
-            ?? User::first();
+        $candidates = MasterDataLookupService::findUsersByUsernames([
+            'penyetuju_qcpc1', 'penyetuju_pfmea4', 'penyetuju_pfmea1', 'teguh.n',
+            'penyetuju_qcpc2', 'penyetuju_pfmea6', 'penyetuju_pfmea2', 'agung.b',
+        ]);
 
-        // Step 2: Approval Final (Dinamis: penyetuju_qcpc2 Dept Head atau penyetuju_pfmea6/2)
-        $approverUser = User::where('username', 'penyetuju_qcpc2')->first()
-            ?? User::where('username', 'penyetuju_pfmea6')->first()
-            ?? User::where('username', 'penyetuju_pfmea2')->first()
-            ?? User::where('dept_id', 8)
-            ->where('position_id', 2)
-            ->first()
-            // Fallback: Dept Head departemen lain jika Dept 8 kosong
-            ?? User::where('position_id', 2)->first()
-            // Fallback testing: cari berdasarkan role Department Head atau username agung.b
-            ?? User::role('Department Head')->first()
-            ?? User::where('username', 'agung.b')->first()
-            ?? User::skip(1)->first()
-            ?? User::first();
+        // Step 1: Checker (Seksi QA)
+        $checkerUserRow = MasterDataLookupService::resolveWorkflowUser(
+            $candidates,
+            ['penyetuju_qcpc1', 'penyetuju_pfmea4', 'penyetuju_pfmea1'],
+            8,
+            3,
+            [],
+            'Supervisor',
+            ['teguh.n'],
+            40
+        );
+
+        // Step 2: Approval Final
+        $approverUserRow = MasterDataLookupService::resolveWorkflowUser(
+            $candidates,
+            ['penyetuju_qcpc2', 'penyetuju_pfmea6', 'penyetuju_pfmea2'],
+            8,
+            2,
+            [],
+            'Department Head',
+            ['agung.b'],
+            null,
+            1
+        );
 
         // Cegah duplikasi record: bersihkan approval lama jika diinisiasi ulang
-        QcpcApproval::where('qcpc_header_id', $qcpc->id)->delete();
+        DB::table('qcpc_approvals')->where('qcpc_header_id', $qcpc->id)->delete();
 
-        if ($checkerUser) {
-            QcpcApproval::create([
+        $approvalsBatch = [];
+        $now = now();
+        if ($checkerUserRow) {
+            $approvalsBatch[] = [
                 'qcpc_header_id' => $qcpc->id,
-                'user_id'        => $checkerUser->id,
+                'user_id'        => $checkerUserRow->id,
                 'step'           => 1,
                 'status'         => 'pending',
-            ]);
+                'created_at'     => $now,
+                'updated_at'     => $now,
+            ];
         }
 
-        if ($approverUser && (!$checkerUser || $approverUser->id !== $checkerUser->id)) {
-            QcpcApproval::create([
+        if ($approverUserRow && (!$checkerUserRow || $approverUserRow->id !== $checkerUserRow->id)) {
+            $approvalsBatch[] = [
                 'qcpc_header_id' => $qcpc->id,
-                'user_id'        => $approverUser->id,
+                'user_id'        => $approverUserRow->id,
                 'step'           => 2,
                 'status'         => 'pending',
-            ]);
+                'created_at'     => $now,
+                'updated_at'     => $now,
+            ];
         }
 
-        if ($checkerUser) {
-            $this->notifyApprover($qcpc, $checkerUser);
+        if (!empty($approvalsBatch)) {
+            DB::table('qcpc_approvals')->insert($approvalsBatch);
+        }
+
+        if ($checkerUserRow && !empty($checkerUserRow->email)) {
+            $checkerUser = $checkerUserRow instanceof User ? $checkerUserRow : User::find($checkerUserRow->id);
+            if ($checkerUser) {
+                $this->notifyApprover($qcpc, $checkerUser);
+            }
         }
     }
 
@@ -842,10 +945,20 @@ class QcpcService
      */
     public function notifyApprover(QcpcHeader $qcpc, User $user): void
     {
-        if ($user && $user->email) {
+        if (!$user || !$user->email) {
+            return;
+        }
+
+        $sendMail = function () use ($qcpc, $user): void {
             $this->executeSafely(function () use ($qcpc, $user) {
                 Mail::to($user->email)->send(new QcpcApprovalNotification($qcpc, $user));
             }, 'QCPC Approval Notification');
+        };
+
+        if (app()->environment('testing') || app()->runningInConsole()) {
+            $sendMail();
+        } else {
+            dispatch($sendMail)->afterResponse();
         }
     }
 
@@ -855,29 +968,15 @@ class QcpcService
      */
     public function generateDocNumber(?string $publishDate = null): string
     {
-        $publishDate = $publishDate ?: date('Y-m-d');
-        $year = date('Y', strtotime($publishDate));
-        $startDate = "{$year}-01-01 00:00:00";
-        $endDate = "{$year}-12-31 23:59:59";
+        $docData = MasterDataLookupService::nextDocumentNumber(
+            'qcpc_headers',
+            'document_number',
+            'publish_date',
+            'QCPC',
+            $publishDate
+        );
 
-        $count = QcpcHeader::where(function ($q) use ($startDate, $endDate, $year) {
-            $q->whereBetween('created_at', [$startDate, $endDate])
-                ->orWhereBetween('publish_date', [substr($startDate, 0, 10), substr($endDate, 0, 10)])
-                ->orWhereYear('created_at', $year)
-                ->orWhereYear('publish_date', $year);
-        })->count();
-
-        $seq = $count + 1;
-        do {
-            $nextSeq = str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
-            $candidateNumber = "QCPC/{$year}/{$nextSeq}";
-            $exists = QcpcHeader::where('document_number', $candidateNumber)->exists();
-            if ($exists) {
-                $seq++;
-            }
-        } while ($exists);
-
-        return $candidateNumber;
+        return $docData['document_number'];
     }
 
     public static function buildHeaderSnapshot(QcpcHeader $header): array
@@ -899,7 +998,11 @@ class QcpcService
 
     public static function buildDetailsSnapshot(QcpcHeader $header): array
     {
-        return $header->details()->get()->map(function ($d) {
+        return DB::table('qcpc_details')
+            ->where('qcpc_header_id', $header->id)
+            ->orderBy('id')
+            ->get()
+            ->map(function ($d) {
             return [
                 'id'                  => $d->id,
                 'process_flow'        => $d->process_flow,

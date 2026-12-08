@@ -140,10 +140,28 @@ class QcpcRevisionTest extends TestCase
             ->first();
         $this->assertNotNull($newRev);
         $this->assertFalse($newRev->is_processed);
+        $this->assertTrue((bool) ($newRev->header_snapshot['awaiting_data_save'] ?? false));
 
-        // 2. Toggle status (checklist)
+        // 2a. Checklist before editing/saving data must be blocked
+        $blockedToggle = $this->actingAs($this->user)->post(route('qcpc.toggle_revision', $newRev->id));
+        $blockedToggle->assertRedirect();
+        $blockedToggle->assertSessionHas('error');
+        $newRev->refresh();
+        $this->assertFalse($newRev->is_processed);
+
+        // 2b. Save document/table edit for the revision, then checklist succeeds
+        $this->actingAs($this->user)->put(route('qcpc.update', $qcpc->id), [
+            'new_details' => [
+                ['process_name' => 'Revised Process', 'parameter_check' => 'Param OK'],
+            ],
+        ])->assertRedirect();
+
+        $newRev->refresh();
+        $this->assertFalse((bool) ($newRev->header_snapshot['awaiting_data_save'] ?? false));
+
         $toggleResponse = $this->actingAs($this->user)->post(route('qcpc.toggle_revision', $newRev->id));
         $toggleResponse->assertRedirect();
+        $toggleResponse->assertSessionHas('success');
 
         $newRev->refresh();
         $this->assertTrue($newRev->is_processed);

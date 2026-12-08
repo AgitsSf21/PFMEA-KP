@@ -65,6 +65,7 @@
         $isCreator = $authUser && ($doc->created_by == $authUser->id);
         $isPortalCreator = (!$isApproverOfDoc || $isAdmin) && (($canManageRevision ?? false) || \App\Http\Controllers\Qcpc\QcpcController::canUserExportExcel($authUser, $doc) || $isCreator);
         $isFullApproved = ($doc->approval_status === 'approved') || (bool)($doc->is_completed ?? false);
+        $canDownloadUnapprovedPdf = !empty($authUser) && $authUser->canDownloadUnapprovedPdf($isPortalCreator, $isApproverOfDoc);
     @endphp
 
     <!-- REVISION HISTORY & CHECKLIST SECTION -->
@@ -160,30 +161,45 @@
                                 <td class="text-center">
                                     <div class="d-inline-flex align-items-center flex-wrap justify-content-center" style="gap: 4px;">
                                         {{-- Download Buttons per Revision --}}
-                                        @if($isPortalCreator)
+                                        @if(\App\Http\Controllers\Qcpc\QcpcController::canUserExportExcel($authUser, $doc))
                                             <a href="{{ route('qcpc.export_excel', [$doc->id, 'history_id' => $revItem->id]) }}" class="btn btn-sm" style="background-color: #10b981; color: #ffffff; padding: 3px 7px; font-size: 11px; font-weight: 600; border-radius: 4px;" title="Download Excel untuk revisi {{ $rLabel }}">
                                                 <i class="fa fa-file-excel-o"></i>
                                             </a>
                                         @endif
 
-                                        @if(($revItem->is_processed && $isFullApproved) || $isPortalCreator)
+                                        @if(($revItem->is_processed && $isFullApproved) || $canDownloadUnapprovedPdf)
                                             <a href="{{ route('qcpc.export_pdf', [$doc->id, 'history_id' => $revItem->id]) }}" class="btn btn-sm" style="background-color: #dc2626; color: #ffffff; padding: 3px 7px; font-size: 11px; font-weight: 600; border-radius: 4px;" title="Download PDF untuk revisi {{ $rLabel }}">
                                                 <i class="fa fa-file-pdf-o"></i>
                                             </a>
                                         @else
-                                            <button type="button" class="btn btn-sm" disabled style="background-color: #cbd5e1; color: #64748b; padding: 3px 7px; font-size: 11px; font-weight: 600; border-radius: 4px; cursor: not-allowed; opacity: 0.7;" title="{{ !$isFullApproved ? 'PDF belum dapat diunduh karena dokumen belum full approved' : 'Revisi ini sedang dalam pengerjaan' }}">
+                                            <button type="button" class="btn btn-sm" disabled style="background-color: #cbd5e1; color: #64748b; padding: 3px 7px; font-size: 11px; font-weight: 600; border-radius: 4px; cursor: not-allowed; opacity: 0.7;" title="{{ !$isFullApproved ? 'PDF belum dapat diunduh reviewer karena dokumen belum full approved' : 'Revisi ini sedang dalam pengerjaan' }}">
                                                 <i class="fa fa-file-pdf-o"></i>
                                             </button>
                                         @endif
 
                                         {{-- Action Buttons --}}
                                         @if($canManageRevision && !$revItem->is_processed)
-                                            <form action="{{ route('qcpc.toggle_revision', $revItem->id) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                <button type="submit" class="btn btn-sm btn-success" style="font-size: 11px; padding: 3px 7px !important; border-radius: 4px;" title="Klik untuk menandai sudah selesai diproses (Ceklis)">
+                                            @if(!empty($revItem->header_snapshot['awaiting_data_save']))
+                                                <button type="button"
+                                                        class="btn btn-sm btn-secondary"
+                                                        style="font-size: 11px; padding: 3px 7px !important; border-radius: 4px; opacity: 0.65; cursor: not-allowed;"
+                                                        onclick="alertPendingRevisionSave('{{ $rLabel }}')"
+                                                        title="Harus edit dan klik Save Data terlebih dahulu sebelum ceklis revisi">
                                                     <i class="fa fa-check"></i>
                                                 </button>
-                                            </form>
+                                            @else
+                                                <form action="{{ route('qcpc.toggle_revision', $revItem->id) }}"
+                                                      method="POST"
+                                                      class="d-inline"
+                                                      data-confirm-title="Konfirmasi Finalisasi Revisi"
+                                                      data-confirm="Tandai revisi {{ $rLabel }} sudah selesai diproses (Processed)? Status revisi akan dikunci setelah dikonfirmasi."
+                                                      data-confirm-ok='<i class="fa fa-check"></i> Ya, Tandai Selesai'>
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-success" style="font-size: 11px; padding: 3px 7px !important; border-radius: 4px;" title="Klik untuk menandai sudah selesai diproses (Ceklis)">
+                                                        <i class="fa fa-check"></i>
+                                                    </button>
+                                                </form>
+                                            @endif
                                         @endif
                                     </div>
                                 </td>
@@ -239,14 +255,20 @@
                                 </td>
                                 <td class="text-center">
                                     <div class="d-inline-flex align-items-center flex-wrap justify-content-center" style="gap: 4px;">
-                                        @if($isPortalCreator)
+                                        @if(\App\Http\Controllers\Qcpc\QcpcController::canUserExportExcel($authUser, $doc))
                                             <a href="{{ route('qcpc.export_excel', $doc->id) }}" class="btn btn-sm" style="background-color: #10b981; color: #ffffff; padding: 2px 6px; font-size: 10.5px; font-weight: 600; border-radius: 4px;" title="Download Dokumen Excel">
                                                 <i class="fa fa-file-excel-o me-1"></i> Excel
                                             </a>
                                         @endif
-                                        <a href="{{ route('qcpc.export_pdf', $doc->id) }}" class="btn btn-sm" style="background-color: #dc2626; color: #ffffff; padding: 2px 6px; font-size: 10.5px; font-weight: 600; border-radius: 4px;" title="Download Dokumen PDF">
-                                            <i class="fa fa-file-pdf-o me-1"></i> PDF
-                                        </a>
+                                        @if(!$isFullApproved && !$canDownloadUnapprovedPdf)
+                                            <button type="button" class="btn btn-sm" disabled style="background-color: #cbd5e1; color: #64748b; padding: 2px 6px; font-size: 10.5px; font-weight: 600; border-radius: 4px; cursor: not-allowed; opacity: 0.7;" title="PDF belum dapat diunduh reviewer karena dokumen belum full approved">
+                                                <i class="fa fa-file-pdf-o me-1"></i> PDF
+                                            </button>
+                                        @else
+                                            <a href="{{ route('qcpc.export_pdf', $doc->id) }}" class="btn btn-sm" style="background-color: #dc2626; color: #ffffff; padding: 2px 6px; font-size: 10.5px; font-weight: 600; border-radius: 4px;" title="Download Dokumen PDF">
+                                                <i class="fa fa-file-pdf-o me-1"></i> PDF
+                                            </a>
+                                        @endif
                                         @if($canManageRevision)
                                             <button type="button" class="btn btn-sm btn-outline-warning py-1 px-2" style="font-size: 10.5px; padding: 2px 6px !important; font-weight: 600; border-radius: 4px;" data-toggle="modal" data-target="#addQcpcRevModal" data-bs-toggle="modal" data-bs-target="#addQcpcRevModal" title="Edit rincian catatan revisi">
                                                 <i class="fa fa-pencil mr-1 me-1"></i> Edit
@@ -323,7 +345,9 @@
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold">PIC / Engineer</label>
-                                    <input type="text" name="engineer" class="form-control" value="{{ $doc->creator->name ?? (auth()->user()->name ?? '') }}">
+                                    @php $qcpcRevEngineer = $doc->creator->name ?? (auth()->user()->name ?? ''); @endphp
+                                    <input type="hidden" name="engineer" value="{{ $qcpcRevEngineer }}">
+                                    <input type="text" class="form-control" value="{{ $qcpcRevEngineer }}" disabled aria-readonly="true" style="background-color: #f1f5f9; color: #475569; opacity: 1; pointer-events: none; user-select: none; caret-color: transparent;">
                                 </div>
                             </div>
                             <div class="col-md-12">
@@ -359,7 +383,7 @@
                 <i class="fa fa-pencil text-success me-2 fs-5" style="margin-right: 10px;"></i>
                 <div>
                     <strong class="text-dark d-block" style="font-size: 13px;">Mode Revisi Aktif ({{ $doc->revision ?: 'Revisi' }})</strong>
-                    <span class="text-muted" style="font-size: 12px;">Tabel terbuka untuk diedit / diimpor. Klik <strong>Save Data</strong> di bawah setelah selesai, lalu klik tombol <strong>Ceklis</strong> pada tabel riwayat revisi jika proses revisi telah final.</span>
+                    <span class="text-muted" style="font-size: 12px;">Tabel terbuka untuk diedit / diimpor. Klik <strong>Save Data</strong> di pojok kanan bawah tabel setelah selesai, lalu klik tombol <strong>Ceklis</strong> pada tabel riwayat revisi jika proses revisi telah final.</span>
                 </div>
             </div>
         </div>
@@ -433,8 +457,8 @@
                         <i class="fa fa-file-excel-o mr-1 me-1"></i> Export Excel
                     </a>
                     @endif
-                    @if((!$isFullApproved || $isUnderRevision) && !$isPortalCreator)
-                    <button type="button" class="btn btn-sm d-inline-flex align-items-center" disabled style="background-color: #cbd5e1; color: #64748b; border: 1px solid #94a3b8; border-radius: 6px; cursor: not-allowed; opacity: 0.7;" title="{{ !$isFullApproved ? 'PDF belum dapat diunduh karena dokumen belum full approved' : 'Dokumen sedang dalam tahap revisi' }}">
+                    @if((!$isFullApproved || $isUnderRevision) && !$canDownloadUnapprovedPdf)
+                    <button type="button" class="btn btn-sm d-inline-flex align-items-center" disabled style="background-color: #cbd5e1; color: #64748b; border: 1px solid #94a3b8; border-radius: 6px; cursor: not-allowed; opacity: 0.7;" title="{{ !$isFullApproved ? 'PDF belum dapat diunduh reviewer karena dokumen belum full approved' : 'Dokumen sedang dalam tahap revisi' }}">
                         <i class="fa fa-file-pdf-o mr-1 me-1"></i> Export PDF
                     </button>
                     @else
@@ -613,7 +637,7 @@
                                             </div>
                                         </td>
                                         <td>
-                                            <select name="details[{{ $detail->id }}][process_flow]" class="form-select form-select-sm text-center fw-bold" style="min-width: 125px; height: 100%;">
+                                            <select name="details[{{ $detail->id }}][process_flow]" class="form-select form-select-sm text-center fw-bold" style="min-width: 125px; height: 100%;" disabled>
                                                 <option value="○ Operasi" {{ (str_contains($detail->process_flow, 'Operasi') || str_contains($detail->process_flow, '○') || empty($detail->process_flow)) && !str_contains($detail->process_flow, 'Garis') && !str_contains($detail->process_flow, '│') && !str_contains($detail->process_flow, 'putus') && !str_contains($detail->process_flow, 'dash') ? 'selected' : '' }}>○ Operasi</option>
                                                 <option value="◇ Inspeksi" {{ (str_contains($detail->process_flow, 'Inspeksi') || str_contains($detail->process_flow, '◇')) ? 'selected' : '' }}>◇ Inspeksi</option>
                                                 <option value="▽ Penyimpanan" {{ (str_contains($detail->process_flow, 'Penyimpanan') || str_contains($detail->process_flow, '▽')) ? 'selected' : '' }}>▽ Penyimpanan</option>
@@ -621,25 +645,25 @@
                                                 <option value="│ Garis Alur (Lanjutan)" {{ str_contains($detail->process_flow, 'Garis') || str_contains($detail->process_flow, '│') || str_contains($detail->process_flow, 'Lanjutan') || str_contains($detail->process_flow, 'putus') || str_contains($detail->process_flow, 'dash') ? 'selected' : '' }}>│ Garis Alur (Lanjutan)</option>
                                             </select>
                                         </td>
-                                        <td><textarea name="details[{{ $detail->id }}][process_name]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 140px;">{{ $detail->process_name }}</textarea></td>
-                                        <td><textarea name="details[{{ $detail->id }}][rank]" class="form-control form-control-sm cell-textarea text-center fw-bold" rows="2" style="min-width: 50px; max-width: 65px;">{{ $detail->rank }}</textarea></td>
-                                        <td><textarea name="details[{{ $detail->id }}][best_condition]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 130px;">{{ $detail->best_condition }}</textarea></td>
-                                        <td><textarea name="details[{{ $detail->id }}][source]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 110px;">{{ $detail->source }}</textarea></td>
-                                        <td><textarea name="details[{{ $detail->id }}][failure_mode]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 130px;">{{ $detail->failure_mode }}</textarea></td>
-                                        <td><textarea name="details[{{ $detail->id }}][facility]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 110px;">{{ $detail->facility }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][process_name]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 140px;" readonly tabindex="-1">{{ $detail->process_name }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][rank]" class="form-control form-control-sm cell-textarea text-center fw-bold" rows="2" style="min-width: 50px; max-width: 65px;" readonly tabindex="-1">{{ $detail->rank }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][best_condition]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 130px;" readonly tabindex="-1">{{ $detail->best_condition }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][source]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 110px;" readonly tabindex="-1">{{ $detail->source }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][failure_mode]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 130px;" readonly tabindex="-1">{{ $detail->failure_mode }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][facility]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 110px;" readonly tabindex="-1">{{ $detail->facility }}</textarea></td>
                                         
-                                        <td><textarea name="details[{{ $detail->id }}][equipment]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 110px;">{{ $detail->equipment }}</textarea></td>
-                                        <td><textarea name="details[{{ $detail->id }}][parameter_check]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 130px;">{{ $detail->parameter_check }}</textarea></td>
-                                        <td><textarea name="details[{{ $detail->id }}][standard]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 130px;">{{ $detail->standard }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][equipment]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 110px;" readonly tabindex="-1">{{ $detail->equipment }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][parameter_check]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 130px;" readonly tabindex="-1">{{ $detail->parameter_check }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][standard]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 130px;" readonly tabindex="-1">{{ $detail->standard }}</textarea></td>
                                         
-                                        <td><textarea name="details[{{ $detail->id }}][tools]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 110px;">{{ $detail->tools }}</textarea></td>
-                                        <td><textarea name="details[{{ $detail->id }}][method]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 100px;">{{ $detail->method }}</textarea></td>
-                                        <td><textarea name="details[{{ $detail->id }}][pic]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 80px;">{{ $detail->pic }}</textarea></td>
-                                        <td><textarea name="details[{{ $detail->id }}][frequency]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 90px;">{{ $detail->frequency }}</textarea></td>
-                                        <td><textarea name="details[{{ $detail->id }}][document]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 100px;">{{ $detail->document }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][tools]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 110px;" readonly tabindex="-1">{{ $detail->tools }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][method]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 100px;" readonly tabindex="-1">{{ $detail->method }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][pic]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 80px;" readonly tabindex="-1">{{ $detail->pic }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][frequency]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 90px;" readonly tabindex="-1">{{ $detail->frequency }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][document]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 100px;" readonly tabindex="-1">{{ $detail->document }}</textarea></td>
                                         
-                                        <td><textarea name="details[{{ $detail->id }}][recording_process]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 110px;">{{ $detail->recording_process }}</textarea></td>
-                                        <td><textarea name="details[{{ $detail->id }}][improvement_process]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 120px;">{{ $detail->improvement_process }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][recording_process]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 110px;" readonly tabindex="-1">{{ $detail->recording_process }}</textarea></td>
+                                        <td><textarea name="details[{{ $detail->id }}][improvement_process]" class="form-control form-control-sm cell-textarea" rows="2" style="min-width: 120px;" readonly tabindex="-1">{{ $detail->improvement_process }}</textarea></td>
                                     @else
                                         <!-- No -->
                                         <td class="text-center align-middle" style="{{ $pInfo['is_first'] ? 'border-top: 2px solid #64748b !important;' : 'border-top: 1px solid #cbd5e1 !important;' }}; width: 50px; min-width: 50px;">
@@ -819,12 +843,6 @@
                                style="background-color: #475569; border-color: #475569; color: #ffffff; padding: 7px 20px; font-size: 13px; min-width: 76px; height: 35px; border-radius: 6px; box-sizing: border-box; text-decoration: none;">
                                 Back
                             </a>
-                            <button type="button" 
-                                    onclick="submitQcpcShowTable();" 
-                                    class="btn btn-primary fw-semibold shadow-sm d-inline-flex align-items-center justify-content-center" 
-                                    style="background-color: #0284c7; border-color: #0284c7; color: #ffffff; padding: 7px 20px; font-size: 13px; min-width: 76px; height: 35px; border-radius: 6px; box-sizing: border-box;">
-                                Save
-                            </button>
                         </div>
                         <div class="d-flex align-items-center" style="gap: 8px;">
                             <button type="button" class="btn btn-sm text-white fw-semibold" style="background-color: #0d9488; border-color: #0d9488;" onclick="addDynamicQcpcRow()">
@@ -845,6 +863,22 @@
                     </div>
                 @endif
         </div>
+        @if($canEditRow)
+            <div class="card-footer bg-white border-top py-3 d-flex justify-content-between align-items-center flex-wrap" id="qcpcTableActionFooter" style="gap: 10px;">
+                <div class="small text-muted">
+                    <i class="fa fa-info-circle me-1 text-primary"></i>
+                    Klik kolom tabel atau tombol <strong>Edit</strong> pada baris untuk mengubah data, lalu klik <strong>Save Data</strong> di pojok kanan bawah tabel.
+                </div>
+                <div class="d-flex align-items-center flex-wrap ms-auto" style="gap: 10px;">
+                    <button type="button" id="btnCancelEditBottom" onclick="cancelQcpcEdit()" class="btn btn-outline-secondary px-4 py-2 fw-semibold d-none">
+                        <i class="bi bi-x-circle me-1"></i> Batal Edit
+                    </button>
+                    <button type="button" id="btnSaveDataBottom" onclick="submitQcpcShowTable();" class="btn btn-success px-4 py-2 fw-semibold shadow-sm d-none">
+                        <i class="bi bi-save me-1"></i> Save Data
+                    </button>
+                </div>
+            </div>
+        @endif
     </div>
 </form>
 
@@ -977,17 +1011,6 @@
                         Back
                     </a>
                 </div>
-
-                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
-                    @if($canEditRow)
-                        <button type="button" id="btnCancelEditBottom" onclick="cancelQcpcEdit()" class="btn btn-outline-secondary px-4 py-2 fw-semibold d-none">
-                            <i class="bi bi-x-circle me-1"></i> Batal Edit
-                        </button>
-                        <button type="button" id="btnSaveDataBottom" onclick="submitQcpcShowTable();" class="btn btn-success px-4 py-2 fw-semibold shadow-sm d-none">
-                            <i class="bi bi-save me-1"></i> Save Data
-                        </button>
-                    @endif
-                </div>
             </div>
 
         </div>
@@ -1045,6 +1068,24 @@
 
 @push('stylesheets')
 <style>
+    /* Per-row Pencil Edit Lock Styling */
+    tr.qcpc-row:not(.is-editing):not(.new-dynamic-qcpc-row) select.form-select,
+    tr.qcpc-row:not(.is-editing):not(.new-dynamic-qcpc-row) textarea.cell-textarea {
+        background-color: #f8fafc !important;
+        cursor: default !important;
+        resize: none !important;
+        pointer-events: none;
+        color: #334155;
+    }
+    tr.qcpc-row.is-editing > td {
+        background-color: #eff6ff !important;
+    }
+    tr.qcpc-row.is-editing select.form-select,
+    tr.qcpc-row.is-editing textarea.cell-textarea {
+        background-color: #ffffff !important;
+        border-color: #93c5fd !important;
+    }
+
     /* Horizontal Stepper Progress Bar (Compact & Left-Aligned) */
     .cr-stepper-wrapper {
         width: 100%;
@@ -1183,12 +1224,14 @@
     white-space: nowrap;
 }
 
-.qcpc-row {
-    transition: background-color 0.2s ease;
-}
-
 .qcpc-row:hover {
     background-color: #f8fafc;
+}
+
+.qcpc-table textarea.cell-textarea {
+    resize: none !important;
+    line-height: 1.35;
+    overflow-y: auto;
 }
 
 .new-dynamic-qcpc-row {
@@ -1203,6 +1246,8 @@
 .table-responsive {
     max-height: 70vh;
     overflow: auto;
+    contain: layout style;
+    will-change: scroll-position;
 }
 </style>
 @endpush
@@ -1218,56 +1263,165 @@ function showQcpcSaveButtons() {
     if (btnCancel) btnCancel.classList.remove('d-none');
 }
 
+function hideQcpcSaveButtonsIfIdle() {
+    const tbody = document.getElementById('qcpcBody');
+    const replaceInput = document.getElementById('replace_all_details');
+    const hasReplace = replaceInput && replaceInput.value === '1';
+    const hasPending = tbody && tbody.querySelector('tr.is-editing, tr.is-dirty, tr.new-dynamic-qcpc-row');
+    if (!hasReplace && !hasPending) {
+        const btnSave = document.getElementById('btnSaveDataBottom');
+        const btnCancel = document.getElementById('btnCancelEditBottom');
+        if (btnSave) btnSave.classList.add('d-none');
+        if (btnCancel) btnCancel.classList.add('d-none');
+    }
+}
+
+function setQcpcRowLockState(tr, unlocked) {
+    if (!tr) return;
+    const isNewRow = tr.classList.contains('new-dynamic-qcpc-row');
+    const editBtn = tr.querySelector('.btn-edit-cell');
+
+    if (unlocked) {
+        tr.classList.add('is-editing');
+        tr.querySelectorAll('select[name^="details["]').forEach(sel => {
+            sel.disabled = false;
+        });
+        tr.querySelectorAll('textarea[name^="details["]').forEach(ta => {
+            ta.removeAttribute('readonly');
+            ta.removeAttribute('tabindex');
+        });
+        if (editBtn) {
+            editBtn.classList.remove('btn-outline-primary');
+            editBtn.classList.add('btn-primary');
+            editBtn.setAttribute('title', 'Kunci baris');
+        }
+    } else {
+        tr.classList.remove('is-editing');
+        if (!isNewRow) {
+            tr.querySelectorAll('select[name^="details["]').forEach(sel => {
+                sel.disabled = true;
+            });
+            tr.querySelectorAll('textarea[name^="details["]').forEach(ta => {
+                ta.setAttribute('readonly', 'readonly');
+                ta.setAttribute('tabindex', '-1');
+            });
+        }
+        if (editBtn) {
+            editBtn.classList.remove('btn-primary');
+            editBtn.classList.add('btn-outline-primary');
+            editBtn.setAttribute('title', 'Edit baris');
+        }
+    }
+}
+
 function cancelQcpcEdit() {
-    window.location.reload();
+    window.handleCancelTableEdit({
+        replaceAllInputId: 'replace_all_details',
+        tbodyId: 'qcpcBody',
+        existingRowSelector: 'tr.qcpc-row.is-editing, tr.qcpc-row.is-dirty',
+        newRowSelector: 'tr.new-dynamic-qcpc-row',
+        btnCancelId: 'btnCancelEditBottom',
+        btnSaveId: 'btnSaveDataBottom',
+        afterRevert: () => {
+            document.querySelectorAll('#qcpcBody tr.qcpc-row:not(.new-dynamic-qcpc-row)').forEach(tr => {
+                tr.classList.remove('is-dirty');
+                setQcpcRowLockState(tr, false);
+            });
+            if (typeof reindexQcpcShowRows === 'function') reindexQcpcShowRows();
+            if (typeof updateBatchDeleteBtnQcpcShow === 'function') updateBatchDeleteBtnQcpcShow();
+        }
+    });
 }
 
 function packQcpcShowDetailsJson(form) {
-    const formData = new FormData(form);
     let payload = {
         details: {},
         new_details: {}
     };
-    let hasDetails = false;
 
-    for (let [key, value] of formData.entries()) {
-        let m = key.match(/^(details|new_details)\[([^\]]+)\]\[([^\]]+)\]$/);
-        if (m) {
-            let group = m[1];
-            let id = m[2];
-            let field = m[3];
-            if (!payload[group][id]) payload[group][id] = {};
-            payload[group][id][field] = value;
-            hasDetails = true;
-        }
+    const parseAndSet = (group, input) => {
+        const m = input.name.match(/^(details|new_details)\[([^\]]+)\]\[([^\]]+)\]$/);
+        if (!m) return;
+        const id = m[2];
+        const field = m[3];
+        if (!payload[group][id]) payload[group][id] = {};
+        payload[group][id][field] = input.value;
+    };
+
+    form.querySelectorAll('#qcpcBody tr.is-dirty [name^="details["]').forEach(input => {
+        parseAndSet('details', input);
+    });
+    form.querySelectorAll('#qcpcBody [name^="new_details["]').forEach(input => {
+        parseAndSet('new_details', input);
+    });
+
+    let hiddenInput = form.querySelector('input[name="details_json_payload"]');
+    if (!hiddenInput) {
+        hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'details_json_payload';
+        form.appendChild(hiddenInput);
     }
+    hiddenInput.value = JSON.stringify(payload);
 
-    if (hasDetails) {
-        let hiddenInput = form.querySelector('input[name="details_json_payload"]');
-        if (!hiddenInput) {
-            hiddenInput = document.createElement('input');
-            hiddenInput.type = 'hidden';
-            hiddenInput.name = 'details_json_payload';
-            form.appendChild(hiddenInput);
-        }
-        hiddenInput.value = JSON.stringify(payload);
-
-        // Disable original inputs to bypass max_input_vars
-        const inputsToDisable = form.querySelectorAll('input[name^="details["], textarea[name^="details["], select[name^="details["], input[name^="new_details["], textarea[name^="new_details["], select[name^="new_details["]');
-        inputsToDisable.forEach(input => input.disabled = true);
-    }
+    // Disable original inputs to bypass max_input_vars
+    const inputsToDisable = form.querySelectorAll('input[name^="details["], textarea[name^="details["], select[name^="details["], input[name^="new_details["], textarea[name^="new_details["], select[name^="new_details["]');
+    inputsToDisable.forEach(input => input.disabled = true);
 }
 
 function submitQcpcShowTable() {
     const form = document.getElementById('qcpcForm');
     if (!form) return;
-    const btnBottom = document.getElementById('btnSaveDataBottom');
-    if (btnBottom) {
-        btnBottom.disabled = true;
-        btnBottom.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving...';
+
+    const dirtyRowsCount = document.querySelectorAll('#qcpcBody tr.qcpc-row.is-dirty').length;
+    const editingRowsCount = document.querySelectorAll('#qcpcBody tr.qcpc-row.is-editing').length;
+    const newRowsCount = document.querySelectorAll('#qcpcBody tr.new-dynamic-qcpc-row').length;
+    const replaceInput = document.getElementById('replace_all_details');
+    const isReplaceAll = replaceInput && replaceInput.value === '1';
+
+    if (!isReplaceAll && dirtyRowsCount === 0 && editingRowsCount === 0 && newRowsCount === 0) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'info',
+                title: 'Belum Ada Perubahan',
+                text: 'Tidak ada perubahan atau data baru untuk disimpan.',
+                confirmButtonColor: '#1ab394'
+            });
+        } else {
+            alert('Tidak ada perubahan atau data baru untuk disimpan.');
+        }
+        return;
     }
-    packQcpcShowDetailsJson(form);
-    form.submit();
+
+    const confirmText = isReplaceAll
+        ? 'Apakah Anda yakin ingin menyimpan dan mengganti seluruh data QCPC dengan hasil import?'
+        : (newRowsCount > 0
+            ? `Apakah Anda yakin ingin menyimpan ${newRowsCount} baris baru dan perubahan tabel QCPC?`
+            : 'Apakah Anda yakin ingin menyimpan perubahan data pada tabel QCPC?');
+
+    const executeSubmit = () => {
+        const btnBottom = document.getElementById('btnSaveDataBottom');
+        if (btnBottom) {
+            btnBottom.disabled = true;
+            btnBottom.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving...';
+        }
+        packQcpcShowDetailsJson(form);
+        form.submit();
+    };
+
+    if (typeof window.confirmDialog === 'function') {
+        window.confirmDialog({
+            title: 'Konfirmasi Simpan Data',
+            text: confirmText,
+            icon: 'question',
+            confirmButtonText: '<i class="fa fa-save"></i> Ya, Simpan',
+            cancelButtonText: '<i class="fa fa-times"></i> Batal',
+            confirmButtonColor: '#1ab394',
+            onConfirm: executeSubmit
+        });
+    } else if (confirm(confirmText)) {
+        executeSubmit();
+    }
 }
 
 const showQcpcFormEl = document.getElementById('qcpcForm');
@@ -1607,19 +1761,37 @@ function removeDynamicQcpcRow(btn) {
 }
 
 function focusRowInput(btn) {
-    if (btn) {
-        const tr = btn.closest('tr');
-        if (tr) {
-            const firstInput = tr.querySelector('input:not([type=hidden]):not([type=checkbox]), textarea, select');
-            if (firstInput) {
-                firstInput.focus();
-                if (firstInput.select) firstInput.select();
-                tr.classList.add('table-warning');
-                setTimeout(() => tr.classList.remove('table-warning'), 1200);
-            }
-        }
+    if (!btn) {
+        showQcpcSaveButtons();
+        return;
     }
-    showQcpcSaveButtons();
+
+    const tr = btn.closest('tr');
+    if (!tr) return;
+
+    if (tr.classList.contains('new-dynamic-qcpc-row')) {
+        const firstInput = tr.querySelector('input:not([type=hidden]):not([type=checkbox]), textarea, select');
+        if (firstInput) {
+            firstInput.focus();
+            if (firstInput.select) firstInput.select();
+        }
+        showQcpcSaveButtons();
+        return;
+    }
+
+    const willUnlock = !tr.classList.contains('is-editing');
+    setQcpcRowLockState(tr, willUnlock);
+
+    if (willUnlock) {
+        showQcpcSaveButtons();
+        const firstInput = tr.querySelector('textarea:not([readonly]), select:not([disabled]), input:not([type=hidden]):not([type=checkbox])');
+        if (firstInput) {
+            firstInput.focus();
+            if (firstInput.select) firstInput.select();
+        }
+    } else {
+        hideQcpcSaveButtonsIfIdle();
+    }
 }
 
 document.addEventListener('input', function(e) {
@@ -1742,55 +1914,14 @@ function openRejectModal(id) {
     }
 }
 
-// Form submit handler for QCPC Revision Modal (Double-Click Prevention & Loading Indicator)
-const formAddQcpcRev = document.getElementById('formAddQcpcRev');
-if (formAddQcpcRev) {
-    formAddQcpcRev.addEventListener('submit', function(e) {
-        const select = document.getElementById('selectQcpcRevision');
-        if (select) {
-            const opt = select.options[select.selectedIndex];
-            if (opt && opt.disabled) {
-                e.preventDefault();
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Nomor Revisi Tidak Valid',
-                        text: 'Nomor revisi ' + opt.value + ' sudah terdaftar atau tidak dapat dipilih. Silakan pilih nomor revisi baru.',
-                        confirmButtonColor: '#0d6efd'
-                    });
-                } else {
-                    alert('Nomor revisi ' + opt.value + ' tidak dapat dipilih. Silakan pilih nomor revisi baru.');
-                }
-                return false;
-            }
-        }
-
-        const catSelect = document.getElementById('selectQcpcCategory');
-        if (catSelect) {
-            const catOpt = catSelect.options[catSelect.selectedIndex];
-            if (catOpt && catOpt.disabled) {
-                e.preventDefault();
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Kategori Revisi Tidak Valid',
-                        text: 'Kategori "New (Rilis Baru / Awal)" hanya untuk rilis perdana dokumen. Silakan pilih kategori ECR (Internal) atau ECI (Customer).',
-                        confirmButtonColor: '#0d6efd'
-                    });
-                } else {
-                    alert('Kategori "New (Rilis Baru / Awal)" hanya untuk rilis perdana dokumen.');
-                }
-                return false;
-            }
-        }
-
-        const btn = document.getElementById('btnSubmitQcpcRev');
-        if (btn) {
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span><i class="fa fa-spinner fa-spin me-1"></i> Menyimpan Revisi...';
-            setTimeout(() => {
-                btn.disabled = true;
-            }, 10);
-        }
+// Form submit handler for QCPC Revision Modal (Validation + SweetAlert Confirm + Loading Indicator)
+if (typeof window.bindRevisionSaveConfirm === 'function') {
+    window.bindRevisionSaveConfirm({
+        formId: 'formAddQcpcRev',
+        revSelectId: 'selectQcpcRevision',
+        catSelectId: 'selectQcpcCategory',
+        submitBtnId: 'btnSubmitQcpcRev',
+        invalidCatMessage: 'Kategori "New (Rilis Baru / Awal)" hanya untuk rilis perdana dokumen. Silakan pilih kategori ECR (Internal) atau ECI (Customer).'
     });
 }
 
@@ -2062,12 +2193,25 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     const tbody = document.getElementById('qcpcBody');
+    let inheritanceRafId = null;
     if (tbody) {
-        tbody.addEventListener('input', function(e) {
-            if (e.target.matches('textarea[name*="process_name"]') || e.target.matches('textarea[name*="rank"]')) {
-                updateSmartInheritancePlaceholdersShow();
+        const markDirty = function(e) {
+            const tr = e.target.closest('tr.qcpc-row');
+            if (tr && !e.target.classList.contains('qcpc-show-row-cb')) {
+                if (tr.classList.contains('is-editing') || tr.classList.contains('new-dynamic-qcpc-row')) {
+                    tr.classList.add('is-dirty');
+                }
             }
-        });
+            if (e.target.matches('textarea[name*="process_name"]') || e.target.matches('textarea[name*="rank"]')) {
+                if (inheritanceRafId) cancelAnimationFrame(inheritanceRafId);
+                inheritanceRafId = requestAnimationFrame(() => {
+                    updateSmartInheritancePlaceholdersShow();
+                    inheritanceRafId = null;
+                });
+            }
+        };
+        tbody.addEventListener('input', markDirty);
+        tbody.addEventListener('change', markDirty);
     }
 });
 </script>

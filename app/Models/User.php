@@ -182,6 +182,44 @@ class User extends Authenticatable
     }
 
     /**
+     * Cek apakah user memiliki peran Checker atau Approval (lintas modul).
+     */
+    public function isCheckerOrApprover(): bool
+    {
+        if ($this->hasAnyRole([
+            'Supervisor',
+            'Department Head',
+            'APQP Approver',
+            'Dept Head Approver',
+            'User Approver',
+        ])) {
+            return true;
+        }
+
+        return (bool) preg_match('/^(penyetuju_|approver_)/i', (string) ($this->username ?? ''));
+    }
+
+    /**
+     * Cek apakah user berhak mengunduh PDF sebelum dokumen full approved / saat revisi berjalan.
+     * Pembuat Technical Document, Checker/Approval, dan Admin diizinkan; hanya Reviewer lini produksi yang diblokir.
+     */
+    public function canDownloadUnapprovedPdf(bool $isModuleCreatorOrAdmin = false, bool $isApproverOfDoc = false): bool
+    {
+        if ($isModuleCreatorOrAdmin || $isApproverOfDoc) {
+            return true;
+        }
+
+        if (
+            $this->hasAnyRole(['admin', 'Admin', 'request_dfmea', 'request_pfmea', 'request_qcpc'])
+            || in_array($this->username, ['ajisatu', 'admin'], true)
+        ) {
+            return true;
+        }
+
+        return $this->isCheckerOrApprover();
+    }
+
+    /**
      * Check if user has any PIC role
      */
     public function isPic()

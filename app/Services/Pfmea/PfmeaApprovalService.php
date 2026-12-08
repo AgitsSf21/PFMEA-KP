@@ -16,6 +16,7 @@ use App\Models\PfmeaApprovalMaster;
 use App\Models\PfmeaHeader;
 use App\Models\User;
 use App\Traits\ExceptionHandlerTrait;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 class PfmeaApprovalService
@@ -31,9 +32,14 @@ class PfmeaApprovalService
     public function initApprovals(PfmeaHeader $pfmea): void
     {
         $this->executeInTransaction(function () use ($pfmea): void {
-            PfmeaApproval::where('pfmea_header_id', $pfmea->id)->delete();
+            DB::table('pfmea_approvals')->where('pfmea_header_id', $pfmea->id)->delete();
 
-            $masters = PfmeaApprovalMaster::active()->get();
+            $masters = DB::table('pfmea_approval_masters')
+                ->where('is_active', true)
+                ->orderBy('step')
+                ->orderBy('id')
+                ->select(['id', 'step', 'is_parallel', 'user_id'])
+                ->get();
             $batch = [];
             $now = now();
             foreach ($masters as $master) {
@@ -51,7 +57,7 @@ class PfmeaApprovalService
                 ];
             }
             if (!empty($batch)) {
-                PfmeaApproval::insert($batch);
+                DB::table('pfmea_approvals')->insert($batch);
             }
 
             $pfmea->update(['approval_status' => ApprovalStatus::PENDING]);
@@ -70,14 +76,22 @@ class PfmeaApprovalService
      */
     public function notifyApprovers(PfmeaHeader $pfmea, int $step): void
     {
-        $approvals = $pfmea->pfmeaApprovals()->with('user')->where('step', $step)->get();
+        $sendMails = function () use ($pfmea, $step): void {
+            $approvals = $pfmea->pfmeaApprovals()->with('user')->where('step', $step)->get();
 
-        foreach ($approvals as $approval) {
-            if ($approval->user && $approval->user->email) {
-                $this->executeSafely(function () use ($pfmea, $approval): void {
-                    Mail::to($approval->user->email)->send(new PfmeaApprovalNotification($pfmea, $approval));
-                }, "PFMEA Email Approval Step {$step}");
+            foreach ($approvals as $approval) {
+                if ($approval->user && $approval->user->email) {
+                    $this->executeSafely(function () use ($pfmea, $approval): void {
+                        Mail::to($approval->user->email)->send(new PfmeaApprovalNotification($pfmea, $approval));
+                    }, "PFMEA Email Approval Step {$step}");
+                }
             }
+        };
+
+        if (app()->environment('testing') || app()->runningInConsole()) {
+            $sendMails();
+        } else {
+            dispatch($sendMails)->afterResponse();
         }
     }
 
@@ -181,7 +195,7 @@ class PfmeaApprovalService
 
         return [
             'success' => true,
-            'message' => "✅ {$label}: Berhasil disetujui!",
+            'message' => "{$label}: Berhasil disetujui.",
         ];
     }
 
@@ -233,7 +247,7 @@ class PfmeaApprovalService
 
         return [
             'success' => true,
-            'message' => "❌ {$label}: Ditolak. Alasan: {$dto->notes}",
+            'message' => "{$label}: Ditolak. Alasan: {$dto->notes}",
         ];
     }
 

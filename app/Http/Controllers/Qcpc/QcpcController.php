@@ -118,17 +118,8 @@ class QcpcController extends Controller
         }
 
         $defaultDocNumber = $this->service->generateDocNumber(date('Y-m-d'));
-        $masterCustomers = MasterCustomer::active()->orderBy('name')->get();
-        $masterParts = MasterPart::active()->with('customer')->orderBy('part_name')->orderBy('part_number')->get();
-        $masterPartsList = $masterParts->map(function ($p) {
-            return [
-                'id'            => (string) $p->id,
-                'customer_name' => (string) ($p->customer ? $p->customer->name : ''),
-                'model'         => (string) ($p->model ?? ''),
-                'part_name'     => (string) $p->part_name,
-                'part_number'   => (string) $p->part_number,
-            ];
-        })->values();
+        $masterCustomers = \App\Services\MasterDataLookupService::getActiveCustomers();
+        $masterPartsList = \App\Services\MasterDataLookupService::getActivePartsForDropdown();
 
         return view('qcpc.create', compact('defaultDocNumber', 'masterCustomers', 'masterPartsList'));
     }

@@ -253,6 +253,7 @@
                                         $isPortalCreator = (($canCreate ?? false) || ($canExportExcelGeneral ?? false) || $isCreator) && (!$isApproverOfDoc || $isAdmin);
                                         $canEditDoc = (($canEditGeneral ?? false) || $isCreator) && (!$isApproverOfDoc || $isAdmin);
                                         $canExportExcelDoc = (($canExportExcelGeneral ?? false) || $isCreator) && (!$isApproverOfDoc || $isAdmin);
+                                        $canDownloadUnapprovedPdf = !empty($authUser) && $authUser->canDownloadUnapprovedPdf($isPortalCreator, $isApproverOfDoc);
 
                                         $appStatus = $doc->approval_status ?? 'pending';
                                         $statusStyle = match($appStatus) {
@@ -322,7 +323,7 @@
                                                     <i class="fa fa-file-excel-o"></i>
                                                 </a>
                                                 @endif
-                                                @if((!$isFullApproved || $isUnderRevision) && !$isPortalCreator)
+                                                @if((!$isFullApproved || $isUnderRevision) && !$canDownloadUnapprovedPdf)
                                                     <button type="button" class="btn btn-sm" disabled style="background-color: #cbd5e1; color: #64748b; padding: 4px 8px; font-size: 12px; font-weight: 600; border-radius: 4px; cursor: not-allowed; border: 1px solid #94a3b8; opacity: 0.7;" title="{{ !$isFullApproved ? 'PDF belum dapat diunduh reviewer karena dokumen belum full approved' : 'Dokumen sedang dalam tahap revisi' }}">
                                                         <i class="fa fa-file-pdf-o"></i>
                                                     </button>

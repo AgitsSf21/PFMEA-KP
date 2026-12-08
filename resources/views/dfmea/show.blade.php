@@ -142,6 +142,7 @@
         $isCreator = $authUser && ($doc->created_by == $authUser->id);
         $isPortalCreator = (!$isApproverOfDoc || $isAdmin) && ($canManageRevision || \App\Http\Controllers\Dfmea\DfmeaController::canUserExportExcel($authUser, $doc) || $isCreator);
         $isFullApproved = ($doc->approval_status === 'approved') || (bool)($doc->is_completed ?? false);
+        $canDownloadUnapprovedPdf = !empty($authUser) && $authUser->canDownloadUnapprovedPdf($isPortalCreator, $isApproverOfDoc);
     @endphp
 
     <!-- REVISION HISTORY & CHECKLIST SECTION -->
@@ -234,30 +235,45 @@
                                 <td class="text-center">
                                     <div class="d-inline-flex align-items-center flex-wrap justify-content-center" style="gap: 4px;">
                                         {{-- Download Buttons per Revision --}}
-                                        @if($isPortalCreator)
+                                        @if(\App\Http\Controllers\Dfmea\DfmeaController::canUserExportExcel($authUser, $doc))
                                             <a href="{{ route('dfmea.export_excel', [$doc->id, 'history_id' => $revItem->id]) }}" class="btn btn-sm" style="background-color: #10b981; color: #ffffff; padding: 3px 7px; font-size: 11px; font-weight: 600; border-radius: 4px;" title="Download Excel untuk revisi {{ $rLabel }}">
                                                 <i class="fa fa-file-excel-o"></i>
                                             </a>
                                         @endif
 
-                                        @if(($revItem->is_processed && $isFullApproved) || $isPortalCreator)
+                                        @if(($revItem->is_processed && $isFullApproved) || $canDownloadUnapprovedPdf)
                                             <a href="{{ route('dfmea.export_pdf', [$doc->id, 'history_id' => $revItem->id]) }}" class="btn btn-sm" style="background-color: #dc2626; color: #ffffff; padding: 3px 7px; font-size: 11px; font-weight: 600; border-radius: 4px;" title="Download PDF untuk revisi {{ $rLabel }}">
                                                 <i class="fa fa-file-pdf-o"></i>
                                             </a>
                                         @else
-                                            <button type="button" class="btn btn-sm" disabled style="background-color: #cbd5e1; color: #64748b; padding: 3px 7px; font-size: 11px; font-weight: 600; border-radius: 4px; cursor: not-allowed; opacity: 0.7;" title="{{ !$isFullApproved ? 'PDF belum dapat diunduh karena dokumen belum full approved' : 'Revisi ini sedang dalam pengerjaan' }}">
+                                            <button type="button" class="btn btn-sm" disabled style="background-color: #cbd5e1; color: #64748b; padding: 3px 7px; font-size: 11px; font-weight: 600; border-radius: 4px; cursor: not-allowed; opacity: 0.7;" title="{{ !$isFullApproved ? 'PDF belum dapat diunduh reviewer karena dokumen belum full approved' : 'Revisi ini sedang dalam pengerjaan' }}">
                                                 <i class="fa fa-file-pdf-o"></i>
                                             </button>
                                         @endif
 
                                         {{-- Action Buttons --}}
                                         @if($canManageRevision && !$revItem->is_processed)
-                                            <form action="{{ route('dfmea.toggle_revision', $revItem->id) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                <button type="submit" class="btn btn-sm btn-success" style="font-size: 11px; padding: 3px 7px !important; border-radius: 4px;" title="Klik untuk menandai sudah selesai diproses (Ceklis)">
+                                            @if(!empty($revItem->header_snapshot['awaiting_data_save']))
+                                                <button type="button"
+                                                        class="btn btn-sm btn-secondary"
+                                                        style="font-size: 11px; padding: 3px 7px !important; border-radius: 4px; opacity: 0.65; cursor: not-allowed;"
+                                                        onclick="alertPendingRevisionSave('{{ $rLabel }}')"
+                                                        title="Harus edit dan klik Save Data terlebih dahulu sebelum ceklis revisi">
                                                     <i class="fa fa-check"></i>
                                                 </button>
-                                            </form>
+                                            @else
+                                                <form action="{{ route('dfmea.toggle_revision', $revItem->id) }}"
+                                                      method="POST"
+                                                      class="d-inline"
+                                                      data-confirm-title="Konfirmasi Finalisasi Revisi"
+                                                      data-confirm="Tandai revisi {{ $rLabel }} sudah selesai diproses (Processed)? Status revisi akan dikunci setelah dikonfirmasi."
+                                                      data-confirm-ok='<i class="fa fa-check"></i> Ya, Tandai Selesai'>
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-success" style="font-size: 11px; padding: 3px 7px !important; border-radius: 4px;" title="Klik untuk menandai sudah selesai diproses (Ceklis)">
+                                                        <i class="fa fa-check"></i>
+                                                    </button>
+                                                </form>
+                                            @endif
                                         @endif
                                     </div>
                                 </td>
@@ -310,14 +326,20 @@
                                 </td>
                                 <td class="text-center">
                                     <div class="d-inline-flex align-items-center flex-wrap justify-content-center" style="gap: 4px;">
-                                        @if($isPortalCreator)
+                                        @if(\App\Http\Controllers\Dfmea\DfmeaController::canUserExportExcel($authUser, $doc))
                                             <a href="{{ route('dfmea.export_excel', $doc->id) }}" class="btn btn-sm" style="background-color: #10b981; color: #ffffff; padding: 2px 6px; font-size: 10.5px; font-weight: 600; border-radius: 4px;" title="Download Dokumen Excel">
                                                 <i class="fa fa-file-excel-o me-1"></i> Excel
                                             </a>
                                         @endif
-                                        <a href="{{ route('dfmea.export_pdf', $doc->id) }}" class="btn btn-sm" style="background-color: #dc2626; color: #ffffff; padding: 2px 6px; font-size: 10.5px; font-weight: 600; border-radius: 4px;" title="Download Dokumen PDF">
-                                            <i class="fa fa-file-pdf-o me-1"></i> PDF
-                                        </a>
+                                        @if(!$isFullApproved && !$canDownloadUnapprovedPdf)
+                                            <button type="button" class="btn btn-sm" disabled style="background-color: #cbd5e1; color: #64748b; padding: 2px 6px; font-size: 10.5px; font-weight: 600; border-radius: 4px; cursor: not-allowed; opacity: 0.7;" title="PDF belum dapat diunduh reviewer karena dokumen belum full approved">
+                                                <i class="fa fa-file-pdf-o me-1"></i> PDF
+                                            </button>
+                                        @else
+                                            <a href="{{ route('dfmea.export_pdf', $doc->id) }}" class="btn btn-sm" style="background-color: #dc2626; color: #ffffff; padding: 2px 6px; font-size: 10.5px; font-weight: 600; border-radius: 4px;" title="Download Dokumen PDF">
+                                                <i class="fa fa-file-pdf-o me-1"></i> PDF
+                                            </a>
+                                        @endif
                                         @if($canManageRevision)
                                             <button type="button" class="btn btn-sm btn-outline-warning py-1 px-2" style="font-size: 10.5px; padding: 2px 6px !important; font-weight: 600; border-radius: 4px;" data-toggle="modal" data-target="#addDfmeaRevModal" data-bs-toggle="modal" data-bs-target="#addDfmeaRevModal" title="Edit rincian catatan revisi">
                                                 <i class="fa fa-pencil mr-1 me-1"></i> Edit
@@ -393,7 +415,9 @@
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold">PIC / Engineer</label>
-                                    <input type="text" name="engineer" class="form-control" value="{{ $doc->responsible_engineer ?: (auth()->user()->name ?? '') }}">
+                                    @php $dfmeaRevEngineer = $doc->responsible_engineer ?: (auth()->user()->name ?? ''); @endphp
+                                    <input type="hidden" name="engineer" value="{{ $dfmeaRevEngineer }}">
+                                    <input type="text" class="form-control" value="{{ $dfmeaRevEngineer }}" disabled aria-readonly="true" style="background-color: #f1f5f9; color: #475569; opacity: 1; pointer-events: none; user-select: none; caret-color: transparent;">
                                 </div>
                             </div>
                             <div class="col-md-12">
@@ -429,7 +453,7 @@
                 <i class="fa fa-pencil text-success me-2 fs-5" style="margin-right: 10px;"></i>
                 <div>
                     <strong class="text-dark d-block" style="font-size: 13px;">Mode Revisi Aktif ({{ $doc->revision ?: 'Revisi' }})</strong>
-                    <span class="text-muted" style="font-size: 12px;">Tabel terbuka untuk diedit / diimpor. Klik <strong>Save Data</strong> di bawah setelah selesai, lalu klik tombol <strong>Ceklis</strong> pada tabel riwayat revisi jika proses revisi telah final.</span>
+                    <span class="text-muted" style="font-size: 12px;">Tabel terbuka untuk diedit / diimpor. Klik <strong>Save Data</strong> di pojok kanan bawah tabel setelah selesai, lalu klik tombol <strong>Ceklis</strong> pada tabel riwayat revisi jika proses revisi telah final.</span>
                 </div>
             </div>
         </div>
@@ -449,8 +473,8 @@
                         <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
                     </a>
                 @endif
-                @if((!$isFullApproved || $isUnderRevision) && !$isPortalCreator)
-                    <button type="button" class="btn btn-sm d-flex align-items-center" disabled style="background-color: #cbd5e1; color: #64748b; border: 1px solid #94a3b8; border-radius: 6px; cursor: not-allowed; opacity: 0.7;" title="{{ !$isFullApproved ? 'PDF belum dapat diunduh karena dokumen belum full approved' : 'Dokumen sedang dalam tahap revisi' }}">
+                @if((!$isFullApproved || $isUnderRevision) && !$canDownloadUnapprovedPdf)
+                    <button type="button" class="btn btn-sm d-flex align-items-center" disabled style="background-color: #cbd5e1; color: #64748b; border: 1px solid #94a3b8; border-radius: 6px; cursor: not-allowed; opacity: 0.7;" title="{{ !$isFullApproved ? 'PDF belum dapat diunduh reviewer karena dokumen belum full approved' : 'Dokumen sedang dalam tahap revisi' }}">
                         <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
                     </button>
                 @else
@@ -636,6 +660,22 @@
                 </table>
             </div>
         </div>
+        @if($canEditRow)
+            <div class="card-footer bg-white border-top py-3 d-flex justify-content-between align-items-center flex-wrap" id="dfmeaTableActionFooter" style="gap: 10px;">
+                <div class="small text-muted">
+                    <i class="fa fa-info-circle me-1 text-primary"></i>
+                    Klik tombol <strong>Edit</strong> pada baris untuk mengubah data tabel, atau tombol <strong>Add Row</strong> / <strong>Import Excel</strong> untuk menambah data baru.
+                </div>
+                <div class="d-flex align-items-center flex-wrap ms-auto" style="gap: 10px;">
+                    <button type="button" id="btnCancelEditBottom" onclick="cancelTableEdit()" class="btn btn-outline-secondary px-4 py-2 fw-semibold d-none">
+                        <i class="bi bi-x-circle me-1"></i> Batal Edit
+                    </button>
+                    <button type="button" id="btnSaveDataBottom" onclick="submitDfmeaShowTable()" class="btn btn-success px-4 py-2 fw-semibold shadow-sm d-none">
+                        <i class="bi bi-save me-1"></i> Save Data
+                    </button>
+                </div>
+            </div>
+        @endif
     </div>
 </form>
 
@@ -758,17 +798,6 @@
                     <a href="{{ route('dfmea.index') }}" class="btn btn-back-sidebar px-4 py-2 fw-semibold">
                         Back
                     </a>
-                </div>
-
-                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
-                    @if($canEditRow)
-                        <button type="button" id="btnCancelEditBottom" onclick="cancelTableEdit()" class="btn btn-outline-secondary px-4 py-2 fw-semibold d-none">
-                            <i class="bi bi-x-circle me-1"></i> Batal Edit
-                        </button>
-                        <button type="button" id="btnSaveDataBottom" onclick="submitDfmeaShowTable()" class="btn btn-success px-4 py-2 fw-semibold shadow-sm d-none">
-                            <i class="bi bi-save me-1"></i> Save Data
-                        </button>
-                    @endif
                 </div>
             </div>
 
@@ -945,9 +974,19 @@
     white-space: nowrap;
 }
 
+.dfmea-table textarea.cell-input,
+.dfmea-table .new-dynamic-dfmea-row textarea {
+    resize: none !important;
+    min-height: 38px;
+    line-height: 1.35;
+    overflow-y: auto;
+}
+
 .table-responsive {
     max-height: 70vh;
     overflow: auto;
+    contain: layout style;
+    will-change: scroll-position;
 }
 
 /* Horizontal Stepper Progress Bar (Compact & Left-Aligned) */
@@ -1100,56 +1139,131 @@ function showSaveButtons() {
     if (btnCancel) btnCancel.classList.remove('d-none');
 }
 
+function hideSaveButtonsIfIdle() {
+    const tbody = document.getElementById('dfmeaBody');
+    const replaceInput = document.getElementById('replace_all_details');
+    const hasReplace = replaceInput && replaceInput.value === '1';
+    const hasPending = tbody && tbody.querySelector('tr.dfmea-row.is-editing, tr.new-dynamic-dfmea-row');
+    if (!hasReplace && !hasPending) {
+        const btnBottom = document.getElementById('btnSaveDataBottom');
+        const btnCancel = document.getElementById('btnCancelEditBottom');
+        if (btnBottom) btnBottom.classList.add('d-none');
+        if (btnCancel) btnCancel.classList.add('d-none');
+    }
+}
+
 function cancelTableEdit() {
-    window.location.reload();
+    window.handleCancelTableEdit({
+        replaceAllInputId: 'replace_all_details',
+        tbodyId: 'dfmeaBody',
+        existingRowSelector: 'tr.dfmea-row.is-editing',
+        newRowSelector: 'tr.new-dynamic-dfmea-row',
+        btnCancelId: 'btnCancelEditBottom',
+        btnSaveId: 'btnSaveDataBottom',
+        afterRevert: () => {
+            document.querySelectorAll('#dfmeaBody tr.dfmea-row .btn-edit-cell').forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-outline-primary');
+                btn.setAttribute('title', 'Edit baris ini');
+            });
+            if (typeof reindexDfmeaShowRows === 'function') reindexDfmeaShowRows();
+            if (typeof updateBatchDeleteBtnDfmeaShow === 'function') updateBatchDeleteBtnDfmeaShow();
+            const tbody = document.getElementById('dfmeaBody');
+            if (tbody && tbody.querySelectorAll('tr').length === 0) {
+                tbody.innerHTML = `<tr class="no-data-row"><td colspan="{{ $canEditRow ? 21 : 20 }}" class="text-muted py-3">No data rows</td></tr>`;
+            }
+        }
+    });
 }
 
 function packDfmeaShowDetailsJson(form) {
-    const formData = new FormData(form);
     let payload = {
         details: {},
         new_details: {}
     };
-    let hasDetails = false;
 
-    for (let [key, value] of formData.entries()) {
-        let m = key.match(/^(details|new_details)\[([^\]]+)\]\[([^\]]+)\]$/);
-        if (m) {
-            let group = m[1];
-            let id = m[2];
-            let field = m[3];
-            if (!payload[group][id]) payload[group][id] = {};
-            payload[group][id][field] = value;
-            hasDetails = true;
-        }
+    const parseAndSet = (group, input) => {
+        const m = input.name.match(/^(details|new_details)\[([^\]]+)\]\[([^\]]+)\]$/);
+        if (!m) return;
+        const id = m[2];
+        const field = m[3];
+        if (!payload[group][id]) payload[group][id] = {};
+        payload[group][id][field] = input.value;
+    };
+
+    form.querySelectorAll('#dfmeaBody tr.is-editing [name^="details["]').forEach(input => {
+        parseAndSet('details', input);
+    });
+    form.querySelectorAll('#dfmeaBody [name^="new_details["]').forEach(input => {
+        parseAndSet('new_details', input);
+    });
+
+    let hiddenInput = form.querySelector('input[name="details_json_payload"]');
+    if (!hiddenInput) {
+        hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'details_json_payload';
+        form.appendChild(hiddenInput);
     }
+    hiddenInput.value = JSON.stringify(payload);
 
-    if (hasDetails) {
-        let hiddenInput = form.querySelector('input[name="details_json_payload"]');
-        if (!hiddenInput) {
-            hiddenInput = document.createElement('input');
-            hiddenInput.type = 'hidden';
-            hiddenInput.name = 'details_json_payload';
-            form.appendChild(hiddenInput);
-        }
-        hiddenInput.value = JSON.stringify(payload);
-
-        // Disable original inputs to bypass max_input_vars
-        const inputsToDisable = form.querySelectorAll('input[name^="details["], textarea[name^="details["], select[name^="details["], input[name^="new_details["], textarea[name^="new_details["], select[name^="new_details["]');
-        inputsToDisable.forEach(input => input.disabled = true);
-    }
+    // Disable original inputs to bypass max_input_vars
+    const inputsToDisable = form.querySelectorAll('input[name^="details["], textarea[name^="details["], select[name^="details["], input[name^="new_details["], textarea[name^="new_details["], select[name^="new_details["]');
+    inputsToDisable.forEach(input => input.disabled = true);
 }
 
 function submitDfmeaShowTable() {
     const form = document.getElementById('dfmeaForm');
     if (!form) return;
-    const btn = document.getElementById('btnSaveDataBottom');
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving...';
+
+    const editingRowsCount = document.querySelectorAll('#dfmeaBody tr.dfmea-row.is-editing').length;
+    const newRowsCount = document.querySelectorAll('#dfmeaBody tr.new-dynamic-dfmea-row').length;
+    const replaceInput = document.getElementById('replace_all_details');
+    const isReplaceAll = replaceInput && replaceInput.value === '1';
+
+    if (!isReplaceAll && editingRowsCount === 0 && newRowsCount === 0) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'info',
+                title: 'Belum Ada Perubahan',
+                text: 'Tidak ada perubahan atau data baru untuk disimpan.',
+                confirmButtonColor: '#1ab394'
+            });
+        } else {
+            alert('Tidak ada perubahan atau data baru untuk disimpan.');
+        }
+        return;
     }
-    packDfmeaShowDetailsJson(form);
-    form.submit();
+
+    const confirmText = isReplaceAll
+        ? 'Apakah Anda yakin ingin menyimpan dan mengganti seluruh data DFMEA dengan hasil import?'
+        : (newRowsCount > 0
+            ? `Apakah Anda yakin ingin menyimpan ${newRowsCount} baris baru dan perubahan tabel DFMEA?`
+            : 'Apakah Anda yakin ingin menyimpan perubahan data pada tabel DFMEA?');
+
+    const executeSubmit = () => {
+        const btn = document.getElementById('btnSaveDataBottom');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving...';
+        }
+        packDfmeaShowDetailsJson(form);
+        form.submit();
+    };
+
+    if (typeof window.confirmDialog === 'function') {
+        window.confirmDialog({
+            title: 'Konfirmasi Simpan Data',
+            text: confirmText,
+            icon: 'question',
+            confirmButtonText: '<i class="fa fa-save"></i> Ya, Simpan',
+            cancelButtonText: '<i class="fa fa-times"></i> Batal',
+            confirmButtonColor: '#1ab394',
+            onConfirm: executeSubmit
+        });
+    } else if (confirm(confirmText)) {
+        executeSubmit();
+    }
 }
 
 const showDfmeaFormEl = document.getElementById('dfmeaForm');
@@ -1163,10 +1277,32 @@ function focusRowInput(btnOrRow) {
     const row = btnOrRow.matches('tr') ? btnOrRow : btnOrRow.closest('tr');
     if (!row) return;
 
+    const editBtn = row.querySelector('.btn-edit-cell');
+    const isCurrentlyEditing = row.classList.contains('is-editing');
+
+    if (isCurrentlyEditing) {
+        row.classList.remove('is-editing');
+        row.querySelectorAll('.cell-text').forEach(el => el.classList.remove('d-none'));
+        row.querySelectorAll('.cell-input').forEach(el => el.classList.add('d-none'));
+        if (editBtn) {
+            editBtn.classList.remove('btn-primary');
+            editBtn.classList.add('btn-outline-primary');
+            editBtn.setAttribute('title', 'Edit baris ini');
+        }
+        hideSaveButtonsIfIdle();
+        return;
+    }
+
+    row.classList.add('is-editing');
     row.querySelectorAll('.cell-text').forEach(el => el.classList.add('d-none'));
     row.querySelectorAll('.cell-input').forEach(el => {
         el.classList.remove('d-none');
     });
+    if (editBtn) {
+        editBtn.classList.remove('btn-outline-primary');
+        editBtn.classList.add('btn-primary');
+        editBtn.setAttribute('title', 'Kunci baris');
+    }
 
     showSaveButtons();
 
@@ -1176,6 +1312,18 @@ function focusRowInput(btnOrRow) {
         firstInput.select();
     }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const dfmeaTbody = document.getElementById('dfmeaBody');
+    if (dfmeaTbody) {
+        dfmeaTbody.addEventListener('input', function(e) {
+            const tr = e.target.closest('tr.dfmea-row');
+            if (tr && !e.target.classList.contains('dfmea-show-row-cb')) {
+                tr.classList.add('is-editing');
+            }
+        });
+    }
+});
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -1762,7 +1910,7 @@ function submitDfmeaExcelImport(e) {
     });
 }
 
-// Form submit handler for DFMEA Revision Modal (Double-Click Prevention & Loading Indicator)
+// Form submit handler for DFMEA Revision Modal (Validation + SweetAlert Confirm + Loading Indicator)
 const formAddDfmeaRev = document.getElementById('formAddDfmeaRev');
 if (formAddDfmeaRev) {
     const addModalDfEl = document.getElementById('addDfmeaRevModal');
@@ -1789,39 +1937,14 @@ if (formAddDfmeaRev) {
         });
     }
 
-    formAddDfmeaRev.addEventListener('submit', function(e) {
-        const select = document.getElementById('selectDfmeaRevision');
-        if (select) {
-            const opt = select.options[select.selectedIndex];
-            if (!opt || opt.disabled || !opt.value) {
-                e.preventDefault();
-                alert('Nomor revisi yang dipilih tidak valid atau sudah terdaftar. Silakan pilih nomor revisi lain.');
-                return false;
-            }
-        }
-
-        const catSelect = document.getElementById('selectDfmeaCategory');
-        if (catSelect) {
-            const catOpt = catSelect.options[catSelect.selectedIndex];
-            if (!catOpt || catOpt.disabled || !catOpt.value) {
-                e.preventDefault();
-                alert('Kategori revisi yang dipilih tidak valid. Silakan pilih kategori lain.');
-                return false;
-            }
-        }
-
-        if (!formAddDfmeaRev.checkValidity()) {
-            return;
-        }
-
-        const btn = document.getElementById('btnSubmitDfmeaRev');
-        if (btn && !btn.disabled) {
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span><i class="fa fa-spinner fa-spin me-1"></i> Menyimpan Revisi...';
-            setTimeout(() => {
-                btn.disabled = true;
-            }, 100);
-        }
-    });
+    if (typeof window.bindRevisionSaveConfirm === 'function') {
+        window.bindRevisionSaveConfirm({
+            formId: 'formAddDfmeaRev',
+            revSelectId: 'selectDfmeaRevision',
+            catSelectId: 'selectDfmeaCategory',
+            submitBtnId: 'btnSubmitDfmeaRev'
+        });
+    }
 }
 </script>
 @endpush

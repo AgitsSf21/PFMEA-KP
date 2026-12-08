@@ -14,6 +14,7 @@ use App\Models\QcpcRevisionHistory;
 use App\Models\User;
 use App\Services\DocumentChangeNotificationService;
 use App\Traits\ExceptionHandlerTrait;
+use Illuminate\Database\Eloquent\Model;
 
 class DocumentRevisionService
 {
@@ -138,6 +139,11 @@ class DocumentRevisionService
                 'revision_description' => $dto->description ?: $header->revision_description,
             ]);
 
+            $headerSnapshot = \App\Services\Dfmea\DfmeaService::buildHeaderSnapshot($header);
+            if (!$isProcessed) {
+                $headerSnapshot['awaiting_data_save'] = true;
+            }
+
             DfmeaRevisionHistory::create([
                 'dfmea_header_id'   => $header->id,
                 'revision'          => $normRevision,
@@ -146,7 +152,7 @@ class DocumentRevisionService
                 'description'       => $dto->description,
                 'engineer'          => $engineer,
                 'is_processed'      => $isProcessed,
-                'header_snapshot'   => \App\Services\Dfmea\DfmeaService::buildHeaderSnapshot($header),
+                'header_snapshot'   => $headerSnapshot,
                 'details_snapshot'  => \App\Services\Dfmea\DfmeaService::buildDetailsSnapshot($header),
             ]);
 
@@ -198,6 +204,11 @@ class DocumentRevisionService
             $snap['revision_description'] = $dto->description;
             $snap['publish_date'] = $dto->date;
             $snap['responsible_engineer'] = $dto->engineer;
+            if ($oldIsNoRev && !$newIsNoRev) {
+                $snap['awaiting_data_save'] = true;
+            } elseif ($isProcessed) {
+                unset($snap['awaiting_data_save']);
+            }
 
             $revHistory->update([
                 'revision'          => $normRevision,
@@ -255,10 +266,7 @@ class DocumentRevisionService
 
     public function toggleDfmeaRevision(int $historyId): array
     {
-        $revHistory = DfmeaRevisionHistory::findOrFail($historyId);
-        $revHistory->update(['is_processed' => !$revHistory->is_processed]);
-
-        return ['success' => true, 'message' => 'Status checklist revisi berhasil diperbarui.'];
+        return $this->toggleRevisionWithSaveGuard(DfmeaRevisionHistory::findOrFail($historyId));
     }
 
     // =========================================================================
@@ -363,6 +371,11 @@ class DocumentRevisionService
                 'pfmea_revision'       => $date,
             ]);
 
+            $headerSnapshot = \App\Services\Pfmea\PfmeaService::buildHeaderSnapshot($header);
+            if (!$isProcessed) {
+                $headerSnapshot['awaiting_data_save'] = true;
+            }
+
             PfmeaRevisionHistory::create([
                 'pfmea_header_id'   => $header->id,
                 'revision'          => $normRevision,
@@ -371,7 +384,7 @@ class DocumentRevisionService
                 'description'       => $dto->description,
                 'engineer'          => $engineer,
                 'is_processed'      => $isProcessed,
-                'header_snapshot'   => \App\Services\Pfmea\PfmeaService::buildHeaderSnapshot($header),
+                'header_snapshot'   => $headerSnapshot,
                 'details_snapshot'  => \App\Services\Pfmea\PfmeaService::buildDetailsSnapshot($header),
             ]);
 
@@ -423,6 +436,11 @@ class DocumentRevisionService
             $snap['revision_description'] = $dto->description;
             $snap['pfmea_revision'] = $dto->date;
             $snap['process_responsibility'] = $dto->engineer;
+            if ($oldIsNoRev && !$newIsNoRev) {
+                $snap['awaiting_data_save'] = true;
+            } elseif ($isProcessed) {
+                unset($snap['awaiting_data_save']);
+            }
 
             $revHistory->update([
                 'revision'          => $normRevision,
@@ -480,10 +498,7 @@ class DocumentRevisionService
 
     public function togglePfmeaRevision(int $historyId): array
     {
-        $revHistory = PfmeaRevisionHistory::findOrFail($historyId);
-        $revHistory->update(['is_processed' => !$revHistory->is_processed]);
-
-        return ['success' => true, 'message' => 'Status checklist revisi berhasil diperbarui.'];
+        return $this->toggleRevisionWithSaveGuard(PfmeaRevisionHistory::findOrFail($historyId));
     }
 
     // =========================================================================
@@ -584,6 +599,11 @@ class DocumentRevisionService
                 'revision_description' => $dto->description ?: $header->revision_description,
             ]);
 
+            $headerSnapshot = \App\Services\Qcpc\QcpcService::buildHeaderSnapshot($header);
+            if (!$isProcessed) {
+                $headerSnapshot['awaiting_data_save'] = true;
+            }
+
             QcpcRevisionHistory::create([
                 'qcpc_header_id'    => $header->id,
                 'revision'          => $normRevision,
@@ -592,7 +612,7 @@ class DocumentRevisionService
                 'description'       => $dto->description,
                 'engineer'          => $engineer,
                 'is_processed'      => $isProcessed,
-                'header_snapshot'   => \App\Services\Qcpc\QcpcService::buildHeaderSnapshot($header),
+                'header_snapshot'   => $headerSnapshot,
                 'details_snapshot'  => \App\Services\Qcpc\QcpcService::buildDetailsSnapshot($header),
             ]);
 
@@ -643,6 +663,11 @@ class DocumentRevisionService
             $snap['revision_category'] = $dto->category;
             $snap['revision_description'] = $dto->description;
             $snap['publish_date'] = $dto->date;
+            if ($oldIsNoRev && !$newIsNoRev) {
+                $snap['awaiting_data_save'] = true;
+            } elseif ($isProcessed) {
+                unset($snap['awaiting_data_save']);
+            }
 
             $revHistory->update([
                 'revision'          => $normRevision,
@@ -700,8 +725,23 @@ class DocumentRevisionService
 
     public function toggleQcpcRevision(int $historyId): array
     {
-        $revHistory = QcpcRevisionHistory::findOrFail($historyId);
-        $revHistory->update(['is_processed' => !$revHistory->is_processed]);
+        return $this->toggleRevisionWithSaveGuard(QcpcRevisionHistory::findOrFail($historyId));
+    }
+
+    /**
+     * Block checklist completion until table/document data has been edited and saved for this revision.
+     */
+    private function toggleRevisionWithSaveGuard(Model $revHistory): array
+    {
+        $isCurrentlyProcessed = (bool) $revHistory->is_processed;
+        if (!$isCurrentlyProcessed && !empty($revHistory->header_snapshot['awaiting_data_save'])) {
+            return [
+                'success' => false,
+                'message' => 'Revisi belum dapat diceklis: silakan edit/tambah data pada tabel lalu klik Save Data terlebih dahulu.',
+            ];
+        }
+
+        $revHistory->update(['is_processed' => !$isCurrentlyProcessed]);
 
         return ['success' => true, 'message' => 'Status checklist revisi berhasil diperbarui.'];
     }

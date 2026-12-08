@@ -191,30 +191,30 @@
                                     <span class="small fw-bold text-muted">No</span>
                                 </div>
                             </th>
-                            <th rowspan="2">PROCESS FLOW</th>
-                            <th rowspan="2">PROCESS NAME</th>
-                            <th rowspan="2">RANK</th>
-                            <th rowspan="2">BEST CONDITION</th>
-                            <th rowspan="2">SOURCE</th>
-                            <th rowspan="2">FAILURE MODE</th>
-                            <th rowspan="2">FACILITY</th>
+                            <th rowspan="2" style="width: 100px; min-width: 100px;">PROCESS FLOW</th>
+                            <th rowspan="2" style="width: 170px; min-width: 170px;">PROCESS NAME</th>
+                            <th rowspan="2" style="width: 65px; min-width: 65px;">RANK</th>
+                            <th rowspan="2" style="width: 170px; min-width: 170px;">BEST CONDITION</th>
+                            <th rowspan="2" style="width: 120px; min-width: 120px;">SOURCE</th>
+                            <th rowspan="2" style="width: 160px; min-width: 160px;">FAILURE MODE</th>
+                            <th rowspan="2" style="width: 130px; min-width: 130px;">FACILITY</th>
                             <th colspan="3" class="bg-primary-subtle">CONTROL POINT</th>
                             <th colspan="5" class="bg-info-subtle">CONTROL INSTRUMENT</th>
-                            <th rowspan="2">RECORDING PROCESS</th>
-                            <th rowspan="2">IMPROVEMENT PROCESS</th>
+                            <th rowspan="2" style="width: 130px; min-width: 130px;">RECORDING PROCESS</th>
+                            <th rowspan="2" style="width: 130px; min-width: 130px;">IMPROVEMENT PROCESS</th>
                         </tr>
                         <tr>
                             <!-- Control Point -->
-                            <th class="bg-primary-subtle">EQUIPMENT</th>
-                            <th class="bg-primary-subtle">PARAMETER CHECK</th>
-                            <th class="bg-primary-subtle">STANDARD</th>
+                            <th class="bg-primary-subtle" style="width: 130px; min-width: 130px;">EQUIPMENT</th>
+                            <th class="bg-primary-subtle" style="width: 160px; min-width: 160px;">PARAMETER CHECK</th>
+                            <th class="bg-primary-subtle" style="width: 160px; min-width: 160px;">STANDARD</th>
                             
                             <!-- Control Instrument -->
-                            <th class="bg-info-subtle">TOOLS</th>
-                            <th class="bg-info-subtle">METHOD</th>
-                            <th class="bg-info-subtle">PIC</th>
-                            <th class="bg-info-subtle">FREQUENCY</th>
-                            <th class="bg-info-subtle">DOCUMENT</th>
+                            <th class="bg-info-subtle" style="width: 110px; min-width: 110px;">TOOLS</th>
+                            <th class="bg-info-subtle" style="width: 100px; min-width: 100px;">METHOD</th>
+                            <th class="bg-info-subtle" style="width: 90px; min-width: 90px;">PIC</th>
+                            <th class="bg-info-subtle" style="width: 100px; min-width: 100px;">FREQUENCY</th>
+                            <th class="bg-info-subtle" style="width: 110px; min-width: 110px;">DOCUMENT</th>
                         </tr>
                     </thead>
                     <tbody id="qcpcBody">
@@ -312,12 +312,36 @@ textarea[readonly]:focus,
     line-height: 1.45;
     color: #1e293b;
     white-space: pre-wrap;
-    word-break: break-word;
+    overflow-wrap: break-word;
+    word-break: normal;
 }
 
 .qcpc-table td {
     vertical-align: middle;
-    padding: 8px 10px !important;
+    padding: 8px 10px;
+}
+
+.qcpc-proc-start td {
+    border-top: 2px solid #64748b !important;
+}
+
+.qcpc-proc-sub td {
+    border-top: 1px dotted #e2e8f0 !important;
+}
+
+.qcpc-table td.no-b-bottom {
+    border-bottom: 1px solid transparent !important;
+}
+
+.qcpc-table td.qcpc-sub-empty {
+    border-top: 1px solid transparent !important;
+    border-bottom: 1px solid transparent !important;
+    background-color: #ffffff !important;
+}
+
+.qcpc-table td.qcpc-sub-last {
+    border-top: 1px solid transparent !important;
+    background-color: #ffffff !important;
 }
 
 .form-label {
@@ -351,10 +375,6 @@ textarea[readonly]:focus,
 .qcpc-table textarea.cell-textarea:focus {
     border-color: #0284c7;
     box-shadow: 0 0 0 0.15rem rgba(2, 132, 199, 0.2);
-}
-
-.qcpc-table td {
-    padding: 4px;
 }
 
 .qcpc-table .form-check-input,
@@ -885,6 +905,151 @@ function renderQcpcFlowBadge(val) {
     return `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-bold" style="font-size: 11px;">○ Operasi</span>`;
 }
 
+function renderQcpcFlowDiagram(flowVal, isVeryFirst, isVeryLast, showNode) {
+    const flow = (flowVal || '').trim();
+    const flowLower = flow.toLowerCase();
+    const isLine = flow.includes('Garis') || flow.includes('│') || flow.includes('Lanjutan') || flowLower.includes('putus') || flowLower.includes('dash');
+
+    const lineDiv = `<div style="position: absolute; top: ${isVeryFirst ? '50%' : '0'}; bottom: ${isVeryLast ? '50%' : '0'}; left: 50%; width: 2.5px; transform: translateX(-50%); background-color: #64748b; z-index: 1;" title="Alur Berlanjut (Garis Biasa)"></div>`;
+
+    if (!showNode) {
+        return `${lineDiv}<div style="min-height: 48px; width: 100%; visibility: hidden;"></div>`;
+    }
+
+    let nodeHtml = '';
+    if (flow.includes('Inspeksi') || flow.includes('◇')) {
+        nodeHtml = `
+            <div class="d-flex flex-column align-items-center my-1">
+                <div style="width: 24px; height: 24px; background: #eff6ff; border: 2.5px solid #2563eb; transform: rotate(45deg); display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.12);" title="Inspeksi">
+                    <div style="width: 5px; height: 5px; background: #2563eb; border-radius: 50%;"></div>
+                </div>
+                <span class="mt-2 fw-bold bg-white px-1" style="font-size: 8.5px; color: #1e40af; letter-spacing: 0.4px;">INSPEKSI</span>
+            </div>`;
+    } else if (flow.includes('Penyimpanan') || flow.includes('▽') || flowLower.includes('storage')) {
+        nodeHtml = `
+            <div class="d-flex flex-column align-items-center my-1">
+                <div style="width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 20px solid #d97706; position: relative;" title="Penyimpanan">
+                    <div style="width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 14px solid #fffbeb; position: absolute; top: -19px; left: -8px;"></div>
+                </div>
+                <span class="mt-1 fw-bold bg-white px-1" style="font-size: 8.5px; color: #92400e; letter-spacing: 0.4px;">STORAGE</span>
+            </div>`;
+    } else if (flow.includes('Transportasi') || flow.includes('⇨')) {
+        nodeHtml = `
+            <div class="d-flex flex-column align-items-center my-1">
+                <div style="width: 28px; height: 20px; background: #ecfeff; border: 2px solid #0891b2; border-radius: 4px; display: flex; align-items: center; justify-content: center;" title="Transportasi">
+                    <i class="fa fa-arrow-right text-info" style="font-size: 10px;"></i>
+                </div>
+                <span class="mt-1 fw-bold bg-white px-1" style="font-size: 8.5px; color: #0e7490; letter-spacing: 0.4px;">TRANSPORT</span>
+            </div>`;
+    } else if (isLine) {
+        nodeHtml = `
+            <div class="d-flex flex-column align-items-center my-1">
+                <div style="width: 24px; height: 24px; background: #f8fafc; border: 2px solid #64748b; border-radius: 4px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.12);" title="Garis Alur (Lanjutan)">
+                    <span style="font-size: 13px; font-weight: 900; color: #475569; line-height: 1;">│</span>
+                </div>
+                <span class="mt-1 fw-bold bg-white px-1" style="font-size: 8.5px; color: #475569; letter-spacing: 0.4px;">GARIS ALUR</span>
+            </div>`;
+    } else {
+        nodeHtml = `
+            <div class="d-flex flex-column align-items-center my-1">
+                <div style="width: 26px; height: 26px; background: #ecfdf5; border: 2.5px solid #059669; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.12);" title="Operasi">
+                    <div style="width: 6px; height: 6px; background: #059669; border-radius: 50%;"></div>
+                </div>
+                <span class="mt-1 fw-bold bg-white px-1" style="font-size: 8.5px; color: #065f46; letter-spacing: 0.4px;">OPERASI</span>
+            </div>`;
+    }
+
+    return `${lineDiv}<div class="d-flex flex-column align-items-center justify-content-center h-100 py-1" style="min-height: 48px; width: 100%; position: relative; z-index: 2;">${nodeHtml}</div>`;
+}
+
+function computeQcpcImportSpans(rows) {
+    const totalRows = rows.length;
+    const procSpans = [];
+    const condSpans = [];
+    const sourceSpans = [];
+
+    let pIdx = 0;
+    while (pIdx < totalRows) {
+        const pName = String(rows[pIdx].process_name || '').trim();
+        const pStart = pIdx;
+        let pFlow = String(rows[pIdx].process_flow || '').trim();
+        let pRank = String(rows[pIdx].rank || '').trim();
+        let pFacility = String(rows[pIdx].facility || '').trim();
+        let pEquipment = String(rows[pIdx].equipment || '').trim();
+
+        while (pIdx < totalRows && String(rows[pIdx].process_name || '').trim() === pName) {
+            if (!pFlow && String(rows[pIdx].process_flow || '').trim()) pFlow = String(rows[pIdx].process_flow || '').trim();
+            if (!pRank && String(rows[pIdx].rank || '').trim()) pRank = String(rows[pIdx].rank || '').trim();
+            if (!pFacility && String(rows[pIdx].facility || '').trim()) pFacility = String(rows[pIdx].facility || '').trim();
+            if (!pEquipment && String(rows[pIdx].equipment || '').trim()) pEquipment = String(rows[pIdx].equipment || '').trim();
+            pIdx++;
+        }
+
+        const pSpan = pIdx - pStart;
+        for (let k = pStart; k < pIdx; k++) {
+            procSpans[k] = {
+                is_first: k === pStart,
+                is_last: k === pIdx - 1,
+                span: pSpan,
+                process: pName,
+                flow: pFlow,
+                rank: pRank,
+                facility: pFacility,
+                equipment: pEquipment,
+            };
+        }
+
+        let cIdx = pStart;
+        while (cIdx < pIdx) {
+            const cCond = String(rows[cIdx].best_condition || '').trim();
+            let cSource = String(rows[cIdx].source || '').trim();
+            const cFm = String(rows[cIdx].failure_mode || '').trim();
+            const cStart = cIdx;
+
+            while (
+                cIdx < pIdx &&
+                String(rows[cIdx].best_condition || '').trim() === cCond &&
+                String(rows[cIdx].failure_mode || '').trim() === cFm
+            ) {
+                if (!cSource && String(rows[cIdx].source || '').trim()) cSource = String(rows[cIdx].source || '').trim();
+                cIdx++;
+            }
+
+            const cSpan = cIdx - cStart;
+            for (let k = cStart; k < cIdx; k++) {
+                condSpans[k] = {
+                    is_first: k === cStart,
+                    is_last: k === cIdx - 1,
+                    span: cSpan,
+                    cond: cCond,
+                    source: cSource,
+                    fm: cFm,
+                };
+            }
+        }
+
+        let sIdx = pStart;
+        while (sIdx < pIdx) {
+            const sVal = String(rows[sIdx].source || '').trim();
+            const sStart = sIdx;
+            while (sIdx < pIdx && String(rows[sIdx].source || '').trim() === sVal) {
+                sIdx++;
+            }
+            const sSpan = sIdx - sStart;
+            for (let k = sStart; k < sIdx; k++) {
+                sourceSpans[k] = {
+                    is_first: k === sStart,
+                    is_last: k === sIdx - 1,
+                    span: sSpan,
+                    source: sVal,
+                };
+            }
+        }
+    }
+
+    return { procSpans, condSpans, sourceSpans };
+}
+
 function renderQcpcRankBadge(val) {
     const r = (val || '').trim().toUpperCase();
     if (r === 'A') return `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fw-bold" style="font-size: 11px;">A</span>`;
@@ -1221,78 +1386,105 @@ function submitQcpcExcelImportCreate(e) {
             fetchAutoQcpcDocNumber();
         }
 
-        data.data.forEach((row, idx) => {
+        const importedRows = data.data || [];
+        const { procSpans, condSpans, sourceSpans } = computeQcpcImportSpans(importedRows);
+
+        importedRows.forEach((row, idx) => {
+            const pInfo = procSpans[idx] || { is_first: true, is_last: true, span: 1, process: '', flow: '', rank: '', facility: '', equipment: '' };
+            const cInfo = condSpans[idx] || { is_first: true, is_last: true, span: 1, cond: '', source: '', fm: '' };
+            const sInfo = sourceSpans[idx] || { is_first: true, is_last: true, span: 1, source: '' };
+
+            const pCellClass = pInfo.is_first ? (pInfo.is_last ? '' : 'no-b-bottom') : (pInfo.is_last ? 'qcpc-sub-last' : 'qcpc-sub-empty');
+            const cCellClass = cInfo.is_first ? (cInfo.is_last ? '' : 'no-b-bottom') : (cInfo.is_last ? 'qcpc-sub-last' : 'qcpc-sub-empty');
+            const sCellClass = sInfo.is_first ? (sInfo.is_last ? '' : 'no-b-bottom') : (sInfo.is_last ? 'qcpc-sub-last' : 'qcpc-sub-empty');
+            const topBorderStyle = pInfo.is_first ? 'border-top: 2px solid #64748b !important;' : 'border-top: 1px solid #cbd5e1 !important;';
+
+            const flow = String(row.process_flow || pInfo.flow || '').trim();
+            const prevRawFlow = idx > 0 ? String(importedRows[idx - 1].process_flow || '').trim() : '';
+            const explicitlyNewFlow = prevRawFlow !== '' && Boolean(row.process_flow) && String(row.process_flow).trim() !== prevRawFlow;
+            const showNode = pInfo.is_first || explicitlyNewFlow;
+            const isVeryFirst = idx === 0;
+            const isVeryLast = idx === importedRows.length - 1;
+
+            const procDisp = row.process_name || pInfo.process || '-';
+            const rankDisp = row.rank || pInfo.rank || '-';
+            const condDisp = row.best_condition || cInfo.cond || '-';
+            const srcDisp = row.source || sInfo.source || '-';
+            const fmDisp = row.failure_mode || cInfo.fm || '-';
+            const facDisp = row.facility || pInfo.facility || '-';
+            const eqDisp = row.equipment || pInfo.equipment || '-';
+
             const tr = document.createElement('tr');
-            tr.className = 'qcpc-row';
+            tr.className = `qcpc-row ${pInfo.is_first ? 'qcpc-proc-start' : 'qcpc-proc-sub'}`;
             tr.innerHTML = `
-                <td class="text-center align-middle" style="min-width: 55px; width: 55px;">
+                <td class="text-center align-middle" style="${topBorderStyle} width: 55px; min-width: 55px;">
                     <span class="badge bg-secondary-subtle text-dark border px-2 py-1 row-index-badge" style="font-size: 11px; font-weight: 700; min-width: 24px; border-color: #cbd5e1 !important;">${idx + 1}</span>
                 </td>
-                <td class="text-center align-middle">
-                    ${renderQcpcFlowBadge(row.process_flow)}
+                <td class="text-center align-middle bg-white" style="${topBorderStyle} min-width: 100px; width: 100px; padding: 0 !important; height: 100%; position: relative;">
+                    ${renderQcpcFlowDiagram(flow, isVeryFirst, isVeryLast, showNode)}
                     <input type="hidden" name="process_flow[]" value="${escapeHtml(row.process_flow || '○ Operasi')}">
                 </td>
-                <td class="text-start align-middle">
-                    <span class="cell-text fw-bold text-dark">${escapeHtml(row.process_name || '-')}</span>
+                <td class="text-start align-middle bg-white ${pCellClass}" style="min-width: 170px;">
+                    ${pInfo.is_first ? `<span class="cell-text fw-bold text-dark" style="font-size: 13px;">${escapeHtml(procDisp)}</span>` : ''}
                     <textarea name="process_name[]" class="d-none">${escapeHtml(row.process_name || '')}</textarea>
                 </td>
-                <td class="text-center align-middle">
-                    ${renderQcpcRankBadge(row.rank)}
+                <td class="text-center align-middle bg-white fw-bold ${pCellClass}" style="min-width: 65px;">
+                    ${pInfo.is_first ? renderQcpcRankBadge(rankDisp) : ''}
                     <textarea name="rank[]" class="d-none">${escapeHtml(row.rank || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
-                    <span class="cell-text">${escapeHtml(row.best_condition || '-')}</span>
+                <td class="text-start align-middle bg-white ${cCellClass}" style="min-width: 170px;">
+                    ${cInfo.is_first ? `<span class="cell-text" style="font-weight: 500; color: #1e293b;">${escapeHtml(condDisp)}</span>` : ''}
                     <textarea name="best_condition[]" class="d-none">${escapeHtml(row.best_condition || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
-                    <span class="cell-text">${escapeHtml(row.source || '-')}</span>
+                <td class="text-center align-middle bg-white ${sCellClass}" style="min-width: 120px;">
+                    ${sInfo.is_first ? `<span class="cell-text text-muted">${escapeHtml(srcDisp)}</span>` : ''}
                     <textarea name="source[]" class="d-none">${escapeHtml(row.source || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
-                    <span class="cell-text">${escapeHtml(row.failure_mode || '-')}</span>
+                <td class="text-start align-middle bg-white ${cCellClass}" style="min-width: 160px;">
+                    ${cInfo.is_first ? `<span class="cell-text" style="color: #334155;">${escapeHtml(fmDisp)}</span>` : ''}
                     <textarea name="failure_mode[]" class="d-none">${escapeHtml(row.failure_mode || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
-                    <span class="cell-text">${escapeHtml(row.facility || '-')}</span>
+                <td class="text-start align-middle bg-white ${pCellClass}" style="min-width: 130px;">
+                    ${pInfo.is_first ? `<span class="cell-text">${escapeHtml(facDisp)}</span>` : ''}
                     <textarea name="facility[]" class="d-none">${escapeHtml(row.facility || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
-                    <span class="cell-text">${escapeHtml(row.equipment || '-')}</span>
+                <td class="text-start align-middle bg-white ${pCellClass}" style="min-width: 130px;">
+                    ${pInfo.is_first ? `<span class="cell-text">${escapeHtml(eqDisp)}</span>` : ''}
                     <textarea name="equipment[]" class="d-none">${escapeHtml(row.equipment || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
-                    <span class="cell-text">${escapeHtml(row.parameter_check || '-')}</span>
+                <td class="text-start align-middle" style="${topBorderStyle} min-width: 160px;">
+                    <span class="cell-text fw-semibold">${escapeHtml(row.parameter_check || '-')}</span>
                     <textarea name="parameter_check[]" class="d-none">${escapeHtml(row.parameter_check || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
+                <td class="text-start align-middle" style="${topBorderStyle} min-width: 160px;">
                     <span class="cell-text">${escapeHtml(row.standard || '-')}</span>
                     <textarea name="standard[]" class="d-none">${escapeHtml(row.standard || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
+                <td class="text-center align-middle" style="${topBorderStyle} min-width: 110px;">
                     <span class="cell-text">${escapeHtml(row.tools || '-')}</span>
                     <textarea name="tools[]" class="d-none">${escapeHtml(row.tools || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
+                <td class="text-center align-middle" style="${topBorderStyle} min-width: 100px;">
                     <span class="cell-text">${escapeHtml(row.method || '-')}</span>
                     <textarea name="method[]" class="d-none">${escapeHtml(row.method || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
+                <td class="text-center align-middle" style="${topBorderStyle} min-width: 90px;">
                     <span class="cell-text">${escapeHtml(row.pic || '-')}</span>
                     <textarea name="pic[]" class="d-none">${escapeHtml(row.pic || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
+                <td class="text-center align-middle" style="${topBorderStyle} min-width: 100px;">
                     <span class="cell-text">${escapeHtml(row.frequency || '-')}</span>
                     <textarea name="frequency[]" class="d-none">${escapeHtml(row.frequency || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
+                <td class="text-center align-middle" style="${topBorderStyle} min-width: 110px;">
                     <span class="cell-text">${escapeHtml(row.document || '-')}</span>
                     <textarea name="document[]" class="d-none">${escapeHtml(row.document || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
+                <td class="text-start align-middle" style="${topBorderStyle} min-width: 130px;">
                     <span class="cell-text">${escapeHtml(row.recording_process || '-')}</span>
                     <textarea name="recording_process[]" class="d-none">${escapeHtml(row.recording_process || '')}</textarea>
                 </td>
-                <td class="text-start align-middle">
+                <td class="text-start align-middle" style="${topBorderStyle} min-width: 130px;">
                     <span class="cell-text">${escapeHtml(row.improvement_process || '-')}</span>
                     <textarea name="improvement_process[]" class="d-none">${escapeHtml(row.improvement_process || '')}</textarea>
                 </td>
